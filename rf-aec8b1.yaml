@@ -1,6 +1,7 @@
 #
 # @file rf-aec8b1.yaml
-# Specific Device Configuration
+# @brief Specific Device Configuration
+# @author CmPi <github.com/CmPi>
 
 substitutions:
   device_fn: "Left Bed Table"
