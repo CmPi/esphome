@@ -5,8 +5,6 @@
 substitutions:
   device_fn: "Left Bed Table"
   device_lc: "aec8b1"
-  device_type: "BASIC RF"
-  config_version: "0.1.293"
   host16: 13
   room: "chambre"
     
