@@ -10,4 +10,4 @@ substitutions:
   room: "chambre"
     
 packages:
-  - !include models/sonoff-basic-r1.yaml            
+  - !include models/sonoff-rf.yaml            
