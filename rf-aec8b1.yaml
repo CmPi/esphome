@@ -1,3 +1,5 @@
+#
+# @file rf-aec8b1.yaml
 # Specific Device Configuration
 
 substitutions:
@@ -6,10 +8,8 @@ substitutions:
     full_mac: ""
     device_type: "BASIC RF"
     config_version: "0.1.293"
-    webe_api: !secret webe_api
-    webe_usrm: !secret webe_usrm    
-    webe_key: !secret webe_key
     host16: 13
+    room: "chambre"
     
 packages:
   - !include models/device.sonoff-basic-r1.yaml            
