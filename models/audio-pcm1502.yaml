@@ -11,7 +11,7 @@ substitutions:
   soc_type: "ESP32"
   ip_0: 192.168.0.${host16}   
   pwr_mode: NONE
-  pwr_val: 18dB
+  pwr_val: 19dB
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key

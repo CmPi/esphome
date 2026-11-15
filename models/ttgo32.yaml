@@ -43,9 +43,10 @@ esp32:
 packages:
   - !include ../packages/esphome.dio.yaml
   - !include ../packages/wifi-mdns.yaml
-  - !include ../packages/api-ota.yaml    
+  - !include ../packages/api.yaml    
   - !include ../packages/met.yaml
   - !include ../packages/webe.yaml
+  - !include ../packages/sendspin-image-off.yaml
   - !include ../packages/display.menu.yaml
   - !include ../packages/display.date-time.yaml
   - !include ../packages/display.back-light.yaml
@@ -74,7 +75,9 @@ display:
   - id: d_main
     platform: st7789v
     model: TTGO_TDISPLAY_135X240
-    cs_pin: GPIO5
+    cs_pin: 
+      number: GPIO5
+      ignore_strapping_warning: true
     dc_pin: GPIO16
     reset_pin: GPIO23
     rotation: ${rotation}

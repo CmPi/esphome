@@ -11,14 +11,14 @@ esphome:
   area: "${room}"
   name: "${device_type}-${device_lc}"
   friendly_name: "$device_fn"
+  build_flags:
+    - -DPIO_FRAMEWORK_ARDUINO_LWIP2_LOW_MEMORY  
+    - -ffunction-sections
+    - -fdata-sections
+    - -Wl,--gc-sections      
   platformio_options:
     # eagle.flash.1m64.ld if LittleFS or SPIFF
     board_build.ldscript: eagle.flash.1m.ld
-    build_flags:
-      - -DPIO_FRAMEWORK_ARDUINO_LWIP2_LOW_MEMORY  
-      - -ffunction-sections
-      - -fdata-sections
-      - -Wl,--gc-sections      
 
 esp8266:
   board: ${board}

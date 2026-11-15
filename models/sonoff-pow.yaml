@@ -102,4 +102,4 @@ logger:
   <<: !include ../keys/logger.error.yaml
 
 mdns:
-  disabled: true
+  disabled: false

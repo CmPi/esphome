@@ -15,6 +15,7 @@ binary_sensor:
     platform: gpio
     pin:
       number: ${bs_select_gpio}
+      ignore_strapping_warning: true
     name: "SELECT"
     internal: true
     on_press:

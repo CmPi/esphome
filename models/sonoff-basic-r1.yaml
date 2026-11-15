@@ -78,6 +78,6 @@ logger:
   <<: !include ../keys/logger.none.yaml
   
 mdns:
-  disabled: true
+  disabled: false
 
   

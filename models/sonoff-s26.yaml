@@ -77,4 +77,4 @@ logger:
   <<: !include .logger.error.yaml
   
 mdns:
-  disabled: true
+  disabled: false

@@ -15,7 +15,7 @@ substitutions:
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key
-  config_version: "0.2.8"
+  config_version: "0.2.318"
 
 packages:
   - !include ../packages/esphome.esp8266.yaml
@@ -406,4 +406,4 @@ logger:
   <<: !include ../keys/logger.none.yaml
 
 mdns:
-  disabled: true
+  disabled: false
