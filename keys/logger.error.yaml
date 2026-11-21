@@ -1,2 +1,4 @@
+# Indicates problems that prevent the ESPHome device from working correctly.
 level: ERROR
+boot_log_level: ERROR
 baud_rate: 0

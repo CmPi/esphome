@@ -1,0 +1,127 @@
+#
+# @file packages/auto_off.yaml
+# @brief Package to support an auto off feature
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-11-21
+# @note once included, the auto_off script can be called with a duration in
+#       seconds to start a countdown. When it reaches 0, the off_action script
+#       is executed. This package ships a no-op default; the including config
+#       provides the real behaviour with `- id: !extend off_action`.
+#       State is published every 10 s (every second during the last 10 s) to
+#       limit API traffic and Home Assistant recorder writes.
+#
+
+globals:
+  - id: auto_off_remaining
+    type: int
+    initial_value: '0'
+
+text_sensor:
+  - platform: template
+    id: auto_off_countdown
+    name: Remaining
+    icon: mdi:timer-outline
+    entity_category: diagnostic
+    update_interval: never
+
+script:
+  # Default action when the countdown ends: intentionally a no-op, so that the
+  # including config can define the real one with
+  #     script:
+  #       - id: !extend off_action
+  #         then:
+  #           - light.turn_off: my_light
+  # (!extend appends to this list; a plain redefinition would fail with
+  #  "ID redefined", so keep this default free of side effects.)
+  - id: off_action
+    mode: restart
+    then:
+      - logger.log:
+          level: VERBOSE
+          format: "auto_off: countdown expired"
+
+  # Shared by auto_off and the cancel button
+  - id: auto_off_publish
+    mode: queued
+    then:
+      - lambda: |-
+          int r = id(auto_off_remaining);
+          if (r <= 0) {
+            id(auto_off_countdown).publish_state("inactive");
+          } else {
+            char buf[16];
+            snprintf(buf, sizeof(buf), "%02d:%02d", r / 60, r % 60);
+            id(auto_off_countdown).publish_state(buf);
+          }
+
+  - id: auto_off
+    mode: restart
+    parameters:
+      duration: int
+    then:
+      - lambda: 'id(auto_off_remaining) = duration;'
+      - script.execute: auto_off_publish
+      - while:
+          condition:
+            lambda: 'return id(auto_off_remaining) > 0;'
+          then:
+            - delay: 1s
+            - lambda: 'id(auto_off_remaining)--;'
+            - if:
+                condition:
+                  lambda: 'return id(auto_off_remaining) % 10 == 0 || id(auto_off_remaining) < 10;'
+                then:
+                  - script.execute: auto_off_publish
+      - script.execute: off_action
+
+# For automations: one call with any duration, e.g. esphome.<device>_start_auto_off
+# with minutes: 7. Calling it again restarts the countdown.
+# ("actions:" needs ESPHome 2025.8+; older versions call it "services:" with "service:".)
+api:
+  actions:
+    - action: start_auto_off
+      variables:
+        minutes: int
+      then:
+        - script.execute:
+            id: auto_off
+            duration: !lambda 'return minutes * 60;'
+    - action: cancel_auto_off
+      then:
+        - script.stop: auto_off
+        - lambda: 'id(auto_off_remaining) = 0;'
+        - script.execute: auto_off_publish
+
+button:
+  - platform: template
+    name: Auto-off 5min
+    icon: mdi:timer-5
+    on_press:
+      - script.execute: {id: auto_off, duration: 300}
+  - platform: template
+    name: Auto-off 15min
+    icon: mdi:timer
+    on_press:
+      - script.execute: {id: auto_off, duration: 900}
+  - platform: template
+    name: Auto-off 30min
+    icon: mdi:timer
+    on_press:
+      - script.execute: {id: auto_off, duration: 1800}
+  - platform: template
+    name: Auto-off 60min
+    icon: mdi:timer
+    on_press:
+      - script.execute: {id: auto_off, duration: 3600}
+  - platform: template
+    name: Auto-off 120min
+    icon: mdi:timer
+    on_press:
+      - script.execute: {id: auto_off, duration: 7200}
+  - platform: template
+    name: Cancel Auto-off
+    icon: mdi:timer-cancel
+    on_press:
+      - script.stop: auto_off
+      - lambda: 'id(auto_off_remaining) = 0;'
+      - script.execute: auto_off_publish

@@ -3,6 +3,7 @@
 # @brief common part of a TTGO
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-02
+# @date update 2026-11-21 auto-off package added
 #
 
 substitutions:
@@ -16,7 +17,7 @@ substitutions:
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key
   status_led_gpio: GPIO15  # used by status_led package
-  config_version: "0.2.8"
+  config_version: "0.2.324"
 
 packages:
   - !include ../packages/esphome.esp8266.yaml
@@ -25,6 +26,7 @@ packages:
   - !include ../packages/min-info.yaml
   - !include ../packages/status_led.yaml # do not forget to define status_led_gpio in substitutions
   - !include ../packages/webe.yaml
+  - !include ../packages/auto_off.yaml  
 
 binary_sensor:
   - platform: gpio
@@ -97,6 +99,15 @@ switch:
 #    - id: !extend declare_config
 #      then: 
 #        - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ontime"} }  
+
+script:
+    - id: !extend off_action
+      then:
+        - if:
+            condition:
+              switch.is_on: relay
+            then:
+              - switch.turn_off: relay
 
 logger:
   <<: !include ../keys/logger.error.yaml

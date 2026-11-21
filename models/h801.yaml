@@ -3,6 +3,7 @@
 # @brief Device configuration for H801
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-02
+# @date update 2026-11-21 auto-off package added
 #
 
 substitutions:
@@ -15,14 +16,15 @@ substitutions:
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key
-  config_version: "0.2.318"
+  config_version: "0.2.324"
 
 packages:
   - !include ../packages/esphome.esp8266.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml    
   - !include ../packages/min-info.yaml
-  - !include ../packages/webe.yaml
+  - !include ../packages/no-webe.yaml
+  - !include ../packages/auto_off.yaml
 
 globals:
   - id: emrg_on
@@ -64,7 +66,7 @@ button:
     name: Soft OFF
     icon: mdi:power-off
     on_press:
-      - script.execute: prog_off
+      - script.execute: off_action
   # Emrgency/alert      
   - platform: template
     name: Alert ON
@@ -95,7 +97,6 @@ button:
       - script.stop: emrg_flash
       - script.execute: prog_on
       - delay: 10s
-      - script.execute: prog_off
   # BLUE (Signal) notification
   - platform: template
     name: Signal Notify
@@ -112,7 +113,7 @@ button:
       - script.stop: emrg_flash
       - script.execute: prog_on
       - delay: 10s
-      - script.execute: prog_off   
+      - script.execute: off_action   
   # R/G/B modes      
   - platform: template
     name: Blue
@@ -202,24 +203,6 @@ button:
           brightness: 1.0
           transition_length: 1s
   - platform: template
-    name: Auto-off 5min
-    icon: mdi:timer-off
-    on_press:
-      - delay: 300s
-      - script.execute: prog_off
-  - platform: template
-    name: Auto-off 15min
-    icon: mdi:timer-off
-    on_press:
-      - delay: 900s
-      - script.execute: prog_off
-  - platform: template
-    name: Auto-off 30min
-    icon: mdi:timer-off
-    on_press:
-      - delay: 1800s
-      - script.execute: prog_off
-  - platform: template
     name: Christmas
     icon: mdi:pine-tree
     on_press:
@@ -262,23 +245,23 @@ light:
     default_transition_length: 1s
 
 script:
-  - id: !extend declare_config
-    then: 
-      - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ontime"} }  
-  - id: !extend process_json
-    then:
-      - lambda: |-
-          std::string body = id(http_rsp_body);
-          if (body.find("\"cmd\":\"off\"") != std::string::npos) {
-            id(light_1).turn_off().perform();
-          }
-          else if (body.find("\"cmd\":\"on\"") != std::string::npos) {
-            id(light_1).turn_on().set_brightness(1.0).perform();
-          }
-          else if (body.find("\"cmd\":\"blue\"") != std::string::npos) {
-            id(light_1).turn_on().set_brightness(1.0).set_rgb(0.0, 0.0, 1.0).set_white(0.0).perform();
-          }
-    mode: single     
+# - id: !extend declare_config
+#   then: 
+#     - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ontime"} }  
+# - id: !extend process_json
+#   then:
+#     - lambda: |-
+#         std::string body = id(http_rsp_body);
+#         if (body.find("\"cmd\":\"off\"") != std::string::npos) {
+#           id(light_1).turn_off().perform();
+#         }
+#         else if (body.find("\"cmd\":\"on\"") != std::string::npos) {
+#           id(light_1).turn_on().set_brightness(1.0).perform();
+#         }
+#         else if (body.find("\"cmd\":\"blue\"") != std::string::npos) {
+#           id(light_1).turn_on().set_brightness(1.0).set_rgb(0.0, 0.0, 1.0).set_white(0.0).perform();
+#         }
+#   mode: single     
   - id: emrg_flash
     then:
       - while:
@@ -318,16 +301,6 @@ script:
           id: light_1
           brightness: !lambda 'return id(p_br);'
           transition_length: 5s
-    mode: single
-  - id: prog_off
-    then:
-      - light.turn_on:
-          id: light_1
-          brightness: 1%
-          transition_length: 3s
-      - delay: 5s
-      - light.turn_off:
-          id: light_1
     mode: single
   - id: chg_color
     mode: restart
@@ -401,6 +374,18 @@ script:
                 white: 0.0
                 transition_length: 800ms
             - delay: 2s      
+  # Soft off. Does nothing if the light is already off (avoids a dim flash
+  # when auto-off expires after a manual switch-off).
+  # (default no-op declared in auto_off.yaml, extended here)
+  - id: !extend off_action
+    then:
+      - if:
+          condition:
+            light.is_on: light_1
+          then:
+            - light.turn_on: {id: light_1, brightness: 1%, transition_length: 3s}
+            - delay: 3s
+            - light.turn_off: light_1
 
 logger:
   <<: !include ../keys/logger.none.yaml
