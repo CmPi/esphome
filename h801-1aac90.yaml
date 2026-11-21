@@ -9,7 +9,7 @@ substitutions:
   device_fn: "HRZ RGB leds"
   device_lc: "1aac90"
   host16: 32
-  room: "bureau"
+  room: "Bureau"
     
 packages:
   - !include models/h801.yaml
