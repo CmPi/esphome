@@ -9,7 +9,7 @@ substitutions:
   device_fn: "TV lights"
   device_lc: 1bf2f6
   host16: 29
-  room: "salon"
+  room: "Salon"
     
 packages:
   - !include models/sonoff-s20.yaml
