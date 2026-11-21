@@ -9,7 +9,7 @@ substitutions:
   device_fn: "White lamp"
   device_lc: 1dc824
   host16: 30
-  room: "bureau"
+  room: "Bureau"
     
 packages:
   - !include models/sonoff-s20.yaml
