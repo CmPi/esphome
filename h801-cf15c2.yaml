@@ -9,7 +9,7 @@ substitutions:
   device_fn: "VERT RGB leds"
   device_lc: "cf15c2"
   host16: 37
-  room: "salon"
+  room: "Salon"
     
 packages:
   - !include models/h801.yaml
