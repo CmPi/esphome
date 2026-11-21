@@ -1,6 +1,6 @@
 #
 # @file models/sonoff-s20.yaml
-# @brief Device configuration for Mini TV
+# @brief configuration for Model Sonoff S2x devices
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-02
 # @date update 2026-11-21 auto-off package added
@@ -27,7 +27,6 @@ packages:
   - !include ../packages/status_led.yaml # do not forget to define status_led_gpio in substitutions
   - !include ../packages/webe.yaml
   - !include ../packages/auto_off.yaml
-
 
 binary_sensor:
   - platform: gpio

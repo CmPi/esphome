@@ -1,8 +1,9 @@
 #
-# @file models/sonoff-basic-r1.yaml
-# @brief Specific Configuration for a H801 device having ${full_mac} address
+# @file models/sonoff-rf.yaml
+# @brief Configuration for Model Sonoff RF devices
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-03
+# @date update 2026-11-21 auto-off package added
 #
 
 substitutions:
@@ -16,7 +17,7 @@ substitutions:
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key
   status_led_gpio: GPIO13  # used by status_led package
-  config_version: "0.4.200"
+  config_version: "0.4.324"
 
 packages:
   - !include ../packages/esphome.esp8266.yaml
@@ -25,6 +26,7 @@ packages:
   - !include ../packages/min-info.yaml
   - !include ../packages/status_led.yaml # do not forget to define status_led_gpio in substitutions
   - !include ../packages/webe.yaml
+  - !include ../packages/auto_off.yaml
 
 binary_sensor:
   - platform: gpio
