@@ -3,6 +3,7 @@
 # @brief Common Configuration for Sonoff Mini-r4 devices
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-04
+# @date update 2026-11-21 auto-off package added
 #
 
 substitutions:
@@ -16,7 +17,7 @@ substitutions:
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key
   detected_flash_size: 4MB
-  config_version: "0.1.006"
+  config_version: "0.1.324"
 
 packages:
   - !include ../packages/esphome.dio.yaml
@@ -24,6 +25,7 @@ packages:
   - !include ../packages/api-ota.yaml
   - !include ../packages/min-info.yaml
   - !include ../packages/no-webe.yaml
+  - !include ../packages/auto_off.yaml  
 
 esp32:
   board: esp32dev
@@ -81,3 +83,18 @@ switch:
     output: relay_output
     id: relay
     restore_mode: ALWAYS_OFF
+
+script:
+    - id: !extend off_action
+      then:
+        - if:
+            condition:
+              switch.is_on: relay
+            then:
+              - switch.turn_off: relay
+
+logger:
+  <<: !include ../keys/logger.error.yaml
+
+mdns:
+  disabled: false
