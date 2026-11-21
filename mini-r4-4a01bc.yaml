@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_fn: "SofaMINI R4"
+  device_fn: "Sofa MINI R4"
   device_lc: 4a01bc
   host16: 65
   room: "salon"
