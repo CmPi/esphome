@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_fn: "HRZ RGB leds"
+  device_fn: "HRZ RGB leds strip"
   device_lc: "1aac90"
   host16: 32
   room: "Bureau"
