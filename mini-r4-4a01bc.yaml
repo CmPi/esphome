@@ -9,7 +9,7 @@ substitutions:
   device_fn: "Sofa MINI R4"
   device_lc: 4a01bc
   host16: 65
-  room: "salon"
+  room: "Salon"
 
 packages:
   - !include models/mini-r4.yaml
@@ -33,5 +33,3 @@ packages:
 # Framework: ESP-IDF
 # ESP-IDF: 5.4.2
 # EFuse MAC: A0:B7:65:4A:01:BC
-# Reset: power-on event
-# Wakeup: undefined
