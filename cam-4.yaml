@@ -10,7 +10,7 @@ substitutions:
   device_sn: "rmalo"
   device_lc: "ba91ec"
   host16: 155
-  room: "bureau"
+  room: "Bureau"
 
 packages:
   - !include models/cam.yaml
