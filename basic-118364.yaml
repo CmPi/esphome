@@ -9,7 +9,7 @@ substitutions:
   device_fn: "Free SONOFF BASIC"
   device_lc: "118364"
   host16: 20
-  room: "salon"
+  room: "Salon"
     
 packages:
   - !include models/sonoff-basic-r1.yaml            

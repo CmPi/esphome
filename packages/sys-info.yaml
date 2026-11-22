@@ -12,14 +12,6 @@ esphome:
     - src/sysinfo.h
     - src/sysinfo.cpp
 
-button:
-  - id: b_restart
-    platform: restart
-    name: "Reboot"
-    entity_category: diagnostic
-    icon: mdi:restart
-    disabled_by_default: false
-
 packages:
   - !include ../packages/min-info.yaml
 
