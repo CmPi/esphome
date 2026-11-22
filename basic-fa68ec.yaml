@@ -9,7 +9,7 @@ substitutions:
   device_fn: "Ex Sofa lamp"
   device_lc: "fa68ec"
   host16: 22
-  room: "salon"
+  room: "Salon"
 
 packages:
   - !include models/sonoff-basic-r1-8285.yaml
