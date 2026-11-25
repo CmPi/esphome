@@ -599,7 +599,7 @@ void cMet::drawWeatherAndMoon(
 
     if (norm == "clear") {
         day_icon = "\ue30d";
-        night_icon = "\uf02e";
+        night_icon = "\ue32b";
         icon_color = is_night ? Color(0xeeeeee) : Color(0xFFFF00);
     } else if (norm == "night") {
         day_icon = "\ue32b";
@@ -619,28 +619,28 @@ void cMet::drawWeatherAndMoon(
         night_icon = "\ue308"; // prefer same icon unless font has a night variant
         icon_color = Color(0x0000FF);
     } else if (norm == "snow") {
-        day_icon = "\uf083";
-        night_icon = "\uf083";
+        day_icon = "\ue31a";
+        night_icon = "\ue31a";
         icon_color = Color::WHITE;
     } else if (norm == "fog") {
         day_icon = "\ue313"; // weather-fog
         night_icon = nullptr;
         icon_color = Color(0xAAAAAA);
     } else if (norm == "windy") {
-        day_icon = "\uf050";
-        night_icon = "\uf050";
+        day_icon = "\ue31e";
+        night_icon = "\ue31e";
         icon_color = Color::WHITE;
     } else if (norm == "unavailable") {
         day_icon = "\uf141"; // fa-ellipsis_h
         night_icon = nullptr;
         icon_color = Color(0xFF0000);
     } else if (norm == "hail") {
-        day_icon = "\uf015";
-        night_icon = "\uf015";
+        day_icon = "\ue314";
+        night_icon = "\ue314";
         icon_color = Color::WHITE;
     } else {
         ESP_LOGD("display", "Weather condition: '%s'", cond.c_str());
-        day_icon = "\uf07b";
+        day_icon = "\ue374";
         night_icon = nullptr;
         icon_color = Color(0x888800);
     }

@@ -25,6 +25,11 @@ switch:
 # Enable the Sendspin client hub
 sendspin:
 
+media_player:
+  - platform: sendspin
+    id: mp_sendspin
+    name: "Sendspin Group"
+
 # Set up the image handler to grab album art and resize it to your 128x128 screen
 image:
   - platform: sendspin

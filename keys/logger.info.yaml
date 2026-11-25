@@ -1,0 +1,3 @@
+# Diagnostic detail useful when developing or troubleshooting a component; this is the default level
+level: INFO
+baud_rate: 0

@@ -134,4 +134,4 @@ mdns:
   disabled: false
 
 logger:
-  <<: !include ../keys/logger.warn.yaml  
+  <<: !include ../keys/logger.debug.yaml  
