@@ -102,10 +102,6 @@ media_player:
           brightness: 50%
           effect: "Pulse"
 
-
-#mdns:
-#  disabled: false
-
 # Enable logging
 
 logger:

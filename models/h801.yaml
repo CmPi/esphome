@@ -389,6 +389,3 @@ script:
 
 logger:
   <<: !include ../keys/logger.none.yaml
-
-mdns:
-  disabled: false

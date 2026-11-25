@@ -598,11 +598,11 @@ void cMet::drawWeatherAndMoon(
     const char *night_icon = nullptr;
 
     if (norm == "clear") {
-        day_icon = "\uf00d";
+        day_icon = "\ue30d";
         night_icon = "\uf02e";
         icon_color = is_night ? Color(0xeeeeee) : Color(0xFFFF00);
     } else if (norm == "night") {
-        day_icon = "\uf02e";
+        day_icon = "\ue32b";
         night_icon = nullptr;
         icon_color = Color(0xeeeeee);
     } else if (norm == "partlycloudy") {
