@@ -781,7 +781,9 @@ void cMet::drawOptionsPage( int selected_option,
         int yy = y + i * line_height;
         sensor::Sensor *s = sensors[i];
 
-        std::string label = s->get_name();
+        char name_buf[ENTITY_NAME_BUF_SIZE];
+        std::string label = s->get_name_to(name_buf).str(); 
+        //std::string label = s->get_name();
 
         // Plain ASCII only: the title font has no glyphs for symbols such as ✓ ✕ ?
         float state = s->state;
