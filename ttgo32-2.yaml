@@ -21,8 +21,8 @@ packages:
 esp32:
   framework:
     type: esp-idf
-    minimum_chip_revision: "3.0"     
     advanced:
+      minimum_chip_revision: "3.0"     
       flash_chip: winbond  
 
 # Optional: Battery voltage sensor (if battery monitoring is connected)
