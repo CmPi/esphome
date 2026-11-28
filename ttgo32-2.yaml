@@ -16,7 +16,6 @@ substitutions:
   rotation: 90
   enable_sendspin: "true"  
 
-
 packages:
   - !include models/ttgo32.yaml
 
