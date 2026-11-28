@@ -18,6 +18,13 @@ substitutions:
 packages:
   - !include models/ttgo32.yaml
 
+esp32:
+  framework:
+    type: esp-idf
+    minimum_chip_revision: "3.0"     
+    advanced:
+      flash_chip: winbond  
+
 # Optional: Battery voltage sensor (if battery monitoring is connected)
 #sensor:
   # --- AHT2x Temperature & Humidity ---
