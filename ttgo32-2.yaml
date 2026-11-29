@@ -18,6 +18,8 @@ substitutions:
 packages:
   - !include models/ttgo32.yaml
 
+# specifics to this device (winbond flash chip, no sensors)
+
 esp32:
   framework:
     type: esp-idf
