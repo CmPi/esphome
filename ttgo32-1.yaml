@@ -66,8 +66,6 @@ sensor:
 
 # screen - many sensors
 
-
-
 #
 # ESPConnect (v1.1.25) report
 #
@@ -78,13 +76,4 @@ sensor:
 # USB: Silicon Labs - CP2102(n) (0xEA60)
 # Crystal is 40MHz
 # MAC: 3C:61:05:0C:C2:C8 
-#
-
-#
-# ESPConnect (v1.1.25) report
-#
-# Processor: xxx - revision xx
-# Flash: xxMB (xx)
-# PSRAM: xMB (xx)
-# USB: xxx
 #
