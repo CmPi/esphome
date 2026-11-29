@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_fn: "Mini BW TV"
+  device_fn: "dstike"
   device_lc: "5c1e6c"
   host16: 115
   room: "Bureau"
