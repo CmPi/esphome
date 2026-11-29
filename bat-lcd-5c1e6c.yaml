@@ -8,7 +8,7 @@
 substitutions:
   device_fn: "Mini BW TV"
   device_lc: "5c1e6c"
-#  host16: 212
+  host16: 115
   room: "Bureau"
 #  detected_flash_size: 16MB
 
