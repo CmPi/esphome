@@ -15,12 +15,6 @@ substitutions:
 packages:
   - !include models/dstike.yaml  
 
-
-
-#
-
-#
-# ESPConnect (v1.1.25) report
 #
 # Processor: ESP8266EX
 # Flash: 1MB (xx)
@@ -28,4 +22,3 @@ packages:
 # USB: CP2102
 # MAC: cc:50:e3:5c:1e:6c
 # Crystal is 26MHz
-
