@@ -18,7 +18,7 @@ substitutions:
 packages:
   - !include models/ttgo32.yaml
 
-# specifics to this device
+# specifics to this device (various sensors)
 
 external_components:
   - source: github://CmPi/myEhThings
