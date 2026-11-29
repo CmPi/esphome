@@ -4,13 +4,26 @@
 #
 
 substitutions:
-  cover_duration_ms: "10000"
-  home_duration_ms: "10000"
-
-
+  # "Now playing" fonts: id, character width and line height (can be set per model)
+  np_title_font: "f_text_12"
+  np_title_w: "6"
+  np_title_h: "12"
+  np_artist_font: "f_text_12"
+  np_artist_w: "6"
+  np_artist_h: "12"
+  # landscape screens only: top of the logos and covers (smaller = higher)
+  np_logo_y: "24"
+  # height in pixels of the progress bar at the bottom of the page ("0" = no bar)
+  np_bar_h: "2"
+  # pixels between the bar and the bottom of the screen (raise it if the bar is hidden)
+  np_bar_margin: "0"
+  # same style as the OTA bar of met.cpp (white frame, green fill). The frame needs height:
+  #   5 or more: frame + 2 px inset, like OTA ; 3 or 4: frame + 1 px inset ; 1 or 2: green only
+  np_bar_color: "0, 255, 0"
+  np_bar_frame_color: "255, 255, 255"
 
 binary_sensor:
-  # button to enter in a page or to select an option 
+  # button to go back to Home (and to switch the backlight off from Home)
   - id: bs_select
     platform: gpio
     pin:
@@ -34,35 +47,11 @@ binary_sensor:
                   return;
                 }
             #endif
-            if (!id(in_menu)) {
-              id(in_menu) = true;
-              id(g_option) = 0;
-            } else {
-              if (id(g_page)==1) { // living room
-                if (id(g_option)==0) id(p1_o1).execute();
-                if (id(g_option)==1) id(p1_o2).execute();
-                if (id(g_option)==2) id(p1_o3).execute();
-              }
-              else if (id(g_page)==2) { // bureau
-                if (id(g_option)==0) id(p2_o1).execute();
-                if (id(g_option)==1) id(p2_o2).execute();
-                if (id(g_option)==2) id(p2_o3).execute();
-              }
-              else if (id(g_page)==3) { // kitchen
-                if (id(g_option)==0) id(p3_o1).execute();
-                if (id(g_option)==1) id(p3_o2).execute();
-                if (id(g_option)==2) id(p3_o3).execute();
-              }
-              else if (id(g_page)==4) { // bedroom
-                if (id(g_option)==0) id(p4_o1).execute();
-                if (id(g_option)==1) id(p4_o2).execute();
-                if (id(g_option)==2) id(p4_o3).execute();
-              }
-              id(in_menu) = false;
-              id(g_option) = -1;
-            }
+            // manual navigation cancels the automatic return to Home
+            id(sendspin_page_timeout).stop();
+            id(g_page) = 0;
         - script.execute: refresh_screen   # ⭐ non-blocking
-  # button to change of page or change of option      
+  # button to change of page
   - id: bs_next
     platform: gpio
     pin:
@@ -79,8 +68,9 @@ binary_sensor:
               return;
             }
             #endif
-            if (!id(in_menu)) id(g_page) = (id(g_page) + 1) % 6;
-            else id(g_option) = (id(g_option) + 1) % 4;  // now cycle through 4 options (including Exit)
+            // manual navigation cancels the automatic return to Home
+            id(sendspin_page_timeout).stop();
+            id(g_page) = (id(g_page) + 1) % 3;  // 0=Home, 1=Sendspin, 2=About
         - script.execute: refresh_screen   # ⭐ non-blocking
 
 sensor:
@@ -123,46 +113,106 @@ display:
         return;
       }
 
-      // Music playing (Home page only, not in a menu): show the album cover, either all the
-      // time (switch "Cover only") or alternating with the Home screen:
-      // cover for cover_duration_ms, then Home for home_duration_ms.
-      if (id(g_page) == 0 && !id(in_menu) && id(music_playing)) {
-        const uint32_t cover_ms = ${cover_duration_ms};
-        const uint32_t home_ms = ${home_duration_ms};
-        const uint32_t cycle_ms = cover_ms + home_ms;
-        const bool show_cover = id(s_cover_only).state || cycle_ms == 0 || (millis() % cycle_ms) < cover_ms;
-        if (show_cover) {
-          it.fill(Color(0x000000));
-          it.image(0, 0, id(album_art));   // 128x128 cover, adjust x/y if your panel needs it
-          return;
-        }
-      }
-
-
-      const char* titles[6] = { "Home", "Living Room", "Desk / Homelab", "Kitchen", "Main bedroom", "About..." };
-      met.drawPageTitle( titles[id(g_page)], id(in_menu), id(g_page)>0 );
-
+      const char* titles[3] = { "Home", "Now playing...", "About..." };
+      met.drawPageTitle( titles[id(g_page)], id(g_page) > 0 );
       if (id(g_page) == 0) {
         met.drawTimeAndDate();
         // weather icon(s) and moon phase (day: centered, night: split left/right)
         met.drawWeatherAndMoon( id(ha_weather_condition), id(moon_phase_icon) );
         // NaN (no value yet) hides humidity / pressure; temperature shows "--.-"
         met.drawBottomBoxes( id(ha_weather_temperature), id(ha_weather_humidity), id(ha_weather_pression) );
-      } else if (id(g_page)==1) { // living room
-        met.drawOptionsPage( id(g_option), id(st_p1_o1), id(st_p1_o2), id(st_p1_o3) );
-        met.drawBottomBoxes( id(tx3_lr_t), id(tx3_lr_h) );
-      } else if (id(g_page)==2) { // desk
-        met.drawOptionsPage( id(g_option), id(st_p2_o1), id(st_p2_o2) );
-        met.drawBottomBoxes( 37.9f, 65.5f );  // TODO: hardcoded test values, replace by sensors
-      } else if (id(g_page)==3) { // kitchen
-        met.drawOptionsPage( id(g_option), id(st_p3_o1), id(st_p3_o2) );
-        met.drawBottomBoxes( id(tx3_k_t) );
-      } else if (id(g_page)==4) { // bedroom
-        met.drawBottomBoxes( id(tx3_br_t), id(tx3_br_h) );
-      } else if (id(g_page)==5) {
+      } else if (id(g_page)==1) { // Sendspin: picture + title + artist
+        const int w = id(real_width) > 0 ? (int) id(real_width) : it.get_width();
+        const int screen_h = id(real_height) > 0 ? (int) id(real_height) : it.get_height();
+        const int bar_h = ${np_bar_h};
+        const int h = screen_h - bar_h - ${np_bar_margin};   // room left above the progress bar
+        const bool wide = w * 2 >= h * 3;     // landscape: picture left, texts right
+        const int art_size = ${cover_size};   // album_art comes from a sendspin-image*.yaml
+        const int art_x = wide ? 8 : (w - art_size) / 2;
+        const int art_y = wide ? ${np_logo_y} : 22;
+
+        // pictures are centered in the cover slot, also when they are not square
+        if (id(music_stopped)) {
+          // landscape: same top as the other pictures; portrait: centered in the cover slot
+          const int logo_y = wide ? art_y : art_y + (art_size - id(sendspin_logo).get_height()) / 2;
+          it.image(art_x + (art_size - id(sendspin_logo).get_width()) / 2, logo_y, id(sendspin_logo));
+        } else if (id(art_ready)) {
+          const int aw = id(album_art).get_width(), ah = id(album_art).get_height();
+          const int dw = aw > 0 ? aw : art_size, dh = ah > 0 ? ah : art_size;
+          it.image(art_x + (art_size - dw) / 2, art_y + (art_size - dh) / 2, id(album_art));
+        }
+
+        // word wrap without cutting UTF-8 characters (monospaced fonts), returns the next y
+        auto draw_wrapped = [&](std::string text, display::BaseFont *font, Color color,
+                                int char_w, int line_h, int x, int y, int width, int max_lines) -> int {
+          // typographic characters which are not in the fonts: use the ASCII ones
+          const char *subst[][2] = { {"\u2019", "'"}, {"\u2018", "'"}, {"\u201C", "\""},
+                                     {"\u201D", "\""}, {"\u2013", "-"}, {"\u2014", "-"},
+                                     {"\u2026", "..."} };
+          for (auto &s : subst)
+            for (size_t p; (p = text.find(s[0])) != std::string::npos; ) text.replace(p, strlen(s[0]), s[1]);
+
+          const int max_chars = std::max(4, width / char_w);
+          size_t pos = 0;
+          for (int line = 0; line < max_lines; line++) {
+            while (pos < text.size() && text[pos] == ' ') pos++;
+            if (pos >= text.size()) break;
+            size_t end = pos, space = std::string::npos;
+            for (int n = 0; n < max_chars && end < text.size(); n++) {
+              if (text[end] == ' ') space = end;
+              end++;
+              while (end < text.size() && (text[end] & 0xC0) == 0x80) end++;
+            }
+            if (end < text.size() && text[end] != ' ' && space != std::string::npos) end = space;
+            std::string part = text.substr(pos, end - pos);
+            pos = end;
+            if (line == max_lines - 1 && pos < text.size()) {   // too long: add "..."
+              int n = 0;
+              size_t cut = 0;
+              while (cut < part.size() && n < max_chars - 3) {
+                cut++;
+                while (cut < part.size() && (part[cut] & 0xC0) == 0x80) cut++;
+                n++;
+              }
+              part = part.substr(0, cut) + "...";
+            }
+            if (wide) it.print(x, y, font, color, TextAlign::TOP_LEFT, part.c_str());
+            else it.print(x + width / 2, y, font, color, TextAlign::TOP_CENTER, part.c_str());
+            y += line_h;
+          }
+          return y;
+        };
+
+        // progress bar: full width, at the very bottom
+        const float position = id(track_progress).state, duration = id(track_duration).state;
+        if (bar_h > 0 && !id(music_stopped) && !std::isnan(position) && duration > 0) {   // false if unknown
+          const float ratio = std::max(0.0f, std::min(1.0f, position / duration));
+          const int inset = bar_h >= 5 ? 2 : (bar_h >= 3 ? 1 : 0);
+          if (inset > 0) it.rectangle(0, h, w, bar_h, Color(${np_bar_frame_color}));
+          const int done = (int) ((w - 2 * inset) * ratio);
+          if (done > 0) it.filled_rectangle(inset, h + inset, done, bar_h - 2 * inset, Color(${np_bar_color}));
+        }
+
+        const std::string title = id(song_title).state;
+        const std::string artist = title.empty() ? std::string() : id(song_artist).state;
+
+        const int text_x = wide ? art_x + art_size + 8 : 0;
+        const int text_w = w - text_x;
+        int y = wide ? 24 : art_y + art_size + 2;
+        // keep room for one line of artist, then give the rest to the title
+        const int artist_room = artist.empty() ? 0 : ${np_artist_h};
+        const int title_lines = std::max(1, std::min(3, (h - y - artist_room) / ${np_title_h}));
+        y = draw_wrapped(title.empty() ? std::string("No music") : title, id(${np_title_font}),
+                         Color::WHITE, ${np_title_w}, ${np_title_h}, text_x, y, text_w, title_lines);
+        if (!artist.empty()) {
+          if (wide) y += 4;
+          const int artist_lines = std::max(1, std::min(2, (h - y) / ${np_artist_h}));
+          draw_wrapped(artist, id(${np_artist_font}), Color(160, 160, 160),
+                       ${np_artist_w}, ${np_artist_h}, text_x, y, text_w, artist_lines);
+        }
+      } else if (id(g_page) == 2) {   // About
         met.menuDrawAboutPage();
       }
-
 # --- FONTS -------------------------------------------------------
 
 font:
@@ -174,10 +224,21 @@ font:
     glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789[]/:~-°.%, "
   - id: f_small_16
     file: "fonts/spleen-8x16.bdf"
-    glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789/:~-°.%, "
+    # printable ASCII + French accents (song titles)
+    glyphs: &np_glyphs " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~ÀÂÄÇÈÉÊËÎÏÔÖÙÛÜàâäçèéêëîïôöùûü°"
+  # "Now playing" page: same characters, other sizes
+  - id: f_text_12
+    file: "fonts/spleen-6x12.bdf"
+    glyphs: *np_glyphs
+  - id: f_big_24
+    file: "fonts/spleen-12x24.bdf"
+    glyphs: *np_glyphs
 
 ota:
   - platform: esphome
+    encryption:
+      allow_plaintext_upload: true    
+      key: !secret api_key    
 #   password: !secret ota_password
     on_begin:
       then:
@@ -198,6 +259,8 @@ ota:
         - globals.set:
             id: g_ota_pb
             value: '0.0'
+        # defined by each sendspin-image*.yaml; keep it after g_ota_pb is set
+        - script.execute: cover_ota_begin
     on_progress:
       then:
         - lambda: |-
@@ -216,4 +279,4 @@ ota:
       then:
         - globals.set:
             id: g_ota_pb
-            value: '-1'
+            value: '-1'

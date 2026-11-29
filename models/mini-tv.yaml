@@ -5,6 +5,10 @@
 # @date creation 2026-01-02
 # @date update 2026-10-17 added sendspin support
 #
+# Version 1.x.x Display management and menu
+#         2.x.x Added sendspin support
+# Years   x.1.x 2025
+#         x.x.X Day of the year (DOY)
 
 substitutions:
   device_type: "mini-tv"
@@ -12,22 +16,19 @@ substitutions:
   ip_0: 192.168.0.${host16}   
   pwr_mode: LIGHT
   pwr_val: 20dB
-  # detected_flash_size: 4MB
-  config_version: "1.2.324"
+  config_version: "2.2.332"
   # display
   bw_only: false
   bl_supported: 'false'
   real_width: '128'
   real_height: '128'  
+  # the very bottom rows are not visible on this screen
+  np_bar_margin: "2"
   # pages and menus
   bs_select_gpio: GPIO09
   bs_next_gpio: GPIO10
   # status LED GPIO (required by package/status_led.yaml)
   status_led_gpio: GPIO11 
-  # does this module with a screen displays cover art from Sendspin? (false by default)
-  enable_sendspin: "false"
-  sendspin_pkg: !include ../packages/sendspin-image.yaml
-  sendspin_off_pkg: !include ../packages/sendspin-image-off.yaml
   # secrets
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    
@@ -45,28 +46,26 @@ esphome:
     - src/met.cpp
     - src/met.h
 
-image:
-  - platform: file
-    file: images/pulse-128x128.png
-    id: default_screensaver_img
-    type: RGB565
-    resize: "128x128"
-
 packages:
   - !include ../packages/esphome.dio.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api.yaml    
   - !include ../packages/status_led.yaml # do not forget to define status_led_gpio in substitutions
   - !include ../packages/met.yaml
-  - !include ../packages/min-info.yaml
-# - !include ../packages/sys-info.yaml
-# - !include ../packages/net-info.yaml
   - !include ../packages/display.menu.yaml
   - !include ../packages/display.date-time.yaml
   - !include ../packages/weather.yaml
-  - ${ sendspin_pkg if (enable_sendspin | string | lower) == 'true' else sendspin_off_pkg }
 # - !include ../packages/bermuda.yaml # for bluetooth scanning (safe for an ESP32-C3)
+  - !include ../packages/min-info.yaml
   - !include ../packages/webe.yaml
+  - !include ../packages/sendspin.yaml
+  # "Now playing" data and display logic
+  - !include ../packages/sendspin-info.yaml
+  - !include ../packages/sendspin-texts.yaml
+  # page 1 image, include only ONE of the three:
+  - !include ../packages/sendspin-image-online.yaml    # cover downloaded over HTTP
+# - !include ../packages/sendspin-image-off.yaml       # local picture
+# - !include ../packages/sendspin-image.yaml           # sendspin cover art (needs more RAM)
 
 # --- SPI BUS -----------------------------------------------------
 
@@ -104,6 +103,7 @@ display:
     spi_id: spi_bus
     data_rate: 10MHz
     update_interval: 1s
+    buffer_size: 12.5%
 
 # --- INTERVAL FOR BLINKING ---
 interval:
@@ -130,8 +130,5 @@ binary_sensor:
 
 # Enable logging
 
-mdns:
-  disabled: false
-
 logger:
-  <<: !include ../keys/logger.debug.yaml  
+  <<: !include ../keys/logger.none.yaml    # restore when done  

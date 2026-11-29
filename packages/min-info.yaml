@@ -12,12 +12,24 @@ binary_sensor:
     name: "Status"
 
 button:
+  - id: b_reset
+    platform: factory_reset
+    name: "Factory Reset"
+    entity_category: diagnostic
+    internal: true
   - id: b_restart
     platform: restart
     name: "Reboot"
     entity_category: diagnostic
     icon: mdi:restart
     disabled_by_default: false
+  - platform: template
+    id: sendspin_confirm_pairing
+    name: "Sendspin Confirm Pairing"
+    icon: mdi:link-variant
+    entity_category: config
+    on_press:
+      - sendspin.confirm_pairing_window: sendspin_hub    
 
 sensor:
   - <<: !include ../keys/sensor.uptime.yaml

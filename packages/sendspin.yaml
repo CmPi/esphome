@@ -1,0 +1,54 @@
+#
+# @file packages/sendspin.yaml
+# @brief Minimal Sendspin package for ESPHome - enables Sendspin client hub
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-11-28
+#
+
+sendspin:
+  id: sendspin_hub
+  manufacturer: "CmPi"
+  unpaired_access : true
+  on_open_pairing_window:
+    - logger.log:
+        level: WARN
+        format: "Open pairing window"
+  on_pairing_succeeded:
+    - logger.log:
+        level: WARN
+        format: "Pairing succeeded"
+  on_pairing_failed:
+    - logger.log:
+        level: WARN
+        format: "Pairing failed: %s"
+        args: ["reason.c_str()"]
+  on_clear_pairing_code:
+    - logger.log:
+        level: WARN
+        format: "Pairing code cleared"
+
+switch:
+  - platform: sendspin
+    name: "Sendspin Enabled"
+    type: enabled
+    entity_category: config
+    initial_state: true
+    restore_state:
+      storage: rtc
+
+button:
+#  - platform: template
+#    name: "Confirm Sendspin Pairing"
+#    icon: "mdi:link-check"
+#    on_press:
+#      - sendspin.confirm_pairing_window
+  - platform: template
+    name: "Cancel Sendspin Pairing"
+    icon: "mdi:link-off"
+    entity_category: config
+    on_press:
+      - sendspin.cancel_pairing_window
+
+# mdns is required for Sendspin to work properly, so we enable it here
+mdns:
+  disabled: false    

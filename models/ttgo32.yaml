@@ -3,7 +3,12 @@
 # @brief common part of a TTGO
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-02
+# @date update 2026-10-17 added sendspin support
 #
+# Version 1.x.x Display management and menu
+#         2.x.x Added sendspin support
+# Years   x.1.x 2024
+#         x.x.X Day of the year (DOY)
 
 substitutions:
   device_type: "ttgo32"
@@ -11,9 +16,6 @@ substitutions:
   ip_0: 192.168.0.${host16}   
   pwr_mode: NONE
   pwr_val: 18dB
-  webe_api: !secret webe_api
-  webe_usrm: !secret webe_usrm    
-  webe_key: !secret webe_key
   # display
   bw_only: false
   bl_supported: 'true'
@@ -22,14 +24,24 @@ substitutions:
   # pages and menus
   bs_select_gpio: GPIO00
   bs_next_gpio: GPIO35
-  config_version: "0.2.13"
+  config_version: "2.3.332"
+  # "Now playing" fonts: larger on the 240x135 screen
+  np_title_font: "f_big_24"
+  np_title_w: "12"
+  np_title_h: "24"
+  np_artist_font: "f_small_16"
+  np_artist_w: "8"
+  np_artist_h: "16"
+  # progress bar height
+  np_bar_h: "4"
+  # secrets
+  webe_api: !secret webe_api
+  webe_usrm: !secret webe_usrm    
+  webe_key: !secret webe_key
 
 esphome:
-  platformio_options:
-    board_build.flash_mode: dio
-    board_build.flash_size: ${detected_flash_size}
-    build_flags:
-      - -DUSE_BACKLIGHT    
+  build_flags:
+    - -DUSE_BACKLIGHT    
   includes:
     - src/met.cpp
     - src/met.h
@@ -43,10 +55,16 @@ esp32:
 packages:
   - !include ../packages/esphome.dio.yaml
   - !include ../packages/wifi-mdns.yaml
-  - !include ../packages/api.yaml    
-  - !include ../packages/met.yaml
+  - !include ../packages/api.yaml
+  # reports alive to webe.fr server
   - !include ../packages/webe.yaml
+  # sendspin hub
+  - !include ../packages/sendspin.yaml                                                                  
+  - !include ../packages/sendspin-info.yaml                                                                  
   - !include ../packages/sendspin-image-off.yaml
+  - !include ../packages/sendspin-texts.yaml
+  # optional: display and menu
+  - !include ../packages/met.yaml
   - !include ../packages/display.menu.yaml
   - !include ../packages/display.date-time.yaml
   - !include ../packages/display.back-light.yaml
@@ -98,12 +116,8 @@ sensor:
     unit_of_measurement: '%'
     update_interval: 60s
     lambda: |-
-      // I know infering the battery from voltage only is misleading, but I'll take it. Considering linear decay (again, i'll take it), max=2.23, min=1.38
-      return ((id(vcc).state * 118) - 162);
+      return clamp((float) (id(vcc).state * 118 - 162), 0.0f, 100.0f);
 
 # Enable logging
 logger:
-  <<: !include ../keys/logger.debug.yaml   
-
-mdns:
-  disabled: false    
+  <<: !include ../keys/logger.none.yaml   

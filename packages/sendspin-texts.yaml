@@ -1,0 +1,46 @@
+#
+# @file packages/sendspin-texts.yaml
+# @brief Sendspin "Now playing" data: title, artist and progress
+# @author CmPi <github.com/CmPi>
+#
+# Requires: sendspin.yaml, met.yaml, sendspin-info.yaml and one sendspin-image*.yaml
+#
+
+text_sensor:
+  - platform: sendspin
+    id: song_title
+    type: title
+    name: Song Title
+    on_value:
+      - lambda: |-
+          // only react when the title really changes
+          static std::string last_title;
+          if (x == last_title) return;
+          last_title = x;
+
+          // do not interrupt an OTA update
+          if (!x.empty() && id(g_ota_pb) < 0) {
+            // the display rules are in sendspin-info.yaml (it also refreshes the screen)
+            id(sendspin_show_page).execute();
+            return;
+          }
+          id(refresh_screen).execute();
+
+  - platform: sendspin
+    id: song_artist
+    type: artist
+    name: Song Artist
+    on_value:
+      - script.execute: refresh_screen
+
+# track position and length (ms) for the progress bar of page 1
+sensor:
+  - platform: sendspin
+    id: track_progress
+    type: track_progress
+    internal: true          # changes every second: not sent to Home Assistant
+    update_interval: 1s     # estimated by Sendspin while playing, frozen on pause
+  - platform: sendspin
+    id: track_duration
+    type: track_duration
+    internal: true

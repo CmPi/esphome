@@ -1,0 +1,25 @@
+#
+# @file models/bat-lcd-8266.yaml
+# @brief Device configuration for a Witty Cloud
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-11-29
+#
+
+substitutions:
+  device_type: "bat-lcd"
+  board: esp01_1m
+  soc_type: "ESP8266"
+  ip_0: 192.168.0.${host16}   
+  pwr_mode: NONE
+  pwr_val: 18dB
+  config_version: "1.1.332"
+
+
+
+
+
+
+packages:
+  - !include ../packages/esphome.esp8266.yaml
+  - !include ../packages/wifi-mdns.yaml
+  - !include ../packages/api-ota.yaml   

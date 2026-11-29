@@ -8,14 +8,14 @@ globals:
   - id: http_rsp_body
     type: std::string
     restore_value: no
-
+   
 http_request:
   id: req
   useragent: ESPHome
   verify_ssl: false
   # ESP-IDF specifific options:
-# buffer_size_rx: 256  # Reduce from 512
-# buffer_size_tx: 256  # Reduce from 512  
+  buffer_size_rx: 256  # Reduce from 512
+  buffer_size_tx: 256  # Reduce from 512  
 
 sensor:
   - id: !extend ontime
@@ -31,9 +31,17 @@ script:
     mode: queued
     then:
       - delay: 1ms
-      - script.execute: declare_device 
-  - id: declare_device
-    mode: single
+  - id: device_connect
+    mode: queued
+    then:
+      - delay: 1ms
+      - script.execute: 
+          id: report_device
+          cmd: "connect"
+  - id: report_device
+    mode: queued
+    parameters:
+      cmd: string
     then:
       - delay: 10ms
       - http_request.post:
@@ -41,7 +49,7 @@ script:
           request_headers:
             Content-Type: application/json
           json: |-
-            root["cmd"] = "device";
+            root["cmd"] = cmd;
             root["fm"] = "${device_lc}";
             root["type"] = "${device_type}";
             root["name"] = "${device_fn}";

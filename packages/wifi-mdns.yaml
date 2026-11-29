@@ -27,6 +27,10 @@ wifi:
     dns1: 1.1.1.1        # Cloudflare DNS 
     dns2: 8.8.8.8        # Cloudflare DNS 
   use_address: ${ip_0}
-      
+  on_connect:
+    then:
+      - delay: 5s          # let the network settle
+      - script.execute: device_connect    
+
 mdns:
   disabled: false

@@ -1,0 +1,147 @@
+#
+# @file packages/sendspin-image-online.yaml
+# @brief Sendspin artwork displayer package - work around for low memory ESP32 devices
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-11-27
+#
+# The cover is downloaded over HTTP from the URL found in the entity_picture
+# attribute of ${ha_media_player} (substitution defined in sendspin-info.yaml).
+# Include only one sendspin-image* package.
+#
+
+substitutions:
+  # prefix used when entity_picture is a relative path (/api/media_player_proxy/...)
+  ha_base_url: "http://domovex.local:8123"
+  # size asked to the Music Assistant image proxy: use 80, 160, 256, 512 or 1024.
+  # The picture is then reduced to ${cover_size} on the device.
+  cover_proxy_size: "80"
+
+# required by online_image
+http_request:
+  timeout: 5s
+  buffer_size_rx: 1024
+
+globals:
+  - id: art_ready          # always true: the placeholder is drawn until a cover is there
+    type: bool
+    initial_value: 'true'
+  - id: g_cover_url
+    type: std::string
+    restore_value: false
+  - id: g_cover_loaded     # true once g_cover_url has been downloaded
+    type: bool
+    initial_value: 'false'
+    restore_value: false
+
+text_sensor:
+  - platform: homeassistant
+    id: ha_cover_url
+    entity_id: ${ha_media_player}
+    attribute: entity_picture
+    internal: true
+    on_value:
+      - lambda: |-
+          ESP_LOGI("cover", "1. entity_picture received (%u chars): '%s'", (unsigned) x.size(), x.c_str());
+          if (x.empty() || x == "None" || x == "unavailable" || x == "unknown") {
+            ESP_LOGW("cover", "No picture for this player: cover released");
+            id(g_cover_url).clear();
+            id(g_cover_loaded) = false;
+            id(load_cover).stop();
+            id(album_art).release();
+            id(refresh_screen).execute();
+            return;
+          }
+          std::string url = (x.rfind("http", 0) == 0) ? x : (std::string("${ha_base_url}") + x);
+
+          // image proxy: replace "size=<any number>" by the wanted size
+          size_t pos = url.find("size=");
+          if (pos != std::string::npos) {
+            size_t first = pos + 5, last = first;
+            while (last < url.size() && url[last] >= '0' && url[last] <= '9') last++;
+            url.replace(first, last - first, "${cover_proxy_size}");
+          }
+          // the decoder below only handles JPEG
+          pos = url.find("fmt=png");
+          if (pos != std::string::npos) url.replace(pos, 7, "fmt=jpg");
+
+          if (url == id(g_cover_url)) {   // same cover: nothing to download
+            ESP_LOGD("cover", "Same URL as before (loaded: %s), ignored", YESNO(id(g_cover_loaded)));
+            return;
+          }
+          id(g_cover_url) = url;
+          id(g_cover_loaded) = false;
+          ESP_LOGI("cover", "2. New cover URL: %s", url.c_str());
+          id(load_cover).execute();
+
+script:
+  # called by ota on_begin (met.yaml): stops an unfinished download and queues it again
+  - id: cover_ota_begin
+    then:
+      - if:
+          condition:
+            lambda: 'return !id(g_cover_loaded) && !id(g_cover_url).empty();'
+          then:
+            - logger.log: "OTA starts: unfinished cover download queued again"
+            - online_image.release: album_art
+            - script.execute: load_cover
+
+  - id: load_cover
+    mode: restart          # a newer cover cancels the pending one
+    then:
+      - delay: 500ms       # skip quickly changing URLs
+      # no download during an OTA update: wait. A failed update resets g_ota_pb to -1
+      # (a successful one reboots the device)
+      - wait_until:
+          condition:
+            lambda: 'return id(g_ota_pb) < 0;'
+      - lambda: |-
+          RAMAllocator<uint8_t> ram;
+          ESP_LOGI("cover", "3. Starting download, free heap %u, largest block %u",
+                   (unsigned) ram.get_free_heap_size(), (unsigned) ram.get_max_free_block_size());
+      # frees the previous picture (and aborts a running download) before the new one
+      - online_image.release: album_art
+      - script.execute: refresh_screen
+      - online_image.set_url:
+          id: album_art
+          url: !lambda 'return id(g_cover_url);'
+          update: true
+
+# periodic summary, useful when the logs are opened after the events
+interval:
+  - interval: 30s
+    then:
+      - lambda: |-
+          ESP_LOGD("cover", "Status: loaded=%s playing=%s stopped=%s page=%d title='%s' url='%s'",
+                   YESNO(id(g_cover_loaded)), YESNO(id(music_playing)), YESNO(id(music_stopped)),
+                   id(g_page), id(song_title).state.c_str(), id(g_cover_url).c_str());
+
+image:
+  # shown while there is no downloaded cover (a placeholder is never resized)
+  - platform: file
+    file: "/config/esphome/images/playing-64x64.png"
+    id: cover_placeholder
+    type: BINARY
+    resize: ${cover_size}x${cover_size}
+  - platform: online_image
+    id: album_art
+    url: "http://domovex.local:8123/static/icons/favicon-192x192.png"  # dummy, never downloaded
+    format: JPEG
+    type: RGB565           # colour; 64x64 uses 8 KB
+    resize: ${cover_size}x${cover_size}
+    placeholder: cover_placeholder
+    buffer_size: 8192
+    update_interval: never
+    on_download_started:
+      - logger.log: "4. Server answered, download started"
+    on_download_finished:
+      - lambda: |-
+          id(g_cover_loaded) = true;
+          ESP_LOGI("cover", "5. Download finished: %dx%d (cached: %s), player stopped: %s",
+                   id(album_art).get_width(), id(album_art).get_height(), YESNO(cached),
+                   YESNO(id(music_stopped)));
+      - script.execute: refresh_screen
+    on_error:
+      - lambda: |-
+          ESP_LOGE("cover", "Download or decode failed: %s", id(g_cover_url).c_str());
+          id(g_cover_url).clear();   // allows a retry on the next update
+      - script.execute: refresh_screen

@@ -9,23 +9,23 @@
 # so the cover is never drawn.
 #
 
+# nothing is downloaded over HTTP here: stand-in for the script called by met.yaml
+script:
+  - id: cover_ota_begin
+    then:
+      - lambda: ''
+
 globals:
-  - id: music_playing
+  - id: art_ready          # the local picture is always available
     type: bool
-    initial_value: 'false'
+    initial_value: 'true'
 
-switch:
-  - platform: template
-    id: s_cover_only
-    name: "Cover only"
-    internal: true
-    optimistic: true
-    restore_mode: ALWAYS_OFF
 
-# tiny placeholder image (never displayed)
+
 image:
+  # to be displayed when music is being played and cover art not received (e.g. when sendspin: image: is disabled)  
   - platform: file
-    file: images/pulse-128x128.png
+    file: "/config/esphome/images/playing-64x64.png"
     id: album_art
     type: BINARY
-    resize: "8x8"
+    resize: ${cover_size}x${cover_size}

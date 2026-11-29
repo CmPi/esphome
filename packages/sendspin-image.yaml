@@ -5,8 +5,14 @@
 # @date creation 2026-10-17
 #
 
+# nothing is downloaded over HTTP here: stand-in for the script called by met.yaml
+script:
+  - id: cover_ota_begin
+    then:
+      - lambda: ''
+
 globals:
-  - id: music_playing
+  - id: art_ready          # true once a cover has been received
     type: bool
     initial_value: 'false'
 
@@ -22,13 +28,10 @@ switch:
     on_turn_off:
       - component.update: d_main    
 
-# Enable the Sendspin client hub
-sendspin:
-
-media_player:
-  - platform: sendspin
-    id: mp_sendspin
-    name: "Sendspin Group"
+# media_player:
+#  - platform: sendspin
+#    id: mp_sendspin
+#    name: "Sendspin Group"    
 
 # Set up the image handler to grab album art and resize it to your 128x128 screen
 image:
@@ -36,23 +39,24 @@ image:
     id: album_slot
     format: JPEG
     type: RGB565
-    resize: "128x128"
+    resize: ${cover_size}x${cover_size}
     current_image:
       id: album_art
     on_image_display:
       - lambda: |-
-          id(music_playing) = true;
+          id(art_ready) = true;
           id(last_interaction) = millis();    
       - component.update: d_main
     on_image_clear:
       - then:
           - lambda: |-
-              id(music_playing) = false;
+              id(art_ready) = false;
           - component.update:
               id: d_main
     on_image_error:
       - lambda: |-
           ESP_LOGW("sendspin", "artwork decode error");
-          
-mdns:
-  disabled: false
+
+# attempt to spare memory
+network:
+  enable_high_performance: false

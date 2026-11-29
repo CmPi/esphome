@@ -1,0 +1,199 @@
+#
+# @file packages/sendspin-info.yaml
+# @brief "Now playing" display logic and its settings - include with sendspin-texts
+#        and ONE of the sendspin-image* packages
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-10-17
+#
+# Pages: 0=Home, 1=Now playing, 2=About
+# "Now playing display" modes:
+#   Never         : page 1 is only reachable with the NEXT button
+#   Briefly       : new track or playback start shows page 1, then back to Home
+#   While playing : page 1 stays as long as music plays
+#   Always        : page 1 is the resting page, even without music
+#   Intermittent  : like "Briefly", and page 1 also comes back periodically while music
+#                   plays, after "Now playing interval" seconds spent on Home
+# In every mode the device never leaves page 2 on its own.
+# SELECT goes to Home until the next track or playback start.
+#
+
+substitutions:
+  ha_media_player: "media_player.flat"   # <-- Music Assistant / media_player entity
+  cover_size: "64"                       # cover size on screen, in pixels
+  # delay before leaving page 1 when music stops (avoids flicker between tracks)
+  sendspin_stop_grace: "8s"
+
+globals:
+  - id: music_playing
+    type: bool
+    initial_value: 'false'
+    restore_value: false
+  - id: music_stopped      # neither playing nor paused: page 1 shows the logo
+    type: bool
+    initial_value: 'true'
+    restore_value: false
+
+image:
+  # shown on page 1 when playback is fully stopped
+  - platform: file
+    file: "/config/esphome/images/sendspin-78x64.png"
+    id: sendspin_logo
+    type: BINARY
+    resize: "78x48"
+
+select:
+  - platform: template
+    id: s_display_mode
+    name: "Now playing display"
+    icon: "mdi:monitor-eye"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: "Briefly"
+    options:               # keep this order, add new ones at the end: positions (0..4) are used and saved
+      - "Never"
+      - "Briefly"
+      - "While playing"
+      - "Always"
+      - "Intermittent"
+    on_value:
+      - script.execute: sendspin_apply_mode
+
+number:
+  - platform: template
+    id: n_page_duration
+    name: "Now playing duration"
+    icon: "mdi:timer-outline"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 20
+    min_value: 5
+    max_value: 120
+    step: 5
+    unit_of_measurement: "s"
+
+  - platform: template
+    id: n_page_interval
+    name: "Now playing interval"
+    icon: "mdi:timer-sync-outline"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 60
+    min_value: 10
+    max_value: 600
+    step: 10
+    unit_of_measurement: "s"
+
+text_sensor:
+  - platform: homeassistant
+    id: ha_player_state
+    entity_id: ${ha_media_player}
+    internal: true
+    on_value:
+      - lambda: |-
+          ESP_LOGI("nowplaying", "State of ${ha_media_player}: '%s'", x.c_str());
+          const bool playing = (x == "playing");
+          const bool stopped = !playing && x != "paused" && x != "buffering";
+          const bool stopped_changed = (stopped != id(music_stopped));
+          id(music_stopped) = stopped;
+          if (playing == id(music_playing)) {
+            // e.g. paused -> idle: only the picture changes
+            if (stopped_changed) id(refresh_screen).execute();
+            return;
+          }
+          id(music_playing) = playing;
+          if (playing) {
+            id(sendspin_leave_after_stop).stop();
+            id(sendspin_show_page).execute();
+          } else {
+            id(sendspin_leave_after_stop).execute();
+            id(refresh_screen).execute();
+          }
+
+script:
+  # called on a new track and when playback starts
+  - id: sendspin_show_page
+    then:
+      - lambda: |-
+          const int mode = id(s_display_mode).active_index().value_or(1);
+          // not in "Never", not over the About page, not during an OTA update
+          if (mode != 0 && id(g_page) != 2 && id(g_ota_pb) < 0) {
+            #ifdef USE_BACKLIGHT
+            if (id(g_bl)) {
+              id(last_interaction) = millis();
+              id(turn_on_backlight).execute();
+            }
+            #endif
+            id(g_page) = 1;
+            id(sendspin_page_timeout).execute();
+          }
+          id(refresh_screen).execute();
+
+  # also stopped by the buttons (see met.yaml)
+  - id: sendspin_page_timeout
+    mode: restart          # each new track restarts the countdown
+    then:
+      - delay: !lambda 'return (uint32_t) (id(n_page_duration).state * 1000);'
+      - script.execute: sendspin_leave_page
+
+  - id: sendspin_leave_after_stop
+    mode: restart
+    then:
+      - delay: ${sendspin_stop_grace}
+      # in "Briefly", the normal countdown is in charge
+      - if:
+          condition:
+            lambda: 'return id(s_display_mode).active_index().value_or(1) >= 2;'
+          then:
+            - script.execute: sendspin_leave_page
+
+  # goes back Home, unless the current mode keeps page 1 on screen
+  - id: sendspin_leave_page
+    then:
+      - lambda: |-
+          const int mode = id(s_display_mode).active_index().value_or(1);
+          const bool keep = (mode == 3) || (mode == 2 && id(music_playing));
+          if (id(g_page) == 1 && !keep) {
+            id(g_page) = 0;
+            id(refresh_screen).execute();
+          }
+
+  # applied at boot and when the setting is changed
+  - id: sendspin_apply_mode
+    mode: restart
+    then:
+      - delay: 500ms       # at boot, let the display start first
+      - script.stop: sendspin_page_timeout
+      - script.stop: sendspin_leave_after_stop
+      - lambda: |-
+          const int mode = id(s_display_mode).active_index().value_or(1);
+          if (id(g_page) == 2 || id(g_ota_pb) >= 0) return;
+          const bool show = (mode == 3) || (mode == 2 && id(music_playing));
+          id(g_page) = show ? 1 : 0;
+          id(refresh_screen).execute();
+
+interval:
+  # "Intermittent": counts the time spent on Home while music plays
+  - interval: 1s
+    then:
+      - lambda: |-
+          static int seconds_on_home = 0;
+          if (id(s_display_mode).active_index().value_or(1) != 4 || !id(music_playing) ||
+              id(g_page) != 0 || id(g_ota_pb) >= 0) {
+            seconds_on_home = 0;
+            return;
+          }
+          if (++seconds_on_home >= (int) id(n_page_interval).state) {
+            seconds_on_home = 0;
+            id(sendspin_show_page).execute();
+          }
+  # keeps the backlight on while page 1 shows music (no effect without backlight)
+  - interval: 5s
+    then:
+      - lambda: |-
+          #ifdef USE_BACKLIGHT
+          if (id(g_page) == 1 && id(music_playing) && id(bl_on))
+            id(last_interaction) = millis();
+          #endif
