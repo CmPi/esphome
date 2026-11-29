@@ -1,14 +1,14 @@
 #
-# @file audio-4bf388.yaml
+# @file bat-lcd-5c1e6c.yaml
 # @brief Specific Configuration for an ESP32-S3 device with a PCM1502 having ${full_mac} address
 # @author CmPi <github.com/CmPi>
-# @date creation 2026-10-10
+# @date creation 2026-11-29
 #
 
 substitutions:
-  device_fn: "Audio bridge 2"
+  device_fn: "Mini BW TV"
   device_lc: "5c1e6c"
-  host16: 212
+#  host16: 212
   room: "Bureau"
   detected_flash_size: 16MB
 
