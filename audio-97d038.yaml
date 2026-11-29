@@ -14,3 +14,14 @@ substitutions:
 
 packages:
   - !include models/audio-pcm1502.yaml  
+
+#
+
+#
+# ESPConnect (v1.1.25) report
+#
+# Processor: xxx - revision xx
+# Flash: xxMB (xx)
+# PSRAM: xMB (xx)
+# USB: xxx
+#
