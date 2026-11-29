@@ -21,7 +21,9 @@ packages:
 # ESPConnect (v1.1.25) report
 #
 # Processor: ESP8266EX
-# Flash: xxMB (xx)
-# PSRAM: xMB (xx)
-# USB: xxx
+# Flash: 1MB (xx)
+# PSRAM: none
+# USB: CP2102
 # MAC: cc:50:e3:5c:1e:6c
+# Crystal is 26MHz
+
