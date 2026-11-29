@@ -37,9 +37,6 @@ esp32:
 # USB: QinHeng Electronics - CH9102 (0x55D4
 #
 
-
-
-
 # Optional: Battery voltage sensor (if battery monitoring is connected)
 #sensor:
   # --- AHT2x Temperature & Humidity ---
