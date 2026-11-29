@@ -27,6 +27,19 @@ esp32:
       minimum_chip_revision: "3.0"     
       flash_chip: winbond  
 
+#
+# ESPConnect (v1.1.25) report
+#
+# Processor: ESP32-D0WDQ6 V3
+# Revision: ECO3 (r3)
+# Flash: 16MB (xWinbond (W25Q series) (0xEF))
+# PSRAM: none
+# USB: QinHeng Electronics - CH9102 (0x55D4
+#
+
+
+
+
 # Optional: Battery voltage sensor (if battery monitoring is connected)
 #sensor:
   # --- AHT2x Temperature & Humidity ---
