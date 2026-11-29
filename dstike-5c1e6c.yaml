@@ -1,12 +1,12 @@
 #
-# @file bat-lcd-5c1e6c.yaml
+# @file dstike-5c1e6c.yaml
 # @brief Specific Configuration for an ESP32-S3 device with a PCM1502 having ${full_mac} address
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-11-29
 #
 
 substitutions:
-  device_fn: "dstike"
+  device_fn: "DSTIKE MiNi V4"
   device_lc: "5c1e6c"
   host16: 115
   room: "Bureau"
