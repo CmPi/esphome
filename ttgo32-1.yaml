@@ -76,3 +76,5 @@ sensor:
 # Device: 4016
 # Status value: 0x0200
 # Detected flash size: 4MB
+# Flash Device : Atmel / Adesto / Dialog (0x68)
+# USB: Silicon Labs - CP2102(n) (0xEA60)
