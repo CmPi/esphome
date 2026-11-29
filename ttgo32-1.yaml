@@ -66,15 +66,25 @@ sensor:
 
 # screen - many sensors
 
-# ESPRESSIF TOOL
 
-# Chip is ESP32-D0WDQ6-V3 (revision v3.0)
+
+#
+# ESPConnect (v1.1.25) report
+#
+# Processor: ESP32-D0WDQ6-V3 (revision ECO3 (r3))
 # Features: Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
+# Flash: 4MB (Atmel / Adesto / Dialog (0x68))
+# PSRAM: none
+# USB: Silicon Labs - CP2102(n) (0xEA60)
 # Crystal is 40MHz
 # MAC: 3C:61:05:0C:C2:C8 
-# Manufacturer: 68
-# Device: 4016
-# Status value: 0x0200
-# Detected flash size: 4MB
-# Flash Device : Atmel / Adesto / Dialog (0x68)
-# USB: Silicon Labs - CP2102(n) (0xEA60)
+#
+
+#
+# ESPConnect (v1.1.25) report
+#
+# Processor: xxx - revision xx
+# Flash: xxMB (xx)
+# PSRAM: xMB (xx)
+# USB: xxx
+#
