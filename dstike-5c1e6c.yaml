@@ -13,7 +13,7 @@ substitutions:
 #  detected_flash_size: 16MB
 
 packages:
-  - !include models/bat-lcd-8266.yaml  
+  - !include models/dstike.yaml  
 
 
 
