@@ -10,7 +10,7 @@ substitutions:
   device_lc: "5c1e6c"
 #  host16: 212
   room: "Bureau"
-  detected_flash_size: 16MB
+#  detected_flash_size: 16MB
 
 packages:
   - !include models/audio-pcm1502.yaml  
