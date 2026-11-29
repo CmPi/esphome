@@ -16,15 +16,6 @@ packages:
   - !include models/bat-lcd-8266.yaml  
 
 
-esphome:
-  name: name
-  platform: platform
-  board: board
-   "./build/${device_name"}
-
-api
-
-ota
 
 #
 
