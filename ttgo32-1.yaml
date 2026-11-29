@@ -18,6 +18,8 @@ substitutions:
 packages:
   - !include models/ttgo32.yaml
 
+# specifics to this device
+
 external_components:
   - source: github://CmPi/myEhThings
     components: [ max30205 ]
