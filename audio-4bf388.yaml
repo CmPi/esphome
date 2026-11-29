@@ -8,9 +8,17 @@
 substitutions:
   device_fn: "Audio bridge 1"
   device_lc: "4bf388"
+  full_mac: "68:ee:8f:4b:f3:38"
   host16: 189
   room: "Chambre"
   detected_flash_size: 16MB
 
 packages:
   - !include models/audio-pcm1502.yaml  
+
+#
+# ESPConnect (v1.1.25) report
+#
+# Processor: ESP32-S3 (QFN56) - revision v0.2
+# Flash: 16MB (Atmel / Adesto / Dialog (0x68))
+# PSRAM: 8MB (AP Memory 3.3 V)
