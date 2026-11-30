@@ -14,8 +14,8 @@ http_request:
   useragent: ESPHome
   verify_ssl: false
   # ESP-IDF specifific options:
-  buffer_size_rx: 256  # Reduce from 512
-  buffer_size_tx: 256  # Reduce from 512  
+  # buffer_size_rx: 256  # Reduce from 512
+  # buffer_size_tx: 256  # Reduce from 512  
 
 sensor:
   - id: !extend ontime
@@ -71,6 +71,9 @@ script:
                   char ip_buf[40];
                   ips[0].str_to(ip_buf);
                   root["wifi"]["ip"] = std::string(ip_buf);
+                  char ssid_buf[33];
+                  esphome::wifi::global_wifi_component->wifi_ssid_to(ssid_buf);
+                  root["wifi"]["ssid"] = std::string(ssid_buf);
                 } else {
                   root["wifi"]["ip"] = "0.0.0.0";
                 }

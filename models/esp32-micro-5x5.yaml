@@ -346,6 +346,3 @@ script:
     - delay: 1ms
   - <<: !include .script.status_led.blinkx3.yaml
 
-
-mdns:
-  disabled: True

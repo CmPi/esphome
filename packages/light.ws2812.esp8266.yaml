@@ -1,0 +1,29 @@
+#
+# @file packages/light.ws2812.esp8266.yaml
+# @brief Configuration package for a WS2812 RGB Led on ESP8266 (rmt not supported)
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-11-29
+#
+# substitutions to be defined before including this package:
+#  - device_fn: Friendly name of the device (used in the light name)
+#  - ws2812_led_gpio: GPIO pin number for the WS2812 data line
+#
+
+light:
+  - platform: neopixelbus
+    id: l_rgb
+    pin: ${ws2812_led_gpio}       
+    type: GRB
+    variant: WS2812
+    num_leds: 1
+    name: "${device_fn} RGB LED"
+    internal: true
+    default_transition_length: 0.2s
+    restore_mode: ALWAYS_OFF
+    effects:
+      - pulse:
+          name: "Slow Pulse"
+          transition_length: 1s
+          update_interval: 1s
+      - strobe:
+          name: "Fast Alert"

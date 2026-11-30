@@ -9,6 +9,7 @@ time:
     id: esp_time
 
 font:
+  # Source: https://github.com/keshikan/DSEG
   - id: f_time
     file: "fonts/DSEG14Classic-Bold.ttf"
     size: 22

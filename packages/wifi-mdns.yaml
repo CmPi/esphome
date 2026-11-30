@@ -1,14 +1,19 @@
 #
 # @file packages/wifi-mdns.yaml
-# @brief Common WiFi and mDNS configuration package
+# @brief Common WiFi (IP static) and mDNS configuration package
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-02
+#
+# substitutions to be defined before including this package:
+#  - pwr_mode: WiFi power save mode (e.g. NONE, MIN_MODEM, MAX_PERF)
+#  - pwr_val: WiFi output power in dBm (e.g. 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10)
+#  - ip_0: device static ip adress
 #
 
 wifi:
   id: n_main
   reboot_timeout: 24h
-  fast_connect: true
+  fast_connect: false
   min_auth_mode: WPA  
   power_save_mode: ${pwr_mode}
   output_power: ${pwr_val}
@@ -29,8 +34,20 @@ wifi:
   use_address: ${ip_0}
   on_connect:
     then:
-      - delay: 5s          # let the network settle
-      - script.execute: device_connect    
+      - script.execute: on_wifi_connect    
+  on_disconnect:
+    then:
+      - script.execute: on_wifi_disconnect      
+
+script:
+  # default script to run on WiFi connect
+  - id: on_wifi_connect
+    then:
+      - delay: 1ms
+  # default script to run on WiFi disconnect
+  - id: on_wifi_disconnect
+    then:
+      - delay: 1ms
 
 mdns:
   disabled: false

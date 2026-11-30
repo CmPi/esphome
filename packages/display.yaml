@@ -1,0 +1,17 @@
+#
+# @file packages/display.yaml
+# @brief common package for ESPHome devices having a display
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-11-30
+#
+
+globals:
+  # message to be displayed on the screen (if any)
+  - id: g_msg
+    type: std::string
+    restore_value: no 
+    initial_value: '"booting..."'    
+  - id: b_msg_seen
+    type: bool
+    restore_value: no
+    initial_value: 'false'

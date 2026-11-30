@@ -29,6 +29,7 @@ font:
       - "\uf07a" # HUMIDITY
       - "\uf079" # PRESSION
       - "\uf078" # PRECIPITATION
+  # Source: https://www.nerdfonts.com/font-downloads
   - file : "fonts/SymbolsNerdFont-Regular.ttf"    
     id: font_weather
     size: 24    

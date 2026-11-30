@@ -216,6 +216,7 @@ display:
 # --- FONTS -------------------------------------------------------
 
 font:
+  # Source: https://github.com/fcambus/spleen
   - id: f_micro_8
     file: "fonts/spleen-5x8.bdf"
     glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789[]/:~-°.%, "
@@ -279,4 +280,4 @@ ota:
       then:
         - globals.set:
             id: g_ota_pb
-            value: '-1'
+            value: '-1'

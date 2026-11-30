@@ -56,9 +56,6 @@ ota:
   - platform: esphome
     password: !secret ota_password
 
-mdns:
-  disabled: false    
-
  # Enable logging
 logger:
   <<: !include ../.logger.debug.yaml    

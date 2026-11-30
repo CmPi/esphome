@@ -65,6 +65,7 @@ packages:
   - !include ../packages/sendspin-texts.yaml
   # optional: display and menu
   - !include ../packages/met.yaml
+  - !include ../packages/display.yaml
   - !include ../packages/display.menu.yaml
   - !include ../packages/display.date-time.yaml
   - !include ../packages/display.back-light.yaml
@@ -118,6 +119,30 @@ sensor:
     lambda: |-
       return clamp((float) (id(vcc).state * 118 - 162), 0.0f, 100.0f);
 
+script:
+  - id: !extend on_esphome_boot
+    then:
+      - delay: 1ms
+      - globals.set:
+          id: g_msg
+          value: '"connecting..."'
+  - id: !extend on_wifi_connect
+    then:
+      - delay: 1ms
+      - globals.set:
+          id: g_msg
+          value: '"connected"'
+      - delay: 1s
+      - script.execute: 
+          id: report_device
+          cmd: 'connect'
+  - id: !extend on_wifi_disconnect
+    then:
+      - delay: 1ms
+      - globals.set:
+          id: g_msg
+          value: '"disconnected"'          
+
 # Enable logging
 logger:
-  <<: !include ../keys/logger.none.yaml   
+  <<: !include ../keys/logger.warn.yaml   

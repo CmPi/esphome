@@ -48,12 +48,14 @@ esphome:
 
 packages:
   - !include ../packages/esphome.dio.yaml
-  - !include ../packages/wifi-mdns.yaml
+  - !include ../packages/wifi-mdns-dhcp.yaml
   - !include ../packages/api.yaml    
   - !include ../packages/status_led.yaml # do not forget to define status_led_gpio in substitutions
   - !include ../packages/met.yaml
+  - !include ../packages/display.yaml
   - !include ../packages/display.menu.yaml
   - !include ../packages/display.date-time.yaml
+  - !include ../packages/net-info.yaml
   - !include ../packages/weather.yaml
 # - !include ../packages/bermuda.yaml # for bluetooth scanning (safe for an ESP32-C3)
   - !include ../packages/min-info.yaml
@@ -130,5 +132,37 @@ binary_sensor:
 
 # Enable logging
 
+script:
+  - id: !extend on_esphome_boot
+    then:
+      - delay: 1ms
+      - light.turn_on:
+          id: l_led
+      - delay: 1ms
+      - globals.set:
+          id: g_msg
+          value: '"connecting..."'
+  - id: !extend on_wifi_connect
+    then:
+      - delay: 1ms
+      - light.turn_off: l_led  
+      - delay: 1ms
+      - globals.set:
+          id: g_msg
+          value: '"connected"'
+      - delay: 1s
+      - script.execute: 
+          id: report_device
+          cmd: 'connect'
+  - id: !extend on_wifi_disconnect
+    then:
+      - delay: 1ms
+      - light.turn_on:
+          id: l_led
+      - delay: 1ms
+      - globals.set:
+          id: g_msg
+          value: '"disconnected"'          
+
 logger:
-  <<: !include ../keys/logger.none.yaml    # restore when done  
+  <<: !include ../keys/logger.warn.yaml    # restore when done  

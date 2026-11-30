@@ -39,7 +39,7 @@ packages:
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml    
   - !include ../packages/sys-info.yaml    
-  - !include ../packages/led-rgb-ws2812.yaml    
+  - !include ../packages/light.ws2812.yaml    
   - !include ../packages/webe.yaml
 
 

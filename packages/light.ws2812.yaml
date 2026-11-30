@@ -1,26 +1,37 @@
 #
-# @file packages/rgb-light.yaml
-# @brief Configuration package for RGB light devices
+# @file packages/light.ws2812.yaml
+# @brief Configuration package for a WS2812 RGB Led
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-03
 # @date update 2026-10-10 added scripts for blinking effects
 #
+# substitutions to be defined before including this package:
+#  - device_fn: Friendly name of the device (used in the light name)
+#  - ws2812_led_gpio: GPIO pin number for the WS2812 data line
+#  
 
 light:
   - platform: esp32_rmt_led_strip
     id: l_rgb
-    rgb_order: GRB
-    pin: ${ws2812_led_gpio}       # Change this to your WS2812 data pin
-    num_leds: 1       # Number of LEDs in your strip
+    pin: ${ws2812_led_gpio} 
+    channel_colors: GRB
     chipset: WS2812
-    name: "LED RGB"
+    num_leds: 1                     
+    name: "${device_fn} RGB LED"
+    internal: true
     effects:
       - pulse:
           name: "Pulse"
           transition_length: 0.5s
           update_interval: 1s
           min_brightness: 0%
-          max_brightness: 100%
+          max_brightness: 50%
+      - pulse:
+          name: "Slow Pulse"
+          transition_length: 1s     
+          update_interval: 1.5s    
+          min_brightness: 5%
+          max_brightness: 50%          
 
 script:
   - id: led_rgb_blink_green
@@ -35,7 +46,6 @@ script:
       - light.turn_off: l_rgb
       - delay: 4.5s
       - script.execute: led_rgb_blink_green
-
   - id: led_rgb_blink_red
     mode: restart
     then:
@@ -48,7 +58,6 @@ script:
       - light.turn_off: l_rgb
       - delay: 2.5s
       - script.execute: led_rgb_blink_red
-
   - id: led_rgb_blink_white
     mode: restart
     then:

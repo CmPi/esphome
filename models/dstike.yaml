@@ -1,0 +1,205 @@
+#
+# @file models/dstike.yaml
+# @brief Device configuration for a Witty Cloud
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-11-29
+#
+
+substitutions:
+  device_type: "dstike"
+  board: esp01_1m
+  soc_type: "ESP8266"
+  # wifi
+  ip_0: 192.168.0.${host16}   
+  pwr_mode: NONE
+  pwr_val: 10dB
+  # RGB LED
+  ws2812_led_gpio: GPIO15
+  # display
+  i2c_sda: 5
+  i2c_scl: 4
+  ssd1306_address: 0x3C
+  # secret values
+  webe_api: !secret webe_api
+  webe_usrm: !secret webe_usrm    
+  webe_key: !secret webe_key  
+  # version
+  config_version: "1.1.332"
+
+binary_sensor:
+  - platform: gpio
+    name: "${device_fn} Button Up"
+    id: btn_up
+    pin:
+      number: GPIO12
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 30ms
+    on_press:
+      then:
+        - light.turn_on:
+            id: l_rgb
+            brightness: 10%
+            red: 20%
+            green: 0%
+            blue: 0%
+            effect: "Slow Pulse"      
+        - lambda: |-
+            /*
+            id(bTime) = !id(bTime);
+            id(d_main).update();
+            */
+  - platform: gpio
+    name: "${device_fn} Button Down"
+    id: btn_down
+    pin:
+      number: GPIO13
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 30ms
+    on_press:
+      then:
+        - light.turn_on:
+            id: l_rgb
+            brightness: 10%
+            red: 0%
+            green: 20%
+            blue: 0%
+            effect: "Slow Pulse"      
+        - lambda: |-
+            /*
+            id(line1) = id(line2);
+            id(line2) = id(line5);
+            id(d_main).update();
+            */
+  - platform: gpio
+    name: "${device_fn} Button Click"
+    id: btn_click
+    pin:
+      number: GPIO14
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 30ms
+    on_press:
+      then:
+        - light.turn_on:
+            id: l_rgb
+            brightness: 10%
+            red: 10%
+            green: 10%
+            blue: 10%
+            effect: "Slow Pulse"      
+
+
+#// ===================== DISPLAY CONFIG ==================== //
+#define USE_DISPLAY true // default display setting
+#define BUTTON_UP 0
+#define BUTTON_DOWN 14
+#define BUTTON_A 10
+#//#define BUTTON_LEFT 12
+#//#define BUTTON_RIGHT 13
+#//#define BUTTON_B 10
+
+packages:
+  - !include ../packages/esphome.esp8266.yaml
+  - !include ../packages/wifi-mdns-dhcp.yaml
+  - !include ../packages/api-ota.yaml   
+  - !include ../packages/light.ws2812.esp8266.yaml   
+  - !include ../packages/webe.yaml
+  - !include ../packages/i2c-ssd1306.yaml
+  - !include ../packages/min-info.yaml
+  - !include ../packages/display.yaml
+  - !include ../packages/display.date-time.yaml
+
+logger:
+#  <<: !include ../keys/logger.none.yaml
+  level: DEBUG
+  logs:
+    i2c: DEBUG
+    ssd1306_i2c: NONE
+    display: DEBUG
+    api: DEBUG
+    ota: DEBUG
+    wifi: ERROR
+    sensor: ERROR
+    binary_sensor: ERROR
+    light: ERROR
+    esp8266_pwm: ERROR
+
+deep_sleep:
+  id: ds1
+  sleep_duration: 5min
+
+interval:
+  - interval: 10min
+    startup_delay: 10min
+    then:
+      - script.execute: on_deepsleep_start
+  
+script:
+  - id: !extend on_esphome_boot
+    then:
+      - light.turn_on:
+          id: l_rgb
+          brightness: 10%
+          red: 0%
+          green: 100%
+          blue: 0%
+          effect: "Slow Pulse"
+      - delay: 1ms
+      - globals.set:
+          id: g_msg
+          value: '"connecting..."'
+  - id: !extend on_wifi_connect
+    then:
+      - light.turn_off:
+          id: l_rgb
+      - delay: 1ms
+      - globals.set:
+          id: g_msg
+          value: '"connected"'
+      - delay: 2s
+      - script.execute: 
+          id: report_device
+          cmd: "connect"
+  - id: !extend on_wifi_disconnect
+    then:
+      - delay: 1ms
+      - globals.set:
+          id: g_msg
+          value: '"disconnected"'          
+      - delay: 1ms
+      - light.turn_on:
+          id: l_rgb
+          brightness: 10%
+          red: 0%
+          green: 20%
+          blue: 0%
+          effect: "Slow Pulse"
+  - id: on_deepsleep_start
+    then:
+      - light.turn_off: l_rgb
+        transition_length: 0s
+      - lambda: |-
+          id(d_main).fill(esphome::display::COLOR_OFF);
+          id(d_main).update();
+          id(d_main).turn_off();          
+      - delay: 1s
+ #     - deep_sleep.enter: ds1
+  - id: on_deepsleep_end
+    then:
+      - delay: 1ms
+      - lambda: |-
+          id(d_main).turn_on();          
