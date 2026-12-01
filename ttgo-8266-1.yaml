@@ -5,7 +5,7 @@
 #
 
 substitutions:
-  device_fn: "TTGO 8266 w/ screen"
+  device_fn: "TTGO 8266"
   device_lc: "91c19c"
   host16: 44
   room: "bureau"
