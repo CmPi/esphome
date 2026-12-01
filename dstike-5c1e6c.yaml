@@ -11,7 +11,7 @@ substitutions:
   soc_type: "ESP8266"
   host16: 115
   room: "Bureau"
-#  detected_flash_size: 16MB
+  detected_flash_size: 1MB
 
 packages:
   - !include models/dstike.yaml  
