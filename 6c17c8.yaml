@@ -7,7 +7,6 @@
 
 substitutions:
   device_fn: "Base 3"
-  device_sn: "base-3"
   device_lc: "6c17c8"
   full_mac: "3c:dc:75:6c:17:c8"
   soc_type: "ESP32S3"
