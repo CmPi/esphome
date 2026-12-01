@@ -16,8 +16,6 @@ substitutions:
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key
 
-
-
 packages:
   - !include ../packages/esphome.dio.yaml
   - !include ../packages/wifi-mdns-dhcp.yaml
