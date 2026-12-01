@@ -32,7 +32,10 @@ packages:
 #
 # Processor: ESP32-D0WDQ6 -  (revision 1)
 # Revision: ECO1 (r1)
+# MAC: 7c:9e:bd:f8:18:b0
 # Flash: 16MB (Winbond (W25Q series) (0xEF))
 # USB: Silicon Labs - CP2102(n) (0xEA60) - COM16
 #
 # SD Card: YES
+# Battery: YES
+# External Antenna: YES
