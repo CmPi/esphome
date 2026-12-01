@@ -13,6 +13,8 @@ substitutions:
   soc_type: "ESP32"
   room: "Bureau"
   detected_flash_size: 16MB
+  # RGB LED
+  ws2812_led_gpio: GPIO48
 
 packages:
   - !include models/base.yaml  
