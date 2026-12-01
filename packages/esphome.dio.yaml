@@ -7,10 +7,10 @@
 esphome:
   project:
     name: "CmPi.MyEhThings"
-    version: $config_version
+    version: ${config_version}
   area: "${room}"
   name: "${device_type}-${device_lc}"
-  friendly_name: "$device_fn"
+  friendly_name: "${device_fn}"
   on_boot:
     priority: 600
     then:

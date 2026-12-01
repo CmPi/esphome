@@ -9,6 +9,7 @@ substitutions:
   device_type: "ttgo8266"
   board: esp01_1m
   soc_type: "ESP8266"
+  # wifi
   ip_0: 192.168.0.${host16}   
   pwr_mode: NONE
   pwr_val: 18dB
@@ -24,7 +25,6 @@ substitutions:
   detected_flash_size: 4MB
   # version
   config_version: "0.4.004"
-
 
 packages:
   - !include ../packages/esphome.esp8266.yaml

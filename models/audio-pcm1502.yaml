@@ -4,6 +4,8 @@
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-10-10
 #
+# substitutions to be defined before including this package:
+#  - host16: last 16 bits of the IP address
 
 substitutions:
   device_type: "pcm1502"
@@ -16,7 +18,7 @@ substitutions:
   # RGB LED
   ws2812_led_gpio: GPIO48
   # version
-  config_version: "0.1.280"
+  config_version: "0.1.334"
   # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    

@@ -13,11 +13,13 @@ substitutions:
   ip_0: 192.168.0.${host16}   
   pwr_mode: NONE
   pwr_val: 18dB
+  status_led_gpio: GPIO15  # used by status_led package
+  # version
+  config_version: "0.2.324"
+  # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key
-  status_led_gpio: GPIO15  # used by status_led package
-  config_version: "0.2.324"
 
 packages:
   - !include ../packages/esphome.esp8266.yaml
@@ -101,13 +103,30 @@ switch:
 #        - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ontime"} }  
 
 script:
-    - id: !extend off_action
-      then:
-        - if:
-            condition:
-              switch.is_on: relay
-            then:
-              - switch.turn_off: relay
+  - id: !extend off_action
+    then:
+      - if:
+          condition:
+            switch.is_on: relay
+          then:
+            - switch.turn_off: relay
+  - id: !extend on_esphome_boot
+    then:
+      - light.turn_on:
+          id: l_led
+  - id: !extend on_wifi_connect
+    then:
+      - light.turn_off:
+          id: l_led
+      - delay: 1s
+      - script.execute: 
+          id: report_device
+          cmd: 'connect'
+  - id: !extend on_wifi_disconnect
+    then:
+      - delay: 1ms
+      - script.execute:
+          id: on_esphome_boot
 
 logger:
   <<: !include ../keys/logger.error.yaml

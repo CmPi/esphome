@@ -4,19 +4,24 @@
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-02
 #
+# substitutions to be defined before including this package:
+#  - host16: last 16 bits of the IP address
 
 substitutions:
   device_type: "rd"
   soc_type: "ESP32S3"
+  detected_flash_size: 16MB
+  ws2812_led_gpio: GPIO48  # used by rgb_led package
+  # wifi
   ip_0: 192.168.0.${host16}   
   pwr_mode: NONE
   pwr_val: 20dB
-  detected_flash_size: 16MB
-  ws2812_led_gpio: GPIO48  # used by rgb_led package
+  # version
+  config_version: "0.1.334"
+  # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key
-  config_version: "0.1.006"
 
 esp32:
   board: esp32-s3-devkitm-1

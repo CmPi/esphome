@@ -13,7 +13,8 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 20dB
   detected_flash_size: 4MB
-  config_version: "1.1.10"
+  # version
+  config_version: "1.1.334"
 
 esp32:
   board: esp32cam
@@ -23,7 +24,7 @@ esp32:
 
 packages:
   - !include ../packages/esphome.dio.yaml
-  - !include ../packages/wifi-mdns.yaml
+  - !include ../packages/wifi-mdns-dhcp.yaml
   - !include ../packages/api-ota.yaml    
   - !include ../packages/min-info.yaml  
 
@@ -70,12 +71,6 @@ light:
     name: "Flash Lamp"
 
 button:
-  # Reboot switch (after OTA for example)
-  - platform: restart
-    id: b_restart
-    name: "Reboot"
-    icon: "mdi:restart"
-    entity_category: diagnostic
   - platform: template
     name: "Prendre photo ESP32-CAM"
     on_press:
@@ -117,3 +112,5 @@ esp32_camera_web_server:
     mode: stream
   - port: 8081
     mode: snapshot
+
+

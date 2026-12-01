@@ -4,6 +4,8 @@
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-11-29
 #
+# substitutions to be defined before including this package:
+#  - host16: last 16 bits of the IP address
 
 substitutions:
   device_type: "dstike"
@@ -19,12 +21,12 @@ substitutions:
   i2c_sda: 5
   i2c_scl: 4
   ssd1306_address: 0x3C
+  # version
+  config_version: "1.1.334"
   # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    
-  webe_key: !secret webe_key  
-  # version
-  config_version: "1.1.332"
+  webe_key: !secret webe_key
 
 binary_sensor:
   - platform: gpio

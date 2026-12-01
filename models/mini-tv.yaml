@@ -13,10 +13,10 @@
 substitutions:
   device_type: "mini-tv"
   soc_type: "ESP32-C3"
+  # wifi
   ip_0: 192.168.0.${host16}   
   pwr_mode: LIGHT
   pwr_val: 20dB
-  config_version: "2.2.332"
   # display
   bw_only: false
   bl_supported: 'false'
@@ -29,6 +29,8 @@ substitutions:
   bs_next_gpio: GPIO10
   # status LED GPIO (required by package/status_led.yaml)
   status_led_gpio: GPIO11 
+  # version
+  config_version: "2.2.334"
   # secrets
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    
