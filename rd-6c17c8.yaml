@@ -19,16 +19,16 @@ packages:
 
 
 
-FTDI - FT232R (0x6001) - COM22
+# FTDI - FT232R (0x6001) - COM22
 
 
-3c:dc:75:6c:17:c8
+# 3c:dc:75:6c:17:c8
 
 
-ESP32-S3 (QFN56)
+# ESP32-S3 (QFN56)
 
-v0.2
+# v0.2
 
-PSRAM 8MB (AP Memory 3.3 V)
+# PSRAM 8MB (AP Memory 3.3 V)
 
-16MB Atmel / Adesto / Dialog (0x68)
+# 16MB Atmel / Adesto / Dialog (0x68)
