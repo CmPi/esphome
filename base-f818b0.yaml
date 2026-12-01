@@ -10,7 +10,7 @@ substitutions:
   detected_flash_size: 16MB
 
 packages:
-  - !include models/audio-pcm1502.yaml  
+  - !include models/base.yaml  
 
 
 
