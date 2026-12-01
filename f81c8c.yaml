@@ -14,7 +14,7 @@ substitutions:
   room: "Bureau"
   detected_flash_size: 16MB
   # LED
-  status_led_gpio: GPIO21
+  status_led_gpio: IO21
 
 packages:
   - !include models/base.led.yaml  
