@@ -25,3 +25,19 @@ packages:
 # Flash ID: 0x184068
 # MAX: 1c:db:d4:75:99:54
 
+#
+# ESPConnect (v1.1.25) report
+#
+# Processor: ESP32-S3 (QFN56) (revision v0.2)
+# Revision: v0.2 
+# MAC: 1c:db:d4:75:99:54
+# Flash: 16MB (Atmel / Adesto / Dialog (0x68))
+# USB1 (left): Espressif Systems - ESP32 Native USB (0x1001)
+# USB2 (right): QinHeng Electronics - CH343 (0x55D3)
+# PSRAM: 8MB (AP Memory 3.3 V)
+#
+# SD Card: NO
+# Battery: NO
+# External Antenna: NO
+# RGB LED: YES
+# buttons: 2
