@@ -18,7 +18,7 @@ substitutions:
 
 packages:
   - !include models/base.ws2812.yaml 
-            
+
 #
 # ESPConnect (v1.1.25) report
 #
@@ -37,3 +37,5 @@ packages:
 # buttons: 2
 
 # https://www.aliexpress.com/item/1005009554059578.html
+
+# YD-ESP32-23 2022-V1.3 V2356
