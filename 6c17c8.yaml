@@ -19,3 +19,25 @@ substitutions:
 
 packages:
   - !include models/base.yaml  
+
+#
+# ESPConnect (v1.1.25) report
+#
+# Processor: ESP32-S3 (QFN56) (revision v0.2)
+# Revision: v0.2
+# MAC: 3c:dc:75:6c:17:c8
+# Flash: 16MB (Atmel / Adesto / Dialog (0x68))
+# USB: FTDI - FT232R (0x6001) - COM12
+# PSRAM: 8MB (AP Memory 3.3 V)
+#
+# SD Card: NO
+# Battery: NO
+# External Antenna: YES
+# RGB LED: YES
+  
+
+
+
+
+
+
