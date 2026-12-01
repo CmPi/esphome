@@ -18,7 +18,7 @@ substitutions:
 
 packages:
   - !include models/base.yaml  
-  - !include ../packages/light.ws2812.yaml   
+  - !include packages/light.ws2812.yaml   
 
 script:
   - id: !extend on_esphome_boot
