@@ -18,6 +18,7 @@ substitutions:
 
 packages:
   - !include models/base.yaml  
+  - !include ../packages/light.ws2812.yaml   
 
 #
 # ESPConnect (v1.1.25) report
