@@ -7,9 +7,7 @@
 
 substitutions:
   device_fn: "Base 4"
-  device_sn: "base-4"
   device_lc: "759954"
-  full_mac: "1c:db:d4:75:99:54"
   soc_type: "ESP32S3"
   room: "Bureau"
   detected_flash_size: 16MB
