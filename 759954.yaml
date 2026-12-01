@@ -15,7 +15,7 @@ substitutions:
   detected_flash_size: 16MB
 
 packages:
-  - !include models/rd.yaml
+  - !include models/base.yaml
   
 # https://www.aliexpress.com/item/1005009554059578.html
 # SOC: ESP32-S3 (QFN56) (revision v0.20)
