@@ -1,12 +1,9 @@
-
-
-
-
-
-
-
-
-
+#
+# @file 6c17c8.yaml
+# @brief Specific Device Configuration
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-01
+#
 
 substitutions:
   device_fn: "Base 3"
@@ -27,17 +24,12 @@ packages:
 # Revision: v0.2
 # MAC: 3c:dc:75:6c:17:c8
 # Flash: 16MB (Atmel / Adesto / Dialog (0x68))
-# USB: FTDI - FT232R (0x6001) - COM12
+# USB1 (left): 
+# USB2 (right): FTDI - FT232R (0x6001) - COM12 - Used for flashing
 # PSRAM: 8MB (AP Memory 3.3 V)
 #
 # SD Card: NO
 # Battery: NO
 # External Antenna: YES
 # RGB LED: YES
-  
-
-
-
-
-
-
+# buttons: 2
