@@ -7,9 +7,7 @@
 
 substitutions:
   device_fn: "TTGO-32-NAKED (TFT)"
-  device_sn: "ttgo32-2"
   device_lc: "88ed10"
-  full_mac: "78:21:84:88:ed:10"
   host16: 45
   room: chambre
   detected_flash_size: 16MB
