@@ -18,6 +18,10 @@ substitutions:
 
 
 
+packages:
+  - !include ../packages/esphome.dio.yaml
+  - !include ../packages/wifi-mdns-dhcp.yaml
+  - !include ../packages/api-ota.yaml    
 
 
 
