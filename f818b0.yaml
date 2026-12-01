@@ -1,5 +1,9 @@
-
-
+#
+# @file f818b0.yaml
+# @brief Specific Device Configuration
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-01
+#
 
 substitutions:
   device_fn: "Base 1"
