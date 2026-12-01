@@ -9,9 +9,9 @@ substitutions:
   device_fn: "DSTIKE MiNi V4"
   device_lc: "5c1e6c"
   soc_type: "ESP8266"
+  detected_flash_size: 1MB
   host16: 115
   room: "Bureau"
-  detected_flash_size: 1MB
 
 packages:
   - !include models/dstike.yaml  
