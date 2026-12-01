@@ -8,6 +8,7 @@ substitutions:
   device_fn: "TTGO 8266"
   device_lc: "91c19c"
   soc_type: "ESP8266"
+  detected_flash_size: 4MB
   host16: 44
   room: "bureau"
 
