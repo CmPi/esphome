@@ -13,7 +13,6 @@ substitutions:
 packages:
   - !include models/base.yaml  
 
-
 #
 # ESPConnect (v1.1.25) report
 #
