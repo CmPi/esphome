@@ -7,7 +7,6 @@
 
 substitutions:
   device_fn: "Audio bridge 2"
-  device_sn: "audio-2"
   device_lc: "97d038"
   full_mac: ""
   host16: 212
