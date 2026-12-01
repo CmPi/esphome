@@ -8,6 +8,7 @@
 substitutions:
   device_fn: "ESP32-TV"
   device_lc: "5b6ca0"
+  soc_type: "ESP32C3"
   host16: 203
   room: Salon
   detected_flash_size: 16MB
