@@ -35,3 +35,4 @@ packages:
 # Flash: 16MB (Winbond (W25Q series) (0xEF))
 # USB: Silicon Labs - CP2102(n) (0xEA60)
 #
+# SD Card: YES
