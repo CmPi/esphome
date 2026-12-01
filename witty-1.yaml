@@ -8,6 +8,7 @@
 substitutions:
   device_fn: "WITTY"
   device_lc: 789bf8
+  soc_type: "ESP8266"
   host16: 46
   room: "Salon"
 
