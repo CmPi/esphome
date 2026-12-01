@@ -17,39 +17,8 @@ substitutions:
   ws2812_led_gpio: GPIO48
 
 packages:
-  - !include models/base.yaml  
-  - !include packages/light.ws2812.yaml   
-
-script:
-  - id: !extend on_esphome_boot
-    then:
-      - delay: 1ms
-      - light.turn_on:
-          id: l_rgb
-          effect: "Slow Pulse"
-          red: 0%
-          green: 0%
-          blue: 100%
-          brightness: 30%
-  - id: !extend on_wifi_connect
-    then:
-      - delay: 1ms
-      - light.turn_off: l_rgb  
-      - delay: 1s
-      - script.execute: 
-          id: report_device
-          cmd: "connect"
-  - id: !extend on_wifi_disconnect
-    then:
-      - delay: 1ms
-      - light.turn_on:
-          id: l_rgb
-          effect: "Slow Pulse"
-          red: 100%
-          green: 0%
-          blue: 0%
-          brightness: 50%
-          
+  - !include models/base.ws2812.yaml 
+            
 #
 # ESPConnect (v1.1.25) report
 #
