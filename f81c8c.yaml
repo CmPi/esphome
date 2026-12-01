@@ -13,7 +13,7 @@ substitutions:
   soc_type: "ESP32"
   room: "Bureau"
   detected_flash_size: 16MB
-  # LED
+  # Green LED
   status_led_gpio: IO21
 
 packages:
