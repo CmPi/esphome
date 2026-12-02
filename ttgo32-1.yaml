@@ -8,10 +8,11 @@
 substitutions:
   device_fn: "TTGO-32-SENSORS (TFT)"
   device_lc: "0cc2c8"
-  host16: 39
   room: cuisine
   detected_flash_size: 4MB
   rotation: 270
+  # If static IP is used, set the following values:
+  host16: 157
  
 packages:
   - !include models/ttgo32.yaml
