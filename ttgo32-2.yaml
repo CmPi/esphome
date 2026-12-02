@@ -8,10 +8,11 @@
 substitutions:
   device_fn: "TTGO-32-NAKED (TFT)"
   device_lc: "88ed10"
-  host16: 45
   room: chambre
   detected_flash_size: 16MB
   rotation: 90
+  # If static IP is used, set the following values:
+  host16: 156
 
 packages:
   - !include models/ttgo32.yaml
