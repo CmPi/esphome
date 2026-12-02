@@ -22,8 +22,11 @@ packages:
 #
 # ESPConnect (v1.1.25) report
 #
-# Processor: xxx - revision xx
-# Flash: xxMB (xx)
-# PSRAM: xMB (xx)
-# USB: xxx
+# Processor: ESP32-S3 - revision v0.2
+# Flash: 16MB (Atmel / Adesto / Dialog (0x68))
+# PSRAM: 8MB (AP Memory 3.3 V)
+# USB1 (left):
+# USB2 (right): FTDI - FT232R (0x6001)
 #
+# RGB LED: GPIO48
+# External Antenna: YES
