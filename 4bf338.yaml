@@ -16,7 +16,6 @@ substitutions:
   # If static IP is used, set the following values:
   host16: 154
 
-
 packages:
   - !include models/audio-pcm1502.yaml  
 
