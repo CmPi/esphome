@@ -9,10 +9,11 @@ substitutions:
   device_fn: "ESP32-TV"
   device_lc: "5b6ca0"
   soc_type: "ESP32C3"
-  host16: 203
   room: Salon
   detected_flash_size: 16MB
   config_version: "1.2.289.1855"
+  # If static IP is used, set the following values:
+  host16: 203
 
 packages:
   - !include models/mini-tv.yaml
