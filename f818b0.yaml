@@ -13,6 +13,9 @@ substitutions:
   detected_flash_size: 16MB
   # Green LED
   status_led_gpio: GPIO21
+  # If static IP is used, set the following values:
+  host16: 150
+
 
 packages:
   - !include models/base.led.yaml  
