@@ -9,11 +9,12 @@ substitutions:
   device_fn: "Audio bridge 2"
   device_lc: "97d038"
   soc_type: "ESP32S3"
-  host16: 212
   room: "Bureau"
   detected_flash_size: 16MB
   # RGB LED
   ws2812_led_gpio: GPIO48
+  # If static IP is used, set the following values:
+  host16: 155
 
 packages:
   - !include models/audio-pcm1502.yaml  
