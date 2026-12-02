@@ -26,7 +26,7 @@ esp32:
 # Chip is ESP32-C3 (QFN32) (revision v0.4)
 # Features: Wi-Fi, BT 5 (LE), Single Core, 160MHz
 # Crystal is 40MHz
-# MAC: b43a455b6ca0
+# MAC: b4:3a:45:5b:6c:a0
 # Manufacturer: ef
 # Device: 4018
 # Status value: 0x600200
