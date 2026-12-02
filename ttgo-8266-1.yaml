@@ -36,11 +36,19 @@ sensor:
           - delay: 5s  
           - script.execute: report_ds18b20  
 
-# Chip is ESP8266EX
+#
+# ESPConnect (v1.1.25) report
+#
+# Processor: ESP8266EX
+# revision: r0
 # Features: Wi-Fi, 160MHz
-# Crystal is 26MHz
-# MAC: 68:C6:3A:91:C1:9C
-# Manufacturer: c8
-# Device: 4016
-# Status value: 0x200002
-# Detected flash size: 4MB
+# MAC: 68:c6:3a:91:c1:9c
+# Flash: 4MB (GigaDevice GD25Q32)
+# USB bridge: Silicon Labs - CP2102(n) (0xEA60)
+#
+# Peripherals:
+#  - Screen: SSD1306 128x32
+#     I2C: 
+#      - SDA: GPIO21
+#      - SCL: GPIO22
+
