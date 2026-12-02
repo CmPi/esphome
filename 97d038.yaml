@@ -23,6 +23,7 @@ packages:
 # ESPConnect (v1.1.25) report
 #
 # Processor: ESP32-S3 - revision v0.2
+# MAC: 28:84:85:97:d0:38
 # Flash: 16MB (Atmel / Adesto / Dialog (0x68))
 # PSRAM: 8MB (AP Memory 3.3 V)
 # USB1 (left):
