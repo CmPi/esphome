@@ -13,6 +13,8 @@ substitutions:
   detected_flash_size: 16MB
   # RGB LED
   ws2812_led_gpio: GPIO48
+  # If static IP is used, set the following values:
+  host16: 153
 
 packages:
   - !include models/base.ws2812.yaml 
