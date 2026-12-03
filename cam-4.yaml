@@ -11,6 +11,8 @@ substitutions:
   device_lc: "ba91ec"
   host16: 155
   room: "Bureau"
+  i2c_sda: GPIO26
+  i2c_scl: GPIO27  
 
 packages:
   - !include models/cam.yaml
