@@ -12,6 +12,9 @@ substitutions:
   room: "Salon"
   i2c_sda: GPIO26
   i2c_scl: GPIO27  
+  #
+  cam_vertical_flip: false
+  cam_horizontal_flip: false  
   # If static IP is used, set the following values:
   host16: 162
 
