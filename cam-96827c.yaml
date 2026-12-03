@@ -1,11 +1,25 @@
 #
-# @file cam-8a310c.yaml
+# @file cam-96827c.yaml
 # @brief Specific Device Configuration
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-12-03
 #
 
+substitutions:
+  device_fn: "Caméra BROKE"
+  device_sn: "broke"
+  device_lc: "96827c"
+  room: "Bureau"
+  i2c_sda: GPIO26
+  i2c_scl: GPIO27  
+  #
+  cam_vertical_flip: true
+  cam_horizontal_flip: false  
+  # If static IP is used, set the following values:
+  host16: 165
 
+packages:
+  - !include models/cam.yaml
 
 
 
