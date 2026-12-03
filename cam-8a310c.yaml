@@ -5,7 +5,21 @@
 # @date creation 2026-12-03
 #
 
+substitutions:
+  device_fn: "Caméra JBOND"
+  device_sn: "jbond"
+  device_lc: "8a310c"
+  room: "Bureau"
+  i2c_sda: GPIO26
+  i2c_scl: GPIO27  
+  #
+  cam_vertical_flip: true
+  cam_horizontal_flip: false  
+  # If static IP is used, set the following values:
+  host16: 165
 
+packages:
+  - !include models/cam.yaml
 
 
 
