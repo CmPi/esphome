@@ -18,9 +18,9 @@ substitutions:
 packages:
   - !include models/cam.yaml
 
-# CAM-1 Cuisine
+# CAM-1 Cuisine          bboyd
 # CAM-2 Coin chargeurs   rmalo
-# CAM-3 TV
+# CAM-3 TV               mhari
 # CAM-4 Bureau
 #
 
