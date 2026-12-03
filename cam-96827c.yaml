@@ -16,7 +16,7 @@ substitutions:
   cam_vertical_flip: true
   cam_horizontal_flip: false  
   # If static IP is used, set the following values:
-  host16: 165
+  host16: 166
 
 packages:
   - !include models/cam.yaml
