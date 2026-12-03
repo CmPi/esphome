@@ -15,7 +15,7 @@ substitutions:
   # Green LED
   status_led_gpio: GPIO21
   # SD Card
-  spi_sc: GPIO13
+  spi_cs: GPIO13
   spi_mosi: GPIO15
   spi_sck: GPIO14
   spi_miso: GPIO12
