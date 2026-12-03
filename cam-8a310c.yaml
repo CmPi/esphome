@@ -9,7 +9,7 @@ substitutions:
   device_fn: "Caméra JBOND"
   device_sn: "jbond"
   device_lc: "8a310c"
-# room: "Bureau"
+  room: "cuisine"
   i2c_sda: GPIO26
   i2c_scl: GPIO27  
   #
