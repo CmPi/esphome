@@ -15,10 +15,10 @@ substitutions:
   # Green LED
   status_led_gpio: GPIO21
   # SD Card
-  sd_card_sc: GPIO13
-  sd_card_mosi: GPIO15
-  sd_card_sck: GPIO14
-  sd_card_miso: GPIO12
+  spi_sc: GPIO13
+  spi_mosi: GPIO15
+  spi_sck: GPIO14
+  spi_miso: GPIO12
   # If static IP is used, set the following values:
   host16: 150
 
