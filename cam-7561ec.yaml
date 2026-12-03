@@ -18,6 +18,12 @@ substitutions:
 packages:
   - !include models/cam.yaml
 
+# CAM-1 Coin chargeurs   rmalo
+# CAM-2 Cuisine          bboyd <===
+# CAM-3 TV               mhari
+# CAM-4 Bureau
+#
+
 #
 # ESPConnect (v1.1.25) report
 #
