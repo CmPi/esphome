@@ -10,6 +10,7 @@ substitutions:
   device_lc: "6c17c8"
   soc_type: "ESP32S3"
   room: "Bureau"
+  # board characteristics
   detected_flash_size: 16MB
   # RGB LED
   ws2812_led_gpio: GPIO48
