@@ -18,7 +18,7 @@ substitutions:
   spi_cs: GPIO13
   spi_mosi: GPIO15
   spi_sck: GPIO14
-  spi_miso: GPIO12
+  spi_miso: GPIO2
   # If static IP is used, set the following values:
   host16: 150
 
