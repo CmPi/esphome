@@ -33,7 +33,7 @@ packages:
 # Chip is ESP32-D0WDQ6-V3 (revision v3.1)
 # Features: Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
 # Crystal is 40MHz
-# MAC: 34987aba91ec
+# MAC: 34:98:7a:ba:91:ec
 # Manufacturer: 68
 # Device: 4016
 # Status value: 0x400200
