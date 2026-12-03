@@ -21,12 +21,18 @@ substitutions:
 packages:
   - !include models/cam.yaml
 
+# CAM-1 Coin chargeurs   rmalo
+# CAM-2 Cuisine          bboyd
+# CAM-3 TV               mhari
+# CAM-4 Bureau           jbond <===
+# CAM-5 Broken           broke
 
-
-
+#
 # Processor: ESP32-D0WD-V3 (revision v3.1)
 # Revision: v3.1
 # MAC: a0:a3:b3:8a:31:0c
 # Flash size: 4MB
+# Features: Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
 
 # no support board
+
