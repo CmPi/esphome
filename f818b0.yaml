@@ -10,6 +10,7 @@ substitutions:
   device_lc: "f818b0"
   soc_type: "ESP32"
   room: "Bureau"
+  # board characteristics
   detected_flash_size: 16MB
   # Green LED
   status_led_gpio: GPIO21
