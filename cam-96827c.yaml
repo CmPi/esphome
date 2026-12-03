@@ -5,16 +5,10 @@
 
 
 
-Cassé
+#
+# Processor: ESP32-D0WD-V3 (revision v3.1)
+# Revision: v3.1
+# MAC: c4:d8:d5:96:82:7c
+# Flash size: 4MB
 
-
-start detect chip...please wait
-chip sync ...
-Chip is ESP32-D0WD-V3 (revision v3.1)
-Features: Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
-Crystal is 40MHz
-MAC: c4d8d596827c
-Manufacturer: c4
-Device: 6016
-Status value: 0x600000
-Detected flash size: 4MB
+# Connecteur camera cassé
