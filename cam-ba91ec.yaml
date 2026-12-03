@@ -19,7 +19,7 @@ packages:
   - !include models/cam.yaml
 
 # CAM-1 Cuisine
-# CAM-2 Coin chargeurs rmalo
+# CAM-2 Coin chargeurs   rmalo
 # CAM-3 TV
 # CAM-4 Bureau
 #
