@@ -5,9 +5,18 @@
 # @date creation 2026-12-02
 #
 
+substitutions:
+  device_fn: "Caméra BBOYD"
+  device_sn: "bboyd"
+  device_lc: "7561ec"
+  room: "Cuisine"
+  i2c_sda: GPIO26
+  i2c_scl: GPIO27  
+  # If static IP is used, set the following values:
+  host16: 163
 
-
-
+packages:
+  - !include models/cam.yaml
 
 #
 # ESPConnect (v1.1.25) report
