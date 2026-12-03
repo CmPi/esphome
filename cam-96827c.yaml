@@ -9,7 +9,7 @@ substitutions:
   device_fn: "Caméra BROKE"
   device_sn: "broke"
   device_lc: "96827c"
-  room: "Bureau"
+# room: "Bureau"
   i2c_sda: GPIO26
   i2c_scl: GPIO27  
   #
