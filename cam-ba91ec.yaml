@@ -8,10 +8,12 @@
 substitutions:
   device_fn: "CAM RMALO"
   device_lc: "ba91ec"
-  host16: 155
   room: "Bureau"
   i2c_sda: GPIO26
   i2c_scl: GPIO27  
+  # If static IP is used, set the following values:
+  host16: 162
+
 
 packages:
   - !include models/cam.yaml
