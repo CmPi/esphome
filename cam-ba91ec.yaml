@@ -7,6 +7,7 @@
 
 substitutions:
   device_fn: "CAM RMALO"
+  device_sn: "rmalo"
   device_lc: "ba91ec"
   room: "Bureau"
   i2c_sda: GPIO26
