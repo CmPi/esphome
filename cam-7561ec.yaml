@@ -1,0 +1,23 @@
+#
+# @file cam-7561ec.yaml
+# @brief Specific Device Configuration
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-02
+#
+
+
+
+
+
+#
+# ESPConnect (v1.1.25) report
+#
+# Processor: ESP32-S3 - revision v0.2
+# Revision: ECO3 (r3)
+# MAC: 0c:b8:15:75:61:ec
+# Flash: 4MB (Nexperia / NXP (alt) (0x5E))
+# PSRAM: 8MB (AP Memory 3.3 V)
+# Cores: 2 (Dual)
+# CPU max frequency: 240 MHz
+# Characteristics: Wi-Fi, BT, Dual Core, 240MHz, VRef calibration in efuse, Coding Scheme None
+# USB: QinHeng Electronics - CH340 (0x7523)
