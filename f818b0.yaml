@@ -17,7 +17,6 @@ substitutions:
   # If static IP is used, set the following values:
   host16: 150
 
-
 packages:
   - !include models/base.led.yaml  
 
