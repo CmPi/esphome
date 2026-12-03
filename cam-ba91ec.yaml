@@ -7,7 +7,6 @@
 
 substitutions:
   device_fn: "CAM RMALO"
-  device_sn: "rmalo"
   device_lc: "ba91ec"
   host16: 155
   room: "Bureau"
