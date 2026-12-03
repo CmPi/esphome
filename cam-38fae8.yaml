@@ -1,0 +1,31 @@
+#
+# @file cam-38fae8.yaml
+# @brief Specific Device Configuration
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-02
+#
+
+substitutions:
+  device_fn: "Caméra MHARI"
+  device_sn: "mhari"
+  device_lc: "38fae8"
+  room: "Cuisine"
+  i2c_sda: GPIO26
+  i2c_scl: GPIO27  
+  #
+  cam_vertical_flip: true
+  cam_horizontal_flip: false  
+  # If static IP is used, set the following values:
+  host16: 164
+
+packages:
+  - !include models/cam.yaml
+
+# CAM-1 Coin chargeurs   rmalo
+# CAM-2 Cuisine          bboyd
+# CAM-3 TV               mhari <===
+# CAM-4 Bureau
+#
+
+#
+# ESPConnect (v1.1.25) report
