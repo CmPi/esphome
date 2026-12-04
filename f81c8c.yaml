@@ -26,7 +26,6 @@ packages:
   - !include models/base.led.yaml  
   - !include packages/bt.ble.presence.yaml
 
-
 #
 # ESPConnect (v1.1.25) report
 #
