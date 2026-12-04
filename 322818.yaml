@@ -1,0 +1,57 @@
+
+
+
+
+
+
+
+
+
+ESP32-D0WDQ6 (revision 1)
+ESP32
+ECO1 (r1)
+3c:61:05:32:28:18 (MAC)
+Flash et horloge
+4MB
+Cadence 40 MHz
+Coeurs : 2 (Dual)
+Fréquence CPU max : 240 MHz
+Flash Device : 4 MB
+Caractéristiques
+6 caractéristiques importantes de votre composant
+Wi-Fi
+BT
+Dual Core
+240MHz
+VRef calibration in efuse
+Coding Scheme None
+ Version et révision
+Variante du processeur
+ESP32-D0WDQ6
+Révision
+ECO1 (r1)
+Fréquence CPU max
+240 MHz
+Coeurs
+2 (Dual)
+ Mémoire embarquée
+Id de la Flash
+0x1640D8
+Fabricant de Flash
+0xD8
+Flash Device
+4 MB
+ Périphériques
+PWM/LEDC
+16 channels · 4 timers · Classic ESP32 has dual LEDC speed groups, total 16 channels.
+ Connexion
+Pontage USB
+Silicon Labs - CP2102(n) (0xEA60)
+Vitesse de connexion
+921 600 bps
+ Documentation
+Références du matériel
+Données et caractéristiques
+Manuel de référence technique
+Errata
+Guide et dessin du matériel
