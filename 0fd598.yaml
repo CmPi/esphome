@@ -20,19 +20,14 @@ substitutions:
 packages:
   - !include models/kb.yaml   
 
-
-
-# Spanish keyboard
-
 #
 # ESPConnect (v1.1.25) report
 #
 # Processor: ESP32-D0WD (revision v1.0)
 # Revision: ECO1 (r1)
 # MAC: e8:68:e7:0f:d5:98 
-# Features: Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
 # Flash: 4MB (Micron / Numonyx (0x20))
-# Cores: 2 (Dual)
+# Features: Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
 # USB: Silicon Labs - CP2102(n) (0xEA60)
 
 # GND
