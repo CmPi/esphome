@@ -1,6 +1,22 @@
+#
+# @file audio-4bf388.yaml
+# @brief Specific Configuration for an ESP32-S3 device with a PCM1502
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-04
+#
 
+substitutions:
+  device_fn: "Spanish keyboard"
+  device_lc: "0fd598"
+  soc_type: "ESP32"
+  room: "desk"
+  # board characteristics
+  detected_flash_size: 4MB
+  # If static IP is used, set the following values:
+  host16: 169
 
-
+ packages:
+  - !include models/kb.yaml   
 
 
 
