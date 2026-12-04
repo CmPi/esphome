@@ -10,6 +10,7 @@ substitutions:
   device_lc: "322818"
   soc_type: "ESP32"
   room: ""
+  # board characteristics
   detected_flash_size: 4MB
   # If static IP is used, set the following values:
   host16: 153
