@@ -15,7 +15,7 @@ substitutions:
   # If static IP is used, set the following values:
   host16: 169
 
- packages:
+packages:
   - !include models/kb.yaml   
 
 
