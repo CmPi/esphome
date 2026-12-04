@@ -19,7 +19,7 @@ substitutions:
 
 packages:
   - !include models/base.ws2812.yaml 
-# - !include packages/bt.ble.hid.yaml
+  - !include packages/bt.ble.hid.yaml
 
 
 #
