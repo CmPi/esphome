@@ -32,3 +32,18 @@ packages:
 # Flash: 4MB (Micron / Numonyx (0x20))
 # Cores: 2 (Dual)
 # USB: Silicon Labs - CP2102(n) (0xEA60)
+
+# GND
+#  27
+#  25
+#  32
+# TDI
+#   4 - Touche 2
+#   0 - 
+#   2
+# SD
+
+
+# 33
+# 34
+# TMS 
