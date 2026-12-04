@@ -19,7 +19,9 @@ substitutions:
 
 packages:
   - !include models/base.ws2812.yaml 
-  - !include packages/bt.ble.hid.yaml
+# - !include packages/bt.ble.hid.yaml
+
+
 #
 # ESPConnect (v1.1.25) report
 #
