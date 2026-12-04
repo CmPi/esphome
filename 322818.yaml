@@ -1,4 +1,18 @@
+#
+# @file 759954.yaml
+# @brief Specific Device Configuration
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-01-02
+#
 
+substitutions:
+  device_fn: "WLED Left"
+  device_lc: "322818"
+  soc_type: "ESP32"
+  room: ""
+  detected_flash_size: 4MB
+  # If static IP is used, set the following values:
+  host16: 153
 
 
 
