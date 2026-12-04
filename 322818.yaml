@@ -15,12 +15,6 @@ substitutions:
   # If static IP is used, set the following values:
   host16: 153
 
-
-
-# WLED Left
-
-
-
 #
 # ESPConnect (v1.1.25) report
 #
