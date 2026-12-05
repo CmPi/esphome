@@ -16,7 +16,7 @@ substitutions:
 
 packages:
   - !include models/ttgo32.yaml
-  - !include packages/bt.ble.hid.yaml
+  - !include packages/bt.ble.presence.yaml
 
 # specifics to this device (winbond flash chip, no sensors)
 
