@@ -26,7 +26,7 @@ esp32:
     advanced:
       minimum_chip_revision: "3.0"     
       flash_chip: winbond  
-
+      sram1_as_iram: true
 #
 # ESPConnect (v1.1.25) report
 #
