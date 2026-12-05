@@ -27,6 +27,7 @@ esp32:
       minimum_chip_revision: "3.0"     
       flash_chip: winbond  
       sram1_as_iram: true
+      loop_task_stack_size: 4096
 #
 # ESPConnect (v1.1.25) report
 #
