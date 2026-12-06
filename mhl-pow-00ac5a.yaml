@@ -8,7 +8,7 @@
 # Bureau / PC
 
 substitutions:
-  device_fn: "PC desk"
+  device_fn: "POW-01"
   device_lc: 00ac5a
   host16: 25
     
