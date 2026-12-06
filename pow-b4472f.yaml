@@ -9,7 +9,6 @@ substitutions:
   device_fn: "POW-01"
   device_lc: b4472f
   host16: 27
-  room: "bureau"
 
 packages:
   - !include models/sonoff-pow.yaml            
