@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_fn: "Kettle"
+  device_fn: "POW-01"
   device_lc: 5e10fe
   host16: 26
     
