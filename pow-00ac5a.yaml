@@ -9,7 +9,6 @@ substitutions:
   device_fn: "PC desk"
   device_lc: 00ac5a
   host16: 25
-  room: "bureau"
     
 packages:
   - !include models/sonoff-pow.yaml            
