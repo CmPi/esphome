@@ -5,8 +5,10 @@
 # @date creation 2026-01-02
 #
 
+# Kettle
+
 substitutions:
-  device_fn: "POW-01"
+  device_fn: "POW-02"
   device_lc: 5e10fe
   host16: 26
     
