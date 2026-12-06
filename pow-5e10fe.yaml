@@ -9,7 +9,6 @@ substitutions:
   device_fn: "Kettle"
   device_lc: 5e10fe
   host16: 26
-  room: "bureau"
     
 packages:
   - !include models/sonoff-pow.yaml            
