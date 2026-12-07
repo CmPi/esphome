@@ -10,19 +10,6 @@ substitutions:
   device_lc: "f81c8c"
   soc_type: "ESP32"
   room: "Bureau"
-  # board characteristics
-  detected_flash_size: 16MB
-  # Green LED
-  status_led_gpio: GPIO21
-  # SD Card (soldered on the board)
-  spi_cs: GPIO13
-  spi_mosi: 
-    number: GPIO15
-    ignore_strapping_warning : true
-  spi_sck: GPIO14
-  spi_miso: 
-    number: GPIO2
-    ignore_strapping_warning : true
   # I2C (SCD40)
   i2c_scl: GPIO22
   i2c_sda: GPIO23
@@ -30,6 +17,8 @@ substitutions:
   host16: 151
 
 packages:
+  # the board file (flash size, SD card, Green led and I²C socket pins)
+  - !include board/ttgo-t8-v1.7.1.yaml  
   - !include models/base.led.yaml  
   - !include packages/bt.ble.presence.yaml
   - !include packages/i2c.yaml
