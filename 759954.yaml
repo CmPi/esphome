@@ -6,6 +6,7 @@
 #
 
 substitutions:
+  device_inddex: "4"
   device_fn: "Base 4"
   device_lc: "759954"
   # If static IP is used, set the following values:
