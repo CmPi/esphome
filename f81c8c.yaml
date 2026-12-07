@@ -21,7 +21,7 @@ packages:
   - !include models/base.led.yaml  
   - !include packages/bt.ble.presence.yaml
   - !include packages/i2c.yaml
-  - !include sensors/i2c.scd4x.yaml
+  - !include packages/i2c.scd4x.yaml
 
 #
 
