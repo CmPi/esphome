@@ -23,3 +23,4 @@ packages:
 # Flash: 4MB (Micron / Numonyx (0x20))
 # Features: Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
 # USB: Silicon Labs - CP2102(n) (0xEA60)
+#
