@@ -13,6 +13,7 @@ substitutions:
   detected_flash_size: 4MB
 
 packages:
+  - !include board/lilygo-t7-v1.5.yaml  
   - !include models/hermes.yaml
 
 # ESP32-D0WD (revision 1)
