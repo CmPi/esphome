@@ -31,27 +31,6 @@ packages:
   - !include packages/i2c.yaml
   - !include sensors/i2c.scd4x.yaml
 
-sensor:
-  - platform: scd4x
-    co2:
-      name: "${device_fn} CO2"
-    temperature:
-      name: "${device_fn} Temperature"
-    humidity:
-      name: "${device_fn} Humidity"
-    update_interval: 60s
-
-
-
-
-
-
-
-
-
-
-
-
 #
 
 # ESPConnect (v1.1.25) report
