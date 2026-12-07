@@ -1,0 +1,19 @@
+#
+# @file cam-2.yaml
+# @brief Specific Device Configuration
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-01-02
+#
+
+# TV and Home Cinema
+
+substitutions:
+  device_fn: "POW-03 TV"
+  device_lc: b4472f
+  host16: 27
+
+packages:
+  - !include models/sonoff-pow.yaml            
+
+# 2 stages updates:
+# use sonoff-pow.mini.yaml as small initial firmware to be able to update to the full featured sonoff-pow.yaml later
