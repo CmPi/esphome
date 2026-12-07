@@ -28,11 +28,8 @@ substitutions:
 packages:
   - !include models/base.led.yaml  
   - !include packages/bt.ble.presence.yaml
-
-i2c:
-  scl: ${i2c_scl}
-  sda: ${i2c_sda}
-  scan: true
+  - !include packages/i2c.yaml
+  - !include sensors/i2c.scd4x.yaml
 
 sensor:
   - platform: scd4x
