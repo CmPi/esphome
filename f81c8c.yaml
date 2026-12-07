@@ -16,7 +16,9 @@ substitutions:
   status_led_gpio: GPIO21
   # SD Card
   spi_cs: GPIO13
-  spi_mosi: GPIO15
+  spi_mosi: 
+    number: GPIO15
+    ignore_strapping_warning : true
   spi_sck: GPIO14
   spi_miso: GPIO2
   # I2C (SCD40)
