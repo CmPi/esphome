@@ -8,8 +8,6 @@
 substitutions:
   device_fn: "Base 2"
   device_lc: "f81c8c"
-  soc_type: "ESP32"
-  room: "Bureau"
   # I2C (SCD40)
   i2c_scl: GPIO22
   i2c_sda: GPIO23
