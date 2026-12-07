@@ -17,7 +17,8 @@ substitutions:
   host16: 164
 
 packages:
-  - !include models/cam.yaml
+  - !include board/esp32-cam.yaml
+  - !include app/mini-cam.yaml
 
 # CAM-1 Coin chargeurs   rmalo
 # CAM-2 Cuisine          bboyd
