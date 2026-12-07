@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_inddex: "1"
+  device_index: "1"
   device_lc: "4bf388"
   # If static IP is used, set the following values:
   host16: 154
