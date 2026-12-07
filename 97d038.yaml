@@ -14,7 +14,7 @@ substitutions:
 packages:
   # the board file (flash size, RGB led pins)
   - !include board/yd-esp32-23.yaml  
-
+  - !include packages/begin.yaml  
   - !include models/audio-pcm1502.yaml  
 
 #
