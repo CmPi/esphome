@@ -16,10 +16,10 @@ packages:
 # 2 stages updates:
 # use sonoff-s20.mini.yaml as small initial firmware to be able to update to the full featured sonoff-s20.yaml later
 
-# MAC: 60:01:94:1D:C8:24
-
 # Processor: ESP8266EX
 # Features: Wi-Fi, 160MHz
 # Crystal is 26MHz
 # MAC: 60:01:94:1d:c8:24
 # Flash: 1MB
+
+# COM7 ?
