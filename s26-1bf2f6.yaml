@@ -14,6 +14,10 @@ substitutions:
 packages:
   - !include models/sonoff-s20.yaml
 
+# Model: S26
+# Type:
+
+
 # 2 stages updates:
 # use sonoff-s20.mini.yaml as small initial firmware to be able to update to the full featured sonoff-s20.yaml later
 
