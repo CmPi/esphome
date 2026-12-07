@@ -13,7 +13,7 @@ substitutions:
 
 packages:
   - !include board/yd-esp32-23.yaml  
-  - !include apps/ma2line.yaml       # Music Assistant to line
+  - !include app/ma2line.yaml       # Music Assistant to line
 
 #
 # ESPConnect (v1.1.25) report
