@@ -9,14 +9,13 @@ substitutions:
   device_fn: "Audio bridge 2"
   device_lc: "97d038"
   soc_type: "ESP32S3"
-  # board characteristics
-  detected_flash_size: 16MB
-  # RGB LED
-  ws2812_led_gpio: GPIO48
   # If static IP is used, set the following values:
   host16: 155
 
 packages:
+  # the board file (flash size, RGB led pins)
+  - !include board/yd-esp32-23.yaml  
+
   - !include models/audio-pcm1502.yaml  
 
 #
