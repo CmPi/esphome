@@ -19,6 +19,9 @@ substitutions:
   spi_mosi: GPIO15
   spi_sck: GPIO14
   spi_miso: GPIO2
+  # I2C (SCD40)
+  i2c_scl: GPIO22
+  i2c_sda: GPIO23
   # If static IP is used, set the following values:
   host16: 151
 
@@ -26,7 +29,34 @@ packages:
   - !include models/base.led.yaml  
   - !include packages/bt.ble.presence.yaml
 
+i2c:
+  scl: ${i2c_scl}
+  sda: ${i2c_sda}
+  scan: true
+
+sensor:
+  - platform: scd4x
+    co2:
+      name: "${device_fn} CO2"
+    temperature:
+      name: "${device_fn} Temperature"
+    humidity:
+      name: "${device_fn} Humidity"
+    update_interval: 60s
+
+
+
+
+
+
+
+
+
+
+
+
 #
+
 # ESPConnect (v1.1.25) report
 #
 # Processor: ESP32-D0WDQ6 -  (revision 1)
