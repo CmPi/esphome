@@ -9,7 +9,6 @@ substitutions:
   device_fn: "Mosquitoes Repeller"
   device_lc: "44068f"
   host16: 36
-  room: "Chambre"
     
 packages:
   - !include models/sonoff-s20.yaml
