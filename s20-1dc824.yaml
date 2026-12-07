@@ -18,8 +18,8 @@ packages:
 
 # MAC: 60:01:94:1D:C8:24
 
-#Chip is ESP8266EX
-#Features: Wi-Fi, 160MHz
-#Crystal is 26MHz
-#MAC: 6001941dc824
-# Detected flash size: 1MB
+# Processor: ESP8266EX
+# Features: Wi-Fi, 160MHz
+# Crystal is 26MHz
+# MAC: 60:01:94:1d:c8:24
+# Flash: 1MB
