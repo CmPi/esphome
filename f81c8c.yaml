@@ -17,6 +17,7 @@ substitutions:
 packages:
   # the board file (flash size, SD card, Green led and I²C socket pins)
   - !include board/ttgo-t8-v1.7.1.yaml  
+  - !include packages/begin.yaml  
   - !include models/base.led.yaml  
   - !include packages/bt.ble.presence.yaml
   - !include packages/i2c.yaml
