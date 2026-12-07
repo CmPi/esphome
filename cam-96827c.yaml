@@ -8,8 +8,6 @@
 substitutions:
   device_sn: "broke"
   device_lc: "96827c"
-  i2c_sda: GPIO26
-  i2c_scl: GPIO27  
   #
   cam_vertical_flip: true
   cam_horizontal_flip: false  
