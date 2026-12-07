@@ -9,7 +9,6 @@ substitutions:
   device_fn: "Black light"
   device_lc: 67b8ca
   host16: 31
-  room: "Bureau"
 
 packages:
   - !include models/sonoff-s20.yaml
