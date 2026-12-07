@@ -10,15 +10,6 @@ substitutions:
   device_lc: "f818b0"
   soc_type: "ESP32"
   room: "Bureau"
-  # board characteristics
-  detected_flash_size: 16MB
-  # Green LED
-  status_led_gpio: GPIO21
-  # SD Card
-  spi_cs: GPIO13
-  spi_mosi: GPIO15
-  spi_sck: GPIO14
-  spi_miso: GPIO2
   # If static IP is used, set the following values:
   host16: 150
 
