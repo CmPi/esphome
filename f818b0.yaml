@@ -14,6 +14,7 @@ substitutions:
   host16: 150
 
 packages:
+  - !include board/ttgo-t8-v1.7.1.yaml  
   - !include models/base.led.yaml  
   - !include packages/bt.ble.presence.yaml
 
