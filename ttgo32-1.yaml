@@ -20,15 +20,9 @@ substitutions:
 packages:
   - !include packages/begin.yaml
   - !include packages/i2c.yaml
+  - !include packages/i2c.max30205.yaml
   - !include packages/i2c.gy30.yaml
   - !include models/ttgo32.yaml
-
-# specifics to this device (various sensors)
-
-
-
-
-# screen - many sensors
 
 #
 # ESPConnect (v1.1.25) report
