@@ -17,7 +17,7 @@ substitutions:
   host16: 163
 
 packages:
-  - !include board/esp32-cam.yaml
+  - !include board/esp32-cam-5222.yaml
   - !include app/mini-cam.yaml
 
 # CAM-1 Coin chargeurs   rmalo
