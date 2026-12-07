@@ -1,4 +1,8 @@
-# Specific Device Configuration
+#
+# @file pow-00ac5a.yaml
+# @brief Specific Device Configuration
+# @author CmPi <github.com/CmPi>
+#
 
 substitutions:
   device_fn: "Rice cooker"
