@@ -6,10 +6,8 @@
 #
 
 substitutions:
-  device_fn: "Caméra BBOYD"
   device_sn: "bboyd"
   device_lc: "7561ec"
-  room: ""
   i2c_sda: GPIO26
   i2c_scl: GPIO27  
   #
