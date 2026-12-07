@@ -12,7 +12,7 @@ substitutions:
 
 packages:
   - !include board/lilygo-t7-v1.5.yaml  
-  - !include apps/spanish-kb.yaml  
+  - !include app/spanish-kb.yaml  
 
 #
 # ESPConnect (v1.1.25) report
