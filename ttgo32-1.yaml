@@ -30,28 +30,7 @@ external_components:
     components: [ max30205 ]
     refresh: 0s
 
-sensor:
-  - id: s_max30205_raw
-    platform: max30205
-    name: "MAX30205"
-    update_interval: 10s    
-    address: 0x4C
-    internal: true
-    filters:
-      - delta: 0.2       # éviter les micro-variations
-      - throttle: 60s    # réduire la fréquence    
-  - platform: template
-    id: room_temperature
-    name: "Room Temperature"
-    unit_of_measurement: "°C"
-    accuracy_decimals: 1
-    lambda: |-
-      return id(s_max30205_raw).state;
-    filters:
-      - sliding_window_moving_average:
-          window_size: 12        # 6 mesures × 10s = 1 minute
-          send_every: 12         # publier uniquement toutes les 6
-      - round: 1
+
 
 # screen - many sensors
 
