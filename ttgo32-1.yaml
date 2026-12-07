@@ -18,7 +18,9 @@ substitutions:
   host16: 157
  
 packages:
+  - !include packages/begin.yaml
   - !include packages/i2c.yaml
+  - !include packages/i2c.gy30.yaml
   - !include models/ttgo32.yaml
 
 # specifics to this device (various sensors)
@@ -50,16 +52,6 @@ sensor:
           window_size: 12        # 6 mesures × 10s = 1 minute
           send_every: 12         # publier uniquement toutes les 6
       - round: 1
-  - id: gy30
-    platform: bh1750
-    name: "Illuminance"
-    update_interval: 59s
-    address: 0x23
-    icon: "mdi:light"
-    filters:
-      - or:
-        - throttle: 600s
-        - delta: 5
 
 # screen - many sensors
 
