@@ -11,10 +11,14 @@ substitutions:
   room: cuisine
   detected_flash_size: 4MB
   rotation: 270
+  # i²C
+  i2c_sda: GPIO21
+  i2c_scl: GPIO22    
   # If static IP is used, set the following values:
   host16: 157
  
 packages:
+  - !include packages/i2c.yaml
   - !include models/ttgo32.yaml
 
 # specifics to this device (various sensors)
@@ -23,12 +27,6 @@ external_components:
   - source: github://CmPi/myEhThings
     components: [ max30205 ]
     refresh: 0s
-
-i2c:
-  id: i2c0
-  sda: GPIO21
-  scl: GPIO22
-  scan: true   
 
 sensor:
   - id: s_max30205_raw
