@@ -26,9 +26,10 @@ packages:
 
 #
 # ESPConnect (v1.1.25) report
-
+#
 # Processor: ESP32-D0WD-V3 (revision v3.1)
 # Revision: v3.1
 # MAC: 08:d1:f9:38:fa:e8
+# Flash: 
 # Features: Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
 
