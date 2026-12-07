@@ -6,16 +6,13 @@
 #
 
 substitutions:
-  device_fn: "Audio bridge 2"
   device_lc: "97d038"
   # If static IP is used, set the following values:
   host16: 155
 
 packages:
-  # the board file (flash size, RGB led pins)
   - !include board/yd-esp32-23.yaml  
-  - !include packages/begin.yaml  
-  - !include models/audio-pcm1502.yaml  
+  - !include apps/ma2line.yaml       # Music Assistant to line
 
 #
 # ESPConnect (v1.1.25) report
