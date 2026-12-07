@@ -25,10 +25,6 @@ packages:
 
 # specifics to this device (various sensors)
 
-external_components:
-  - source: github://CmPi/myEhThings
-    components: [ max30205 ]
-    refresh: 0s
 
 
 
