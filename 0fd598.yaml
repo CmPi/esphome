@@ -18,6 +18,7 @@ substitutions:
   host16: 169
 
 packages:
+  - !include packages/begin.yaml  
   - !include models/kb.yaml   
 
 #
