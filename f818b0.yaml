@@ -9,13 +9,13 @@ substitutions:
   device_fn: "Base 1"
   device_lc: "f818b0"
   soc_type: "ESP32"
-  room: "Bureau"
   # If static IP is used, set the following values:
   host16: 150
 
 packages:
   # the board file (flash size, SD card, Green led and I²C socket pins)
   - !include board/ttgo-t8-v1.7.1.yaml  
+
   - !include models/base.led.yaml  
   - !include packages/bt.ble.presence.yaml
 
