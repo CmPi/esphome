@@ -14,13 +14,15 @@ substitutions:
   detected_flash_size: 16MB
   # Green LED
   status_led_gpio: GPIO21
-  # SD Card
+  # SD Card (soldered on the board)
   spi_cs: GPIO13
   spi_mosi: 
     number: GPIO15
     ignore_strapping_warning : true
   spi_sck: GPIO14
-  spi_miso: GPIO2
+  spi_miso: 
+    number: GPIO2
+    ignore_strapping_warning : true
   # I2C (SCD40)
   i2c_scl: GPIO22
   i2c_sda: GPIO23
