@@ -8,7 +8,6 @@
 substitutions:
   device_fn: "Base 4"
   device_lc: "759954"
-  soc_type: "ESP32S3"
   # If static IP is used, set the following values:
   host16: 153
 
