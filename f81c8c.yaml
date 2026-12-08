@@ -20,7 +20,7 @@ packages:
   # one app required   
   - !include app/logger.yaml            
   # as many as needed additional featured packages
-  - !include packages/ble.presence.yaml    
+  - !include sensors/ble.presence.yaml    
   - !include packages/i2c.yaml
   - !include sensors/i2c.scd4x.yaml
 
