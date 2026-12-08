@@ -14,7 +14,7 @@ substitutions:
     
 packages:
   - !include board/sonoff-pow.yaml            
-  - !include app/sonoff-pow.yaml            
+  - !include app/sonoff-switch.yaml            
 
 # 2 stages updates:
 # use sonoff-pow.mini.yaml as small initial firmware to be able to update to the full featured sonoff-pow.yaml later
