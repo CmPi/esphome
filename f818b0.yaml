@@ -20,7 +20,7 @@ packages:
   - !include packages/begin.yaml  
   - !include packages/bt.ble.presence.yaml    
   - !include packages/sd.yaml
-  - !include packages/psram.test.yaml
+  - !include packages/psram.yaml
 
 esp32:
   framework:
