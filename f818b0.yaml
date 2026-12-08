@@ -17,8 +17,8 @@ packages:
   - !include packages/begin.yaml  
   - !include models/base.led.yaml  
   - !include packages/bt.ble.presence.yaml
-  - !include packages/sd.sdmmc.yaml
-#  - !include packages/psram.yaml
+  - !include packages/sd.yaml
+  - !include packages/psram.test.yaml
 
 esp32:
   framework:
@@ -26,7 +26,7 @@ esp32:
     advanced:
       flash_chip: winbond
       Set sram1_as_iram: true
-      
+
 
 #
 # ESPConnect (v1.1.25) report
