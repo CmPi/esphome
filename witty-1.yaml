@@ -292,8 +292,6 @@ script:
                         call.perform();
                       }
 
-logger:
-  <<: !include ../keys/logger.none.yaml
   
 # https://yoursunny.com/t/2016/WittyCloud-first/
 # https://github.com/nickzoic/mpy-tut/blob/master/tut/witty-cloud.md
