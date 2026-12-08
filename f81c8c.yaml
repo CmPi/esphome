@@ -16,12 +16,11 @@ substitutions:
 
 packages:
   # one board required (defines flash size, SD card, Green led and I²C socket pins)
-  - !include board/ttgo-t8-v1.7.1.yaml  
+  - !include board/ttgo-t8-v1.7.1.yaml        
   # one app required   
-  - !include app/logger.co2.yaml  
-  - !include packages/begin.yaml  
-  - !include models/base.led.yaml  
-  - !include packages/bt.ble.presence.yaml
+  - !include app/logger.yaml            
+  # as many as needed additional featured packages
+  - !include packages/bt.ble.presence.yaml    
   - !include packages/i2c.yaml
   - !include packages/i2c.scd4x.yaml
 
