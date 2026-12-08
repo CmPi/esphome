@@ -15,6 +15,6 @@ packages:
   - !include app/sonoff-switch.yaml           
   - !include sensors/hlw8012.yaml           
   - !include packages/relay.off-timer.yaml  
-  - !include packages/relay.no-off-if-running.yaml  
+  - !include packages/relay.off-when-finished.yaml  
 
 # MAC: EC:FA:BC:00:AC:5A  
