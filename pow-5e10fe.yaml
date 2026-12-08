@@ -5,8 +5,6 @@
 # @date creation 2026-01-02
 #
 
-# Kettle
-
 substitutions:
   device_fn: "POW-02 Kettle"
   device_lc: 5e10fe
