@@ -15,8 +15,7 @@ packages:
   # one board required (flash size, RGB led pins)
   - !include board/yd-esp32-23.yaml  
   # one app required   
-  - !include packages/begin.yaml  
-  - !include models/base.ws2812.yaml 
+  - !include app/base.ws2812.yaml 
 
 #
 # ESPConnect (v1.1.25) report
