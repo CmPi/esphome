@@ -8,11 +8,11 @@
 substitutions:
   device_sn: "BLE and CO2"
   device_lc: "f81c8c"
+  # If static IP is used, set the following values:
+  host16: 151
   # I2C (SCD40)
   i2c_scl: GPIO22
   i2c_sda: GPIO23
-  # If static IP is used, set the following values:
-  host16: 151
 
 packages:
   # one board required (defines flash size, SD card, Green led and I²C socket pins)
