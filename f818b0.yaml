@@ -15,12 +15,9 @@ packages:
   # one board required (defines flash size, SD card, Green led and I²C socket pins)
   - !include board/ttgo-t8-v1.7.1.yaml        
   # one app required   
-  - !include app/logger.empty.yaml            
-  # as many as needed featured packages
-  - !include packages/begin.yaml  
+  - !include app/logger.yaml            
+  # as many as needed additional featured packages
   - !include packages/bt.ble.presence.yaml    
-  - !include packages/sd.yaml
-  - !include packages/psram.yaml
 
 esp32:
   framework:
