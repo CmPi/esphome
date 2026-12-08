@@ -71,12 +71,10 @@ debug:
   update_interval: 60s
 
 sensor:
-  - platform: debug
-    psram
+  - platform: debug psram
     name: "PSRAM Free"
 
-  - platform: debug
-    block
+  - platform: debug block
     name: "Largest Free Block"
 
 #
