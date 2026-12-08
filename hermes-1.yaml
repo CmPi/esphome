@@ -16,9 +16,7 @@ packages:
   - !include app/hermes.yaml
 
 # ESP32-D0WD (revision 1)
-
 # ECO1 (r1) e8:68:e7:0d:c1:50 (MAC)
 # 4MB
- 
 # Coeurs : 2 (Dual)
 # Fréquence CPU max : 240 MHz
