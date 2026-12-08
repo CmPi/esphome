@@ -15,6 +15,6 @@ substitutions:
 packages:
   - !include board/witty.yaml
   - !include app/logger.yaml
-  - !include model/witty.yaml
+  - !include models/witty.yaml
 
 # MAC: "DC:4F:22:78:9B:F8"
