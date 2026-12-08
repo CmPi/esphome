@@ -11,11 +11,11 @@ substitutions:
   host16: 26
     
 packages:
-  # one board required (flash size, RGB led pins)
+  # one board required
   - !include board/sonoff-pow.yaml   
   # one app required   
   - !include app/sonoff-switch.yaml            
-  # as many as needed additional featured packages
+  # some additional featured packages
   - !include sensors/hlw8012.yaml           
   - !include packages/relay.auto-off.yaml  
 
