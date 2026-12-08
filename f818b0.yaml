@@ -17,7 +17,8 @@ packages:
   - !include packages/begin.yaml  
   - !include models/base.led.yaml  
   - !include packages/bt.ble.presence.yaml
-  - !include packages/psram.yaml
+  - !include packages/sd.sdmmc.yaml
+#  - !include packages/psram.yaml
 
 
   # -----------------------------------------------------------------------------
