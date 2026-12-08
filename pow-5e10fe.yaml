@@ -17,7 +17,7 @@ packages:
   - !include app/sonoff-switch.yaml            
   # some additional featured packages
   - !include sensors/hlw8012.yaml           
-  - !include packages/relay.auto-off.yaml  
+  - !include packages/relay.off-timer.yaml  
 
 # 2 stages updates:
 # use sonoff.mini.yaml as small initial firmware to be able to update to the full featured sonoff-pow.yaml later
