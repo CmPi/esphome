@@ -12,8 +12,9 @@ substitutions:
   host16: 152
 
 packages:
-  # the board file (flash size, RGB led pins)
+  # one board required (flash size, RGB led pins)
   - !include board/yd-esp32-23.yaml  
+  # one app required   
   - !include packages/begin.yaml  
   - !include models/base.ws2812.yaml 
 
