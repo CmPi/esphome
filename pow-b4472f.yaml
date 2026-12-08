@@ -15,7 +15,7 @@ substitutions:
 packages:
   - !include board/sonoff-pow.yaml            
   - !include app/sonoff-switch.yaml            
-  - !include packages/auto_off.yaml  
+  - !include packages/relay.auto-off.yaml  
 
 # 2 stages updates:
 # use sonoff-pow.mini.yaml as small initial firmware to be able to update to the full featured sonoff-pow.yaml later
