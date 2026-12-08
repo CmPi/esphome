@@ -10,6 +10,7 @@ substitutions:
   host16: 28
 
 packages:
+ - !include board/sonoff-th.yaml            
  - !include models/sonoff-th.yaml
 
 # MAC: "5C:CF:7F:F9:72:A7"
