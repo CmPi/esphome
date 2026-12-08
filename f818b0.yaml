@@ -17,6 +17,8 @@ packages:
   - !include packages/begin.yaml  
   - !include models/base.led.yaml  
   - !include packages/bt.ble.presence.yaml
+  - !include packages/psram.yaml
+  - !include packages/sd.sdmmc.yaml
 
 #
 # ESPConnect (v1.1.25) report
