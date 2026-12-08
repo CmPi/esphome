@@ -8,7 +8,6 @@
 substitutions:
   device_fn: "TTGO-32-SENSORS (TFT)"
   device_lc: "0cc2c8"
-  room: cuisine
   detected_flash_size: 4MB
   rotation: 270
   # i²C
@@ -18,6 +17,8 @@ substitutions:
   host16: 157
  
 packages:
+  - !include board/ttgo-t-display-v1.1-4mb.yaml.yaml
+  
   - !include packages/begin.yaml
   - !include packages/i2c.yaml
   - !include packages/i2c.max30205.yaml
