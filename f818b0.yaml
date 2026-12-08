@@ -20,10 +20,6 @@ packages:
   - !include packages/sd.sdmmc.yaml
 #  - !include packages/psram.yaml
 
-
-
-
-
 #
 # ESPConnect (v1.1.25) report
 #
