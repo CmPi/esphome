@@ -11,6 +11,7 @@ substitutions:
   host16: 29
     
 packages:
+  - !include board/sonoff-s20.yaml            
   - !include models/sonoff-s20.yaml
 
 # Model: S26
