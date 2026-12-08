@@ -20,7 +20,7 @@ packages:
   # one app required   
   - !include app/logger.yaml            
   # as many as needed additional featured packages
-  - !include packages/bt.ble.presence.yaml    
+  - !include packages/ble.presence.yaml    
 
 
 
