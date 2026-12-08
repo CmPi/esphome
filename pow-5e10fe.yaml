@@ -1,5 +1,5 @@
 #
-# @file cam-2.yaml
+# @file pow-5e10fe.yaml
 # @brief Specific Device Configuration
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-02
@@ -18,7 +18,3 @@ packages:
   # some additional featured packages
   - !include sensors/hlw8012.yaml           
   - !include packages/relay.off-timer.yaml  
-
-# 2 stages updates:
-# use sonoff.mini.yaml as small initial firmware to be able to update to the full featured sonoff-pow.yaml later
-
