@@ -24,6 +24,14 @@ packages:
   - !include packages/i2c.yaml
   - !include packages/i2c.scd4x.yaml
 
+esp32:
+  framework:
+    type: esp-idf # or arduino, depending on your setup
+    advanced:
+      flash_chip: winbond
+      sram1_as_iram: true
+
+
 #
 
 # ESPConnect (v1.1.25) report
