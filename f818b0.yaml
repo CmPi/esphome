@@ -12,11 +12,13 @@ substitutions:
   host16: 150
 
 packages:
-  # the board file (flash size, SD card, Green led and I²C socket pins)
-  - !include board/ttgo-t8-v1.7.1.yaml  
+  # one board required (defines flash size, SD card, Green led and I²C socket pins)
+  - !include board/ttgo-t8-v1.7.1.yaml        
+  # one app required   
+  - !include app/logger.empty.yaml            
+  # as many as needed featured packages
   - !include packages/begin.yaml  
-  - !include models/base.led.yaml  
-  - !include packages/bt.ble.presence.yaml
+  - !include packages/bt.ble.presence.yaml    
   - !include packages/sd.yaml
   - !include packages/psram.test.yaml
 
