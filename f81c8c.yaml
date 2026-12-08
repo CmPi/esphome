@@ -22,7 +22,7 @@ packages:
   # as many as needed additional featured packages
   - !include packages/ble.presence.yaml    
   - !include packages/i2c.yaml
-  - !include packages/i2c.scd4x.yaml
+  - !include sensors/i2c.scd4x.yaml
 
 #
 # ESPConnect (v1.1.25) report
