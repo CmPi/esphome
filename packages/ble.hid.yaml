@@ -1,8 +1,9 @@
-
-
-
-
-
+#
+# @file sensors/ble.hid.yaml
+# @brief 
+# @author CmPi <github.com/CmPi>
+# @date 05/12/2026
+#
 
 esp32:
   variant: ${soc_type} 

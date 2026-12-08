@@ -86,23 +86,12 @@ media_player:
     on_play:
       - script.execute:
           id: led_rgb_blink_green
+    # Status LED: use the silent scripts of status.ws2812.yaml, never
+    # light.turn_on on l_rgb (log line + flash write on every change).
     on_pause:
-      - light.turn_on:
-          id: l_rgb
-          red: 100%
-          green: 65%
-          blue: 0%
-          brightness: 20%
-          effect: "Pulse"
+      - script.execute: { id: rgb_set, state: true, r: 1.0, g: 0.65, b: 0.0, br: 0.2, effect: "Pulse" }
     on_idle:
-      - light.turn_on:
-          id: l_rgb
-          red: 100%
-          green: 0%
-          blue: 0%
-          white: 50%
-          brightness: 20%
-          effect: "Pulse"
+      - script.execute: { id: rgb_set, state: true, r: 1.0, g: 0.0, b: 0.0, br: 0.2, effect: "Pulse" }
 
 # Enable logging
 

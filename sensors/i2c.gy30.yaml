@@ -17,4 +17,4 @@ sensor:
         - throttle: 600s
         - delta: 5
     on_value: 
-        script.execute: { id: cmd_on_sensor_value, cmd: "lux", value: !lambda "return x;" }      
+        script.execute: { id: cmd_on_sensor_value, name: "lux", value: !lambda "return x;" }      

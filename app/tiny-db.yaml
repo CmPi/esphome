@@ -1,6 +1,6 @@
 #
-# @file models/ttgo32.yaml
-# @brief common part of a TTGO
+# @file app/tiny-db.yaml
+# @brief Tiny Dashboard
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-02
 # @date update 2026-10-17 added sendspin support
@@ -11,8 +11,7 @@
 #         x.x.X Day of the year (DOY)
 
 substitutions:
-  device_type: "ttgo32"
-  soc_type: "ESP32"
+  device_type: "tiny-db"
   # wifi
   host_name: "myt-${device_lc}"
   pwr_mode: LIGHT
@@ -58,6 +57,7 @@ packages:
   - !include ../packages/esphome.dio.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api.yaml
+  - !include ../packages/begin.yaml  
   # status - display 
   - !include ../packages/status.text.yaml
   # sendspin hub

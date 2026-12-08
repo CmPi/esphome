@@ -5,6 +5,7 @@
 #
 # @note This package is used by the models having a display, e.g. mini-tv.yaml
 #       this package extends the scripts defined in status.none.yaml, status.led.yaml or status.ws2812.yaml
+#       and the device status hook cmd_on_status (packages/begin.yaml)
 
 script:
   - id: !extend cmd_on_esphome_boot
@@ -12,16 +13,20 @@ script:
       - script.execute:
           id: c_set_msg
           new_msg: "connecting..."
-  - id: !extend cmd_on_wifi_connect
+  # Device status (packages/begin.yaml), spelled out
+  - id: !extend cmd_on_status
     then:
       - script.execute:
           id: c_set_msg
-          new_msg: "WiFi connected"
-  - id: !extend cmd_on_wifi_disconnect
-    then:
-      - script.execute:
-          id: c_set_msg
-          new_msg: "WiFi disconnected"
+          new_msg: !lambda |-
+            if (state == "connecting") return std::string("connecting...");
+            if (state == "time_wait")  return std::string("WiFi OK, no clock yet");
+            if (state == "online")     return std::string("online, ready");
+            if (state == "uploading")  return std::string("uploading SD log...");
+            if (state == "logging")    return std::string("offline, logging SD");
+            if (state == "noclock")    return std::string("NO CLOCK! hotspot?");
+            if (state == "offline")    return std::string("WiFi disconnected");
+            return state;
   - id: !extend cmd_on_ota_begin
     then:
       - script.execute:
@@ -32,3 +37,4 @@ script:
       - script.execute:
           id: c_set_msg
           new_msg: "end of OTA"
+      - lambda: 'id(g_status) = "";'   # back to the device status if OTA failed

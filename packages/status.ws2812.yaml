@@ -4,20 +4,34 @@
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-03
 # @date update 2026-10-10 added scripts for blinking effects
+# @date update 2026-12-08 hidden from Home Assistant, no log line per blink
 #
 # substitutions to be defined before including this package:
 #  - ws2812_led_gpio: GPIO pin number for the WS2812 data line
-#  
+#
+# Nothing here is sent to Home Assistant (internal: true). Never use
+# light.turn_on / light.turn_off on l_rgb: each call writes a log line and
+# saves the state. Use the scripts instead:
+#   rgb_set   stops any blinking, then sets the LED (state, colour, effect)
+#   rgb_off   stops any blinking, LED off
+#   led_rgb_blink_green / _red / _white   blink until rgb_set or rgb_off
+#   rgb_identify   3 white flashes, then back to what the LED was doing
+# Only the "Identify" button is sent to Home Assistant.
+# They change the light with publish and save turned off: no log line,
+# no flash write. The pulse effects already work that way.
+#
 
 light:
   - platform: esp32_rmt_led_strip
     id: l_rgb
-    pin: ${ws2812_led_gpio} 
+    pin: ${ws2812_led_gpio}
     channel_colors: GRB
     chipset: WS2812
-    num_leds: 1                     
+    num_leds: 1
     name: "RGB LED"
     internal: true
+    restore_mode: ALWAYS_OFF
+    default_transition_length: 0s
     effects:
       - pulse:
           name: "Pulse"
@@ -27,60 +41,192 @@ light:
           max_brightness: 50%
       - pulse:
           name: "Slow Pulse"
-          transition_length: 1s     
-          update_interval: 1.5s    
+          transition_length: 1s
+          update_interval: 1.5s
           min_brightness: 0%
-          max_brightness: 50%          
+          max_brightness: 50%
+
+button:
+  - platform: template
+    name: "Identify"                # flashes the LED 3 times to find the unit
+    id: b_rgb_identify
+    device_class: identify
+    entity_category: config
+    on_press:
+      - script.execute: rgb_identify
+
+globals:
+  # What the LED was doing before Identify, to put it back afterwards
+  - id: g_rgb_saved_on
+    type: bool
+    restore_value: false
+  - id: g_rgb_saved_r
+    type: float
+    restore_value: false
+  - id: g_rgb_saved_g
+    type: float
+    restore_value: false
+  - id: g_rgb_saved_b
+    type: float
+    restore_value: false
+  - id: g_rgb_saved_br
+    type: float
+    restore_value: false
+  - id: g_rgb_saved_effect
+    type: std::string
+    restore_value: false
+  # 0 none, 1 green, 2 red, 3 white
+  - id: g_rgb_saved_blink
+    type: int
+    restore_value: false
 
 script:
+  # Identify: 3 white flashes, then back to the previous state or blinking.
+  # Pressed again while flashing: starts over, and keeps the state saved
+  # by the first press.
+  - id: rgb_identify
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: 'return id(g_rgb_saved_blink) >= 0;'
+          then:
+            - lambda: |-
+                // Save what the LED is doing, unless a previous press
+                // already did (g_rgb_saved_blink is -1 while identifying)
+                auto v = id(l_rgb).remote_values;
+                id(g_rgb_saved_on) = v.is_on();
+                id(g_rgb_saved_r) = v.get_red();
+                id(g_rgb_saved_g) = v.get_green();
+                id(g_rgb_saved_b) = v.get_blue();
+                id(g_rgb_saved_br) = v.get_brightness();
+                id(g_rgb_saved_effect) = id(l_rgb).get_effect_name();
+                if (id(led_rgb_blink_green).is_running()) id(g_rgb_saved_blink) = 1;
+                else if (id(led_rgb_blink_red).is_running()) id(g_rgb_saved_blink) = 2;
+                else if (id(led_rgb_blink_white).is_running()) id(g_rgb_saved_blink) = 3;
+                else id(g_rgb_saved_blink) = 0;
+                // Negative while identifying: -1 - saved value
+                id(g_rgb_saved_blink) = -1 - id(g_rgb_saved_blink);
+            - script.stop: led_rgb_blink_green
+            - script.stop: led_rgb_blink_red
+            - script.stop: led_rgb_blink_white
+      - repeat:
+          count: 3
+          then:
+            - script.execute: { id: rgb_apply, state: true, r: 1.0, g: 1.0, b: 1.0, br: 0.6, effect: "" }
+            - delay: 200ms
+            - script.execute: { id: rgb_apply, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "" }
+            - delay: 300ms
+      - lambda: |-
+          const int blink = -1 - id(g_rgb_saved_blink);
+          id(g_rgb_saved_blink) = 0;
+          switch (blink) {
+            case 1: id(led_rgb_blink_green).execute(); break;
+            case 2: id(led_rgb_blink_red).execute(); break;
+            case 3: id(led_rgb_blink_white).execute(); break;
+            default:
+              id(rgb_apply).execute(id(g_rgb_saved_on),
+                                    id(g_rgb_saved_r), id(g_rgb_saved_g), id(g_rgb_saved_b),
+                                    id(g_rgb_saved_br), id(g_rgb_saved_effect));
+          }
+  # A new status during Identify wins: stop it without restoring.
+  - id: rgb_identify_cancel
+    then:
+      - script.stop: rgb_identify
+      - lambda: 'if (id(g_rgb_saved_blink) < 0) id(g_rgb_saved_blink) = 0;'
+
+  # Low level: change the LED silently. Does not stop blinking.
+  - id: rgb_apply
+    mode: queued
+    parameters:
+      state: bool
+      r: float
+      g: float
+      b: float
+      br: float
+      effect: string
+    then:
+      - lambda: |-
+          auto call = state ? id(l_rgb).turn_on() : id(l_rgb).turn_off();
+          if (state) {
+            call.set_rgb(r, g, b);
+            call.set_brightness(br);
+            call.set_effect(effect.empty() ? std::string("None") : effect);
+          }
+          call.set_transition_length(0);
+          call.set_publish(false);   // no log line, no state sent
+          call.set_save(false);      // no flash write
+          call.perform();
+  # Stop any blinking, then set the LED.
+  - id: rgb_set
+    mode: queued
+    parameters:
+      state: bool
+      r: float
+      g: float
+      b: float
+      br: float
+      effect: string
+    then:
+      - script.stop: led_rgb_blink_green
+      - script.stop: led_rgb_blink_red
+      - script.stop: led_rgb_blink_white
+      - script.execute: { id: rgb_apply, state: !lambda 'return state;', r: !lambda 'return r;', g: !lambda 'return g;', b: !lambda 'return b;', br: !lambda 'return br;', effect: !lambda 'return effect;' }
+  - id: rgb_off
+    then:
+      - script.execute: { id: rgb_set, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "" }
+  # Blinking, until rgb_set or rgb_off is called.
   - id: led_rgb_blink_green
     mode: restart
     then:
-      - light.turn_on:
-          id: l_rgb
-          red: 0.0
-          green: 0.4
-          blue: 0.0
-      - delay: 0.5s
-      - light.turn_off: l_rgb
-      - delay: 4.5s
-      - script.execute: led_rgb_blink_green
+      - script.stop: led_rgb_blink_red
+      - script.stop: led_rgb_blink_white
+      - while:
+          condition:
+            lambda: 'return true;'
+          then:
+            - script.execute: { id: rgb_apply, state: true, r: 0.0, g: 0.4, b: 0.0, br: 1.0, effect: "" }
+            - delay: 0.5s
+            - script.execute: { id: rgb_apply, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "" }
+            - delay: 4.5s
   - id: led_rgb_blink_red
     mode: restart
     then:
-      - light.turn_on:
-          id: l_rgb
-          red: 0.4
-          green: 0.0
-          blue: 0.0
-      - delay: 0.5s
-      - light.turn_off: l_rgb
-      - delay: 2.5s
-      - script.execute: led_rgb_blink_red
+      - script.stop: led_rgb_blink_green
+      - script.stop: led_rgb_blink_white
+      - while:
+          condition:
+            lambda: 'return true;'
+          then:
+            - script.execute: { id: rgb_apply, state: true, r: 0.4, g: 0.0, b: 0.0, br: 1.0, effect: "" }
+            - delay: 0.5s
+            - script.execute: { id: rgb_apply, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "" }
+            - delay: 2.5s
   - id: led_rgb_blink_white
     mode: restart
     then:
-      - light.turn_on:
-          id: l_rgb
-          red: 0.4
-          green: 0.4
-          blue: 0.4
-      - delay: 0.5s
-      - light.turn_off: l_rgb
-      - delay: 9.5s
-      - script.execute: led_rgb_blink_white
+      - script.stop: led_rgb_blink_green
+      - script.stop: led_rgb_blink_red
+      - while:
+          condition:
+            lambda: 'return true;'
+          then:
+            - script.execute: { id: rgb_apply, state: true, r: 0.4, g: 0.4, b: 0.4, br: 1.0, effect: "" }
+            - delay: 0.5s
+            - script.execute: { id: rgb_apply, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "" }
+            - delay: 9.5s
   - id: !extend cmd_on_esphome_boot
     then:
-      - light.turn_on: { id: l_rgb, effect: "Slow Pulse", red: 0%, green: 0%, blue: 100%, brightness: 20% }
+      - script.execute: { id: rgb_set, state: true, r: 0.0, g: 0.0, b: 1.0, br: 0.2, effect: "Slow Pulse" }
   - id: !extend cmd_on_wifi_connect
     then:
-      - light.turn_off: l_rgb
+      - script.execute: rgb_off
   - id: !extend cmd_on_wifi_disconnect
     then:
-      - light.turn_on: { id: l_rgb, effect: "Slow Pulse", red: 100%, green: 0%, blue: 0%, brightness: 20% }
+      - script.execute: { id: rgb_set, state: true, r: 1.0, g: 0.0, b: 0.0, br: 0.2, effect: "Slow Pulse" }
   - id: !extend cmd_on_ota_begin
     then:
-      - light.turn_on: { id: l_rgb, effect: "Slow Pulse", red: 100%, green: 100%, blue: 0%, brightness: 20% }
+      - script.execute: { id: rgb_set, state: true, r: 1.0, g: 1.0, b: 0.0, br: 0.2, effect: "Slow Pulse" }
   - id: !extend cmd_on_ota_end
     then:
-      - light.turn_off: l_rgb
+      - script.execute: rgb_off

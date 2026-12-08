@@ -37,7 +37,7 @@ packages:
   - !include ../packages/api-ota.yaml   
   - !include ../packages/light.ws2812.esp8266.yaml   
   - !include ../packages/webe.yaml
-  - !include ../packages/i2c-ssd1306.yaml
+  - !include ../packages/i2c.ssd1306.yaml
   - !include ../packages/min-info.yaml
   - !include ../packages/display.yaml
   - !include ../packages/display.date-time.yaml

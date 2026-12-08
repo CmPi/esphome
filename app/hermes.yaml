@@ -1,20 +1,23 @@
 #
-# @file models/hermes.yaml
+# @file app/hermes.yaml
 # @brief common part of a TTGO
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-16
 #
 
 substitutions:
-  device_type: "hermes32"
-  soc_type: "ESP32"
-  ip_0: 192.168.0.${host16}   
+  device_fn: "RF433 bridge ${device_sn}"
+  device_type: "rf433"
+  # wifi
+  host_name: "${device_type}-${device_lc}" # 6 + 1 + 6 <= 15
   pwr_mode: NONE
   pwr_val: 18dB
+  # version
+  config_version: "0.4.340"
+  # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key
-  config_version: "0.4.16"
 
 packages:
   - !include ../packages/esphome.dio.yaml

@@ -7,7 +7,7 @@
 
 substitutions:
   # Processor variant
-  soc_type: ""
+  soc_type: "ESP32"
 
   detected_flash_size: 16MB
 

@@ -1,5 +1,5 @@
 #
-# @file sensors/i2c.scd4x.yaml
+# @file sensors/i2c.max30205.yaml
 # @brief MAX30205 sensor over i²c bus 
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-12-07

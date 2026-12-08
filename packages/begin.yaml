@@ -83,7 +83,7 @@ script:
             - logger.log:
                 level: VERBOSE
                 format: "Gate: %s=%.2f dropped"
-                args: [ 'key.c_str()', 'value' ]
+                args: [ 'name.c_str()', 'value' ]
 
   # Receives only gated values. Outputs append their actions with:
   #   - id: !extend cmd_on_sensor_publish
