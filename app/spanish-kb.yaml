@@ -54,7 +54,7 @@ external_components:
     components: [ espidf_ble_keyboard ]
 
 packages:
-  - !include ../packages/begin.yaml  
+  - !include ../packages/core.yaml  
   - !include ../packages/esphome.dio.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml    

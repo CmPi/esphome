@@ -39,7 +39,7 @@ hardware to software, and adds what is specific to that unit (see
 | app      | `app/`      | exactly one | Application: what the device does (logger, camera, audio player, display…) |
 | profile  | `profile/`  | zero or one | How the device lives: `portable.yaml` (may run offline, hotspot, DHCP) or none (fixed, mains powered, static IP) |
 | sensors  | `sensors/`  | any         | One file per sensor. Each one feeds `cmd_on_sensor_value` and nothing else. |
-| packages | `packages/` | any         | Shared plumbing: `begin.yaml` (sensor pipeline), `i2c.yaml`, `sd.yaml`, `sync.yaml`, `webe.yaml`, status packages… |
+| packages | `packages/` | any         | Shared plumbing: `core.yaml` (sensor pipeline), `i2c.yaml`, `sd.yaml`, `sync.yaml`, `webe.yaml`, status packages… |
 
 Folder names follow the count: `board/`, `app/` and `profile/` are singular
 because a device takes at most one of each; plural folders hold files a
@@ -164,7 +164,7 @@ again. Same board, same host name and IP.
 ## Sensor pipeline
 
 ```
-sensor on_value ─► cmd_on_sensor_value(key, value)        begin.yaml
+sensor on_value ─► cmd_on_sensor_value(key, value)        core.yaml
                      │ gate: per key, >= sensor_min_interval_s,
                      │ unchanged values only every sensor_heartbeat_s
                      ▼
@@ -181,7 +181,7 @@ Rules:
   `co2`, `hygro`, `lux`).
 - Outputs extend `cmd_on_sensor_publish`, never `cmd_on_sensor_value`.
 
-Gate settings (substitutions in `begin.yaml`):
+Gate settings (substitutions in `core.yaml`):
 
 | Substitution | Default | Meaning |
 |--------------|---------|---------|
@@ -243,16 +243,16 @@ Base packages define empty scripts that other packages extend with
 | `cmd_on_api_connected`      | `api-ota.yaml`      | Home Assistant connected       |
 | `cmd_on_api_disconnected`   | `api-ota.yaml`      | Home Assistant gone            |
 | `cmd_on_ota_begin` / `_end` | `api-ota.yaml`      | OTA update                     |
-| `cmd_on_sensor_publish`     | `begin.yaml`        | a sensor value passed the gate |
-| `cmd_on_status`             | `begin.yaml`        | device status changed (below)  |
+| `cmd_on_sensor_publish`     | `core.yaml`        | a sensor value passed the gate |
+| `cmd_on_status`             | `core.yaml`        | device status changed (below)  |
 | `cmd_on_relay_off`          | `app/sonoff-switch.yaml` | relay turned off (any cause) |
 
-A hook must be defined before it is extended: include `begin.yaml` early.
+A hook must be defined before it is extended: include `core.yaml` early.
 
 ## Device status
 
 The status packages react to the device status, not to raw Wi-Fi events.
-- `begin.yaml` works out the status every second from Wi-Fi, the clock
+- `core.yaml` works out the status every second from Wi-Fi, the clock
   (`g_clock_ok`, set by SNTP in `sd.yaml`), the SD card (`g_journal_ok`) and
   the upload (`g_sync_busy`).
 - It calls `cmd_on_status(state)` only when the status changes.

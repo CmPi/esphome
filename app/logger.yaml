@@ -32,7 +32,7 @@ packages:
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/psram${pf_suffix_only_if_esp8266}.yaml
   - !include ../packages/api-ota.yaml    
-  - !include ../packages/begin.yaml  
+  - !include ../packages/core.yaml  
   - !include ../packages/status.led.yaml   
   - !include ../packages/min-info.yaml
   - !include ../packages/net-info.yaml

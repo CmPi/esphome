@@ -1,5 +1,5 @@
 #
-# @file packages/begin.yaml
+# @file packages/core.yaml
 # @brief Framework core, included first by every device:
 #        - sensor pipeline: cmd_on_sensor_value -> gate -> cmd_on_sensor_publish
 #        - device status: one state computed here -> cmd_on_status(state)

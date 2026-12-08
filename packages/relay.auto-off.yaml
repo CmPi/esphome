@@ -1,24 +1,26 @@
 #
-# @file packages/auto_off.yaml
-# @brief Package to support an auto off feature
+# @file packages/relay.auto-off.yaml
+# @brief Auto-off countdown for app/sonoff-switch.yaml
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-11-21
-# @note once included, the auto_off script can be called with a duration in
-#       seconds to start a countdown. When it reaches 0, the off_action script
-#       is executed. This package ships a no-op default; the including config
-#       provides the real behaviour with `- id: !extend off_action`.
-#       State is published every 10 s (every second during the last 10 s) to
-#       limit API traffic and Home Assistant recorder writes.
+#
+# Needs: app/sonoff-switch.yaml (cmd_turn_off_action_requested,
+#        cmd_on_relay_off)
+#
+# The auto_off script takes a duration in seconds. When it reaches 0,
+# off_action runs: by default it asks the relay to turn off, which
+# relay.no-off-if-running.yaml may refuse. Add more with
+# `- id: !extend off_action`.
+# The countdown stops whenever the relay goes off, whatever the reason.
+# State is published every 10 s (every second during the last 10 s) to
+# limit API traffic and Home Assistant recorder writes.
 #
 
 globals:
   - id: auto_off_remaining
     type: int
-    initial_value: '0'
-  - id: g_off_allowed
-    type: bool
-    initial_value: 'true'
     restore_value: false
+    initial_value: '0'
 
 text_sensor:
   - platform: template
@@ -29,35 +31,24 @@ text_sensor:
     update_interval: never
 
 script:
-  - id: !remove cmd_turn_off_action_requested
-  - id: cmd_turn_off_action_requested
-    then:
-      - if:
-          lambda: 'return id(g_off_allowed);'
-          then:
-            - lambda: 'id(fakebutton).publish_state(true);'   # keep showing "on"
-          else:
-            - script.stop: auto_off
-            - lambda: 'id(auto_off_remaining) = 0;'
-            - script.execute: auto_off_publish
-            - script.execute: cmd_turn_off
-
-  # Default action when the countdown ends: intentionally a no-op, so that the
-  # including config can define the real one with
-  #     script:
-  #       - id: !extend off_action
-  #         then:
-  #           - light.turn_off: my_light
-  # (!extend appends to this list; a plain redefinition would fail with
-  #  "ID redefined", so keep this default free of side effects.)
+  # Countdown reached 0
   - id: off_action
     mode: restart
     then:
-      - logger.log:
-          level: VERBOSE
-          format: "auto_off: countdown expired"
+      - script.execute: cmd_turn_off_action_requested
 
-  # Shared by auto_off and the cancel button
+  # Relay off, by any means: the countdown is over
+  - id: !extend cmd_on_relay_off
+    then:
+      - script.execute: auto_off_cancel
+
+  - id: auto_off_cancel
+    then:
+      - script.stop: auto_off
+      - lambda: 'id(auto_off_remaining) = 0;'
+      - script.execute: auto_off_publish
+
+  # Shared by auto_off and auto_off_cancel
   - id: auto_off_publish
     mode: queued
     then:
@@ -107,9 +98,7 @@ api:
             duration: !lambda 'return minutes * 60;'
     - action: cancel_auto_off
       then:
-        - script.stop: auto_off
-        - lambda: 'id(auto_off_remaining) = 0;'
-        - script.execute: auto_off_publish
+        - script.execute: auto_off_cancel
 
 button:
   - platform: template
@@ -141,6 +130,4 @@ button:
     name: Cancel Auto-off
     icon: mdi:timer-cancel
     on_press:
-      - script.stop: auto_off
-      - lambda: 'id(auto_off_remaining) = 0;'
-      - script.execute: auto_off_publish
+      - script.execute: auto_off_cancel

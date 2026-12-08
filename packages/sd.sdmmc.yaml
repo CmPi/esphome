@@ -5,7 +5,7 @@
 # @date creation 2026-12-08
 #
 # Needs from the board' template: sd_mmcc_clk, ..
-# Needs: packages/begin.yaml (cmd_on_sensor_publish)
+# Needs: packages/core.yaml (cmd_on_sensor_publish)
 #
 # see: https://github.com/n-serrette/esphome_sd_card
 

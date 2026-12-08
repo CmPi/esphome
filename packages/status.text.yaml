@@ -5,7 +5,7 @@
 #
 # @note This package is used by the models having a display, e.g. mini-tv.yaml
 #       this package extends the scripts defined in status.none.yaml, status.led.yaml or status.ws2812.yaml
-#       and the device status hook cmd_on_status (packages/begin.yaml)
+#       and the device status hook cmd_on_status (packages/core.yaml)
 
 script:
   - id: !extend cmd_on_esphome_boot
@@ -13,7 +13,7 @@ script:
       - script.execute:
           id: c_set_msg
           new_msg: "connecting..."
-  # Device status (packages/begin.yaml), spelled out
+  # Device status (packages/core.yaml), spelled out
   - id: !extend cmd_on_status
     then:
       - script.execute:

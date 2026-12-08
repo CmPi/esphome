@@ -29,7 +29,7 @@ esp32:
     type: esp-idf
 
 packages:
-  - !include ../packages/begin.yaml  
+  - !include ../packages/core.yaml  
   - !include ../packages/esphome.dio.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/psram.octal.80.yaml

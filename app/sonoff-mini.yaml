@@ -1,0 +1,32 @@
+#
+# @file app/sonoff-mini.yaml
+# @brief Minimal firmware for 1 MB ESP8266 boards: Wi-Fi + OTA only.
+# @author CmPi <github.com/CmPi>
+#
+# Two-stage update, when the full firmware no longer fits next to the
+# running one for OTA:
+#  1. in the device file, replace app/sonoff-switch.yaml with this file
+#     (same board, nothing else), flash it by OTA;
+#  2. put app/sonoff-switch.yaml back and flash again.
+# Sensors and relay.* packages must be left out of the device file while
+# this app is used: they need hooks this app does not define.
+#
+# Host name, static IP and API are the same as sonoff-switch.yaml, so the
+# device is found again at the same address after each step.
+#
+
+substitutions:
+  device_fn: "${device_sn}"
+  device_type: "mhl-${hardware_sn}"
+  host_name: "${device_type}-${device_lc}"
+  pwr_mode: NONE
+  pwr_val: 18dB
+  config_version: "2.2.342.0-mini"
+
+packages:
+  - !include ../packages/esphome.esp8266.yaml
+  - !include ../packages/wifi-mdns.yaml
+  - !include ../packages/api-ota.yaml
+
+logger:
+  <<: !include ../keys/logger.error.yaml

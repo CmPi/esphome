@@ -1,10 +1,13 @@
-
-
-
-
-
-
-
+#
+# @file sensors/one_wire.dallas.yaml
+# @brief DS18B20 temperature probe on a 1-Wire bus (e.g. Sonoff TH jack)
+# @author CmPi <github.com/CmPi>
+#
+# Needs from the board file: one_wire_pin
+# Needs: packages/core.yaml (cmd_on_sensor_value)
+#
+# Key: temp (°C)
+#
 
 one_wire:
   - platform: gpio
@@ -12,7 +15,9 @@ one_wire:
 
 sensor:
   - platform: dallas_temp
-    name: temperature
+    name: "Temperature"
     icon: "mdi:thermometer"
     update_interval: 120s
     id: temp
+    on_value:
+      script.execute: { id: cmd_on_sensor_value, name: "temp", value: !lambda "return x;" }

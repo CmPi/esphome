@@ -1,8 +1,17 @@
 #
 # @file board/sonoff-pow.yaml
-# @brief common part of a TTGO
+# @brief Sonoff POW (R1) relay with power monitoring
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-02
+#
+# Hardware:
+#  - ESP8266, 1 MB flash (two-stage updates: app/sonoff-mini.yaml)
+#  - Relay on GPIO12
+#  - Button on GPIO0
+#  - Status LED on GPIO15 (check polarity: add inverted: true if it lights
+#    when it should be off)
+#  - HLW8012 power chip: SEL GPIO5, CF GPIO14, CF1 GPIO13
+#    (sensors/hlw8012.yaml)
 #
 
 substitutions:
@@ -10,11 +19,15 @@ substitutions:
   hardware_sn: "pow"
   suggested_board: esp01_1m
   soc_type: "ESP8266"
-  status_led_gpio: 
-    number: GPIO15  
+  status_led_gpio:
+    number: GPIO15
   relay_pin:
     number: GPIO12
-  button_pin:      
+  button_pin:
     number: GPIO0
     mode: INPUT_PULLUP
-    inverted: True
+    inverted: true
+  # HLW8012
+  hlw_sel_pin: GPIO5
+  hlw_cf_pin: GPIO14
+  hlw_cf1_pin: GPIO13

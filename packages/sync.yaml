@@ -6,7 +6,7 @@
 # @date creation 2026-12-07
 #
 # Needs: packages/sd.yaml, packages/webe.yaml, packages/wifi-mdns.yaml
-# Sets g_sync_busy (packages/begin.yaml) -> status "uploading"
+# Sets g_sync_busy (packages/core.yaml) -> status "uploading"
 #
 # Server side (webe_api), cmd "batch":
 #   - "lines" holds raw journal lines "ts;boot;up;key;value\n..."
@@ -49,7 +49,7 @@ script:
                 snprintf(today, sizeof(today), "%04d%02d%02d", t.year, t.month, t.day_of_month);
               if (sdj::sync_next(today, ${sync_max_lines}, ${sync_max_bytes},
                                  id(g_sync_chunk), id(g_sync_file))) {
-                id(g_sync_busy) = true;   // status "uploading" (begin.yaml)
+                id(g_sync_busy) = true;   // status "uploading" (core.yaml)
                 return true;
               }
               id(g_sync_busy) = false;

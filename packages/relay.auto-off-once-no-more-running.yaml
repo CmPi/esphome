@@ -1,0 +1,61 @@
+#
+# @file packages/relay.auto-off-once-no-more-running.yaml
+# @brief Turns the relay off once the appliance has finished: it was seen
+#        running, then stayed below the threshold for finished_delay_s
+#        (kettle boiled, phone charged, washing machine done…).
+# @author CmPi <github.com/CmPi>
+#
+# Needs: app/sonoff-switch.yaml (relay, cmd_turn_off_action_requested)
+#        sensors/hlw8012.yaml (s_power)
+#
+# Only armed once power went above the threshold since the relay was
+# turned on: turning on a plug with nothing plugged in does not cut it.
+# running_threshold_w is shared with relay.no-off-if-running.yaml: set it
+# once in the device file to change both (e.g. "3" for a phone charger).
+#
+
+substitutions:
+  # Above this power (W), the appliance counts as running
+  running_threshold_w: "10"
+  # Below the threshold for this long (s) = finished
+  finished_delay_s: "120"
+
+switch:
+  - platform: template
+    name: "Auto-off when finished"
+    id: auto_off_finished
+    icon: mdi:power-plug-off
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF   # keeps the choice across reboots
+
+# s_power updates every 30 s (hlw8012 update_interval): the default delay
+# covers about 4 readings, so one low reading does not cut the appliance.
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          static bool armed = false;          // seen running since relay on
+          static uint32_t below_since = 0;    // 0 = not below threshold
+          if (!id(auto_off_finished).state || !id(relay).state) {
+            armed = false;
+            below_since = 0;
+            return;
+          }
+          const float p = id(s_power).state;
+          if (std::isnan(p)) return;          // no reading yet
+          if (p > ${running_threshold_w}) {
+            armed = true;
+            below_since = 0;
+            return;
+          }
+          if (!armed) return;
+          const uint32_t now = millis();
+          if (below_since == 0) {
+            below_since = now ? now : 1;
+          } else if (now - below_since >= ${finished_delay_s} * 1000UL) {
+            ESP_LOGI("finished", "Below %s W for %s s: turning off",
+                     "${running_threshold_w}", "${finished_delay_s}");
+            armed = false;
+            below_since = 0;
+            id(cmd_turn_off_action_requested).execute();
+          }

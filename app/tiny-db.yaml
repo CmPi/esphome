@@ -57,7 +57,7 @@ packages:
   - !include ../packages/esphome.dio.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api.yaml
-  - !include ../packages/begin.yaml  
+  - !include ../packages/core.yaml  
   # status - display 
   - !include ../packages/status.text.yaml
   # sendspin hub

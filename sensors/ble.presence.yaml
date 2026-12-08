@@ -5,7 +5,7 @@
 # @author CmPi <github.com/CmPi>
 # @date 05/12/2026
 #
-# Needs: packages/begin.yaml (cmd_on_sensor_value)
+# Needs: packages/core.yaml (cmd_on_sensor_value)
 #
 # Each device has a pipeline key (8 characters or fewer).
 # on_state pushes a change at once. The 60 s interval pushes every current

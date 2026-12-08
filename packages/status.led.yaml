@@ -15,9 +15,7 @@
 
 output:
   - platform: gpio
-    # pin:
-    #   number: ${status_led_gpio}
-    pin: ${status_led_gpio}
+    pin: ${status_led_gpio}   # GPIO21, or a block with number / inverted
     id: o_led
 
 button:
@@ -29,12 +27,26 @@ button:
     on_press:
       - script.execute: status_led_blinkx3
 
+globals:
+  # Rhythm of the current status blinking, 0 = not blinking (led_off).
+  # Kept while Identify pauses the blinking, so it can resume it.
+  - id: g_led_on_ms
+    type: int
+    restore_value: false
+    initial_value: '0'
+  - id: g_led_off_ms
+    type: int
+    restore_value: false
+    initial_value: '0'
+
 script:
-  # Make the status LED blink 3 times.
+  # Identify: blink 3 times, then go back to the status blinking, or to
+  # led_off (which apps may extend, e.g. to show the relay state).
+  # Pressed again while running: starts over, still resumes afterwards.
   - id: status_led_blinkx3
     mode: restart  # Restart if triggered while already running
     then:
-      - script.stop: led_blink
+      - script.stop: led_blink    # pauses it; g_led_*_ms are kept
       - repeat:
           count: 3
           then:
@@ -42,6 +54,17 @@ script:
             - delay: 100ms
             - output.turn_off: o_led
             - delay: 150ms
+      - delay: 300ms
+      - if:
+          condition:
+            lambda: 'return id(g_led_on_ms) > 0;'
+          then:
+            - script.execute:
+                id: led_blink
+                on_ms: !lambda 'return id(g_led_on_ms);'
+                off_ms: !lambda 'return id(g_led_off_ms);'
+          else:
+            - script.execute: led_off
   # Blink forever with the given timings. Calling it again with other
   # values restarts it with the new rhythm (mode: restart).
   - id: led_blink
@@ -50,6 +73,9 @@ script:
       on_ms: int
       off_ms: int
     then:
+      - lambda: |-
+          id(g_led_on_ms) = on_ms;
+          id(g_led_off_ms) = off_ms;
       - while:
           condition:
             lambda: 'return true;'
@@ -62,6 +88,9 @@ script:
   - id: led_off
     then:
       - script.stop: led_blink
+      - lambda: |-
+          id(g_led_on_ms) = 0;
+          id(g_led_off_ms) = 0;
       - output.turn_off: o_led
   - id: !extend cmd_on_esphome_boot
     then:

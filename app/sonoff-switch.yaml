@@ -1,36 +1,69 @@
-
-
-
-
+#
+# @file app/sonoff-switch.yaml
+# @brief Relay switch (Sonoff S20, POW, TH…): relay, button, status LED
+# @author CmPi <github.com/CmPi>
+#
+# Needs from the board file: hardware_sn, relay_pin, button_pin,
+#                            status_led_gpio, suggested_board
+# Needs from the device file: device_sn, device_lc, host16
+#
+# Turning the relay off:
+#  - from Home Assistant or an automation: cmd_turn_off_action_requested,
+#    refused while g_off_allowed is false (see relay.no-off-if-running.yaml)
+#  - with the physical button: always, whoever stands there sees the
+#    appliance is running
+#
+# Status LED: shows the device status (packages/status.led.yaml). With the
+# "LED follows relay" switch on (off by default), it also lights while the
+# relay is on, whenever the status has nothing to show (no blinking).
+#
+# Hooks for packages (extend with - id: !extend <hook>):
+#  - cmd_on_relay_off: the relay has just been turned off
+#
 
 substitutions:
-  device_fn: "SONOFF ${hardware_fn}"
+  device_fn: "${device_sn}"
   device_type: "mhl-${hardware_sn}"
   # wifi
-  host_name: "${device_type}-${device_lc}" # 3+1+2+1+6
+  host_name: "${device_type}-${device_lc}" # 3+1+3+1+6 <= 15
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  config_version: "2.2.340.0"
+  config_version: "2.2.342.0"
   # secret values
   webe_api: !secret webe_api
-  webe_usrm: !secret webe_usrm    
+  webe_usrm: !secret webe_usrm
   webe_key: !secret webe_key
 
 packages:
+  - !include ../packages/core.yaml          # first: defines the hooks
   - !include ../packages/esphome.esp8266.yaml
   - !include ../packages/wifi-mdns.yaml
-  - !include ../packages/api-ota.yaml 
+  - !include ../packages/api-ota.yaml
   - !include ../packages/min-info.yaml
-  - !include ../packages/status.led.yaml # do not forget to define status_led_gpio in substitutions
+  - !include ../packages/status.led.yaml
   - !include ../packages/webe.yaml
+
+globals:
+  # false = a remote "off" is refused (set by relay.no-off-if-running.yaml)
+  - id: g_off_allowed
+    type: bool
+    restore_value: false
+    initial_value: 'true'
 
 binary_sensor:
   - platform: gpio
     pin: ${button_pin}
     name: "Button"
     on_press:
-      - switch.toggle: fakebutton
+      # Local override: the button always works, protection or not
+      - if:
+          condition:
+            switch.is_on: relay
+          then:
+            - script.execute: cmd_turn_off
+          else:
+            - script.execute: cmd_turn_on
 
 switch:
   # switch shown in the UI
@@ -40,30 +73,75 @@ switch:
     optimistic: false
     restore_mode: ALWAYS_OFF
     turn_on_action:
-      - script.execute:
-         id: cmd_turn_on_action_requested
+      - script.execute: cmd_turn_on_action_requested
     turn_off_action:
-      - script.execute:
-          id: cmd_turn_off_action_requested
+      - script.execute: cmd_turn_off_action_requested
+  # the real relay, not shown (no name)
   - platform: gpio
     id: relay
     pin: ${relay_pin}
+    restore_mode: ALWAYS_OFF   # same as fakebutton, so both agree after a reboot
+  # status LED also shows the relay state
+  - platform: template
+    id: led_follows_relay
+    name: "LED follows relay"
+    icon: mdi:led-on
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF   # off by default, keeps the choice
+    on_turn_on:
+      - script.execute: led_relay_sync
+    on_turn_off:
+      - script.execute: led_relay_sync
 
 script:
+  # Remote requests (Home Assistant, automations, auto-off)
   - id: cmd_turn_on_action_requested
     then:
-      - script.execute: cmd_turn_on 
+      - script.execute: cmd_turn_on
   - id: cmd_turn_off_action_requested
     then:
-      - script.execute: cmd_turn_off 
+      - if:
+          condition:
+            lambda: 'return id(g_off_allowed);'
+          then:
+            - script.execute: cmd_turn_off
+          else:
+            - logger.log:
+                level: WARN
+                format: "Off refused: appliance still running"
+            - lambda: 'id(fakebutton).publish_state(true);'   # keep showing "on"
+  # Do it, no questions asked
   - id: cmd_turn_on
     then:
       - switch.turn_on: relay
       - lambda: 'id(fakebutton).publish_state(true);'
+      - script.execute: led_relay_sync
   - id: cmd_turn_off
     then:
       - switch.turn_off: relay
       - lambda: 'id(fakebutton).publish_state(false);'
+      - script.execute: led_relay_sync
+      - script.execute: cmd_on_relay_off
+  # Status LED: show the relay state, unless the status is blinking
+  # (boot, Wi-Fi lost, OTA): blinking keeps the LED.
+  - id: led_relay_sync
+    then:
+      - lambda: |-
+          if (id(led_blink).is_running()) return;
+          if (id(led_follows_relay).state && id(relay).state) id(o_led).turn_on();
+          else id(o_led).turn_off();
+  # When status.led.yaml stops blinking, show the relay again
+  # (Identify ends with led_off too when there was no blinking to resume)
+  - id: !extend led_off
+    then:
+      - script.execute: led_relay_sync
+  # Hook: the relay has just been turned off
+  - id: cmd_on_relay_off
+    then:
+      - logger.log:
+          level: DEBUG
+          format: "Relay off"
 
 logger:
   <<: !include ../keys/logger.error.yaml

@@ -1,21 +1,28 @@
-
-
-
-
-
-
+#
+# @file board/sonoff-th.yaml
+# @brief Sonoff TH (10A / 16A) relay with sensor jack
+# @author CmPi <github.com/CmPi>
+#
+# Hardware:
+#  - ESP8266, 1 MB flash (two-stage updates: app/sonoff-mini.yaml)
+#  - Relay on GPIO12
+#  - Button on GPIO0
+#  - Status LED on GPIO13, active low
+#  - Sensor jack: 1-Wire data on GPIO14 (sensors/one_wire.dallas.yaml)
+#
 
 substitutions:
   hardware_fn: "SONOFF TH"
   hardware_sn: "th"
   suggested_board: esp01_1m
   soc_type: "ESP8266"
-  status_led_gpio: 
-    number: GPIO13  
+  status_led_gpio:
+    number: GPIO13
+    inverted: true
   relay_pin:
     number: GPIO12
   button_pin:
     number: GPIO0
     mode: INPUT_PULLUP
-    inverted: True
-  one_wire_pin: GPIO14 
+    inverted: true
+  one_wire_pin: GPIO14

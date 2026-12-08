@@ -6,7 +6,7 @@
 # @date creation 2026-12-03
 #
 # Needs from the board file: spi_sck, spi_mosi, spi_miso, spi_cs
-# Needs: packages/begin.yaml (cmd_on_sensor_publish)
+# Needs: packages/core.yaml (cmd_on_sensor_publish)
 #
 
 substitutions:
@@ -62,7 +62,7 @@ time:
       then:
         - lambda: 'id(g_clock_ok) = true;'
 
-# Status (begin.yaml): SD present means "offline is fine"
+# Status (core.yaml): SD present means "offline is fine"
 interval:
   - interval: 5s
     then:
