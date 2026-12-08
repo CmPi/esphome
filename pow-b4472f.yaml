@@ -5,8 +5,6 @@
 # @date creation 2026-01-02
 #
 
-# TV and Home Cinema
-
 substitutions:
   device_fn: "POW-03 TV"
   device_lc: b4472f
