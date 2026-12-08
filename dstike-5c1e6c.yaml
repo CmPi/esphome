@@ -14,7 +14,8 @@ substitutions:
   room: "Bureau"
 
 packages:
-  - !include models/dstike.yaml  
+  - !include board/dstike.yaml  
+  - !include app/dstike.yaml  
 
 #
 # Processor: ESP8266EX
