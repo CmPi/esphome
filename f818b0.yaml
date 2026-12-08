@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_fn: "Base 1"
+  device_sn: "BLE and CO2"
   device_lc: "f818b0"
   # If static IP is used, set the following values:
   host16: 150
