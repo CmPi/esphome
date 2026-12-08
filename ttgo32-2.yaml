@@ -16,13 +16,6 @@ packages:
   - !include board/ttgo-t-display-v1.1-16mb.yaml.yaml
   - !include models/ttgo32.yaml
 
-esp32:
-  framework:
-    type: esp-idf
-    advanced:
-      minimum_chip_revision: "3.0"     
-      flash_chip: winbond  
-      sram1_as_iram: true
 #
 # ESPConnect (v1.1.25) report
 #
