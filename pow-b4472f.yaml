@@ -13,7 +13,8 @@ substitutions:
   host16: 27
 
 packages:
-  - !include models/sonoff-pow.yaml            
+  - !include board/sonoff-pow.yaml            
+  - !include app/sonoff-pow.yaml            
 
 # 2 stages updates:
 # use sonoff-pow.mini.yaml as small initial firmware to be able to update to the full featured sonoff-pow.yaml later
