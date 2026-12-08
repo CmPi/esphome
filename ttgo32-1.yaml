@@ -19,7 +19,7 @@ packages:
   - !include board/ttgo-t-display-v1.1-4mb.yaml
   - !include app/tiny-db.yaml
   
-  - !include packages/begin.yaml
+  - !include packages/core.yaml
   - !include packages/i2c.yaml
   - !include sensors/i2c.max30205.yaml
   - !include sensors/i2c.gy30.yaml
