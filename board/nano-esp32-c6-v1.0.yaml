@@ -1,0 +1,10 @@
+#
+# @file board/nano-esp32-c6-v1.0.yaml
+# @brief 
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-07
+#
+
+substitutions:
+  # Processor variant
+  soc_type: "ESP32C6"

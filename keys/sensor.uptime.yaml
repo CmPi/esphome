@@ -3,5 +3,5 @@
   id: ontime
   name: "uptime"  
   icon: "mdi:timer"
-  update_interval: 900s    
+  update_interval: 3600s    
   entity_category: "diagnostic"

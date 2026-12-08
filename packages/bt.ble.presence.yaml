@@ -1,0 +1,35 @@
+#
+# @file packages/bt.ble.presence.yaml
+# @brief Give, to a component, the ability to detect some devices presence (in the room)
+# @author CmPi <github.com/CmPi>
+# @date 05/12/2026
+#
+
+esp32_ble_tracker:
+  scan_parameters:
+    interval: 600ms
+    window: 120ms
+    active: false      # scan passif, aucune requête émise
+
+binary_sensor:
+  - platform: ble_presence
+    irk: "35b7bf7520c0c7d0a4edc41f0433ab44"
+    name: "iPhone 16 Plus"
+    timeout: 10min
+  - platform: ble_presence
+    ibeacon_uuid: "0050ca30-fc5f-4db3-9ada-c2aebb3eaed1"
+    name: "Nokia X20"
+    timeout: 5min
+  - platform: ble_presence
+    irk: "5b6973b84e33d87b453fa62d369cad67"
+    name: "Seginus 1"
+    timeout: 5min
+  - platform: ble_presence
+    mac_address: "E8:6F:C6:AA:7F:91"
+    name: "ScanWatch"
+    timeout: 5min
+  # Jamais vus  
+  - platform: ble_presence
+    irk: "042c225cc6dbfe529c8f53e9b3b9079e"
+    name: "Seginus 2"
+    timeout: 5min

@@ -66,10 +66,10 @@ i2c:
 display:
   - platform: ssd1306_i2c
     id: d_main
-    model: "SH1106_128X64"
+    model: ${screen_model}
     #reset_pin: 4
     address: ${ssd1306_address}
-    update_interval: 1s    
+    update_interval: ${screen_interval}    
     auto_clear_enabled: true
     lambda: |-
       it.rectangle(0, 0, it.get_width(), it.get_height());

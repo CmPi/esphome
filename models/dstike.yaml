@@ -1,26 +1,29 @@
 #
 # @file models/dstike.yaml
-# @brief Device configuration for a Witty Cloud
+# @brief Device configuration for a DSTIKE MiNi V3
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-11-29
 #
 # substitutions to be defined before including this package:
-#  - host16: last 16 bits of the IP address
+#  - host16: last 16 bits of the IP address (if you want to use a static IP)
 
 substitutions:
   device_type: "dstike"
-  board: esp01_1m
-  soc_type: "ESP8266"
+  board: esp12e
   # wifi
+  host_name: "myt-${device_lc}"
   ip_0: 192.168.0.${host16}   
   pwr_mode: NONE
-  pwr_val: 10dB
+  pwr_val: 18dB
   # RGB LED
   ws2812_led_gpio: GPIO15
   # display
   i2c_sda: 5
   i2c_scl: 4
+  bl_supported: false
   ssd1306_address: 0x3C
+  screen_interval: 2s
+  screen_model: "SH1106_128X64"
   # version
   config_version: "1.1.334"
   # secret values
@@ -28,10 +31,21 @@ substitutions:
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key
 
+packages:
+  - !include ../packages/esphome.esp8266.yaml
+  - !include ../packages/wifi-mdns-dhcp.yaml
+  - !include ../packages/api-ota.yaml   
+  - !include ../packages/light.ws2812.esp8266.yaml   
+  - !include ../packages/webe.yaml
+  - !include ../packages/i2c-ssd1306.yaml
+  - !include ../packages/min-info.yaml
+  - !include ../packages/display.yaml
+  - !include ../packages/display.date-time.yaml
+
 binary_sensor:
   - platform: gpio
-    name: "${device_fn} Button Up"
-    id: btn_up
+    name: "${device_fn} Button Down"
+    id: btn_down
     pin:
       number: GPIO12
       mode:
@@ -56,8 +70,8 @@ binary_sensor:
             id(d_main).update();
             */
   - platform: gpio
-    name: "${device_fn} Button Down"
-    id: btn_down
+    name: "${device_fn} Button Up"
+    id: btn_up
     pin:
       number: GPIO13
       mode:
@@ -96,13 +110,25 @@ binary_sensor:
       - delayed_off: 30ms
     on_press:
       then:
-        - light.turn_on:
+        - light.turn_off:
             id: l_rgb
-            brightness: 10%
-            red: 10%
-            green: 10%
-            blue: 10%
-            effect: "Slow Pulse"      
+
+button:
+  - platform: template
+    name: "Enter Deep Sleep"
+    id: trigger_deep_sleep
+    icon: "mdi:power-sleep"
+    on_press:
+      - logger.log: "Manual deep sleep requested via button..."
+      - delay: 100ms # Give the logger a brief moment to flush
+      - deep_sleep.enter: deep_sleep_control
+      
+# 1. Enable the Deep Sleep component
+deep_sleep:
+  id: deep_sleep_control
+  # Optional: set a default sleep duration if you want it to wake up automatically later (e.g., 30 minutes)
+  # run_duration: 10s
+  # sleep_duration: 30min
 
 
 #// ===================== DISPLAY CONFIG ==================== //
@@ -114,35 +140,24 @@ binary_sensor:
 #//#define BUTTON_RIGHT 13
 #//#define BUTTON_B 10
 
-packages:
-  - !include ../packages/esphome.esp8266.yaml
-  - !include ../packages/wifi-mdns-dhcp.yaml
-  - !include ../packages/api-ota.yaml   
-  - !include ../packages/light.ws2812.esp8266.yaml   
-  - !include ../packages/webe.yaml
-  - !include ../packages/i2c-ssd1306.yaml
-  - !include ../packages/min-info.yaml
-  - !include ../packages/display.yaml
-  - !include ../packages/display.date-time.yaml
-
 logger:
 #  <<: !include ../keys/logger.none.yaml
-  level: DEBUG
+  level: VERBOSE
   logs:
     i2c: DEBUG
     ssd1306_i2c: NONE
     display: DEBUG
     api: DEBUG
     ota: DEBUG
-    wifi: ERROR
+    wifi: VERBOSE
     sensor: ERROR
     binary_sensor: ERROR
     light: ERROR
     esp8266_pwm: ERROR
 
-deep_sleep:
-  id: ds1
-  sleep_duration: 5min
+#deep_sleep:
+#  id: ds1
+#  sleep_duration: 5min
 
 interval:
   - interval: 10min
@@ -151,16 +166,8 @@ interval:
       - script.execute: on_deepsleep_start
   
 script:
-  - id: !extend on_esphome_boot
+  - id: !extend cmd_on_esphome_boot
     then:
-      - light.turn_on:
-          id: l_rgb
-          brightness: 10%
-          red: 0%
-          green: 100%
-          blue: 0%
-          effect: "Slow Pulse"
-      - delay: 1ms
       - globals.set:
           id: g_msg
           value: '"connecting..."'
@@ -168,32 +175,22 @@ script:
     then:
       - light.turn_off:
           id: l_rgb
-      - delay: 1ms
       - globals.set:
           id: g_msg
           value: '"connected"'
       - delay: 2s
       - script.execute: 
-          id: report_device
+          id: cmd_report_device
           cmd: "connect"
   - id: !extend on_wifi_disconnect
     then:
-      - delay: 1ms
       - globals.set:
           id: g_msg
           value: '"disconnected"'          
-      - delay: 1ms
-      - light.turn_on:
-          id: l_rgb
-          brightness: 10%
-          red: 0%
-          green: 20%
-          blue: 0%
-          effect: "Slow Pulse"
   - id: on_deepsleep_start
     then:
       - light.turn_off: l_rgb
-        transition_length: 0s
+        #        transition_length: 0s
       - lambda: |-
           id(d_main).fill(esphome::display::COLOR_OFF);
           id(d_main).update();
@@ -202,6 +199,6 @@ script:
  #     - deep_sleep.enter: ds1
   - id: on_deepsleep_end
     then:
-      - delay: 1ms
       - lambda: |-
           id(d_main).turn_on();          
+

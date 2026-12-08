@@ -1,0 +1,23 @@
+#
+# @file sensors/i2c.scd4x.yaml
+# @brief SD4x sensor over i²c bus 
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-07
+#
+
+sensor:
+  - platform: scd4x
+    address: 0x62
+    co2:
+      name: "${device_fn} CO2"
+      on_value:
+        script.execute: { id: cmd_on_sensor_value, name: "co2", value: !lambda "return x;" }
+    temperature:
+      name: "${device_fn} Temperature"
+      on_value:
+        script.execute: { id: cmd_on_sensor_value, name: "temp", value: !lambda "return x;" }      
+    humidity:
+      name: "${device_fn} Humidity"
+      on_value:
+        script.execute: { id: cmd_on_sensor_value, name: "hygro", value: !lambda "return x;" }      
+    update_interval: 60s

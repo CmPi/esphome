@@ -5,11 +5,22 @@
 # @date creation 2026-01-02
 #
 
+
+
 substitutions:
-  device_type: "s2x"
-  soc_type: "ESP8266"
-  ip_0: 192.168.0.${host16}   
+  device_type: "s26"
   board: esp01_1m
+  soc_type: "ESP8266"
+  # wifi
+  host_name: "${device_type}-${device_lc}" # 3+1+6 = 10
+  pwr_mode: NONE
+  pwr_val: 18dB
+  # version
+  config_version: "0.2.340.0"
+  # secret values
+  webe_api: !secret webe_api
+  webe_usrm: !secret webe_usrm    
+  webe_key: !secret webe_key
 
 packages:
   - !include ../packages/esphome.esp8266.yaml

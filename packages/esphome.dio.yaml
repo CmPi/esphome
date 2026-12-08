@@ -1,23 +1,36 @@
 #
-# @file esphome.dio.yaml
+# @file packages/esphome.dio.yaml
 # @brief Common ESPHome configuration for all devices
 # @author CmPi <github.com/CmPi>
 #
+# substitutions to be defined before including this package:
+#  - config_version: firmware version (used by esphome:)
+#  - device_fn: friendly name (used by esphome:)
+#  - host_name: host name (computed in the model and used by esphome:)
+#
 
 esphome:
-  project:
-    name: "CmPi.MyEhThings"
-    version: ${config_version}
-  area: "${room}"
-  name: "${device_type}-${device_lc}"
+  name: "${host_name}"
   friendly_name: "${device_fn}"
+  project:
+    name: "CmPi.myHomLab"
+    version: ${config_version}
+    sbom:
+      supplier: "CmPi"
+      url: "https://github.com/CmPi"
+    on_update:
+      then:
+        - script.execute: cmd_on_esphome_update      
   on_boot:
-    priority: 600
+    priority: -100
     then:
-      - script.execute: on_esphome_boot
+      - script.execute: cmd_on_esphome_boot
 
 script:
   # default script to run on ESPHome boot
-  - id: on_esphome_boot
+  - id: cmd_on_esphome_boot
     then:
-      - delay: 1ms
+      - lambda: ""
+  - id: cmd_on_esphome_update
+    then:
+      - lambda: ""

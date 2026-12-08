@@ -10,6 +10,7 @@ substitutions:
   device_type: "h801"
   board: esp01_1m
   soc_type: "ESP8266"
+  # wifi
   ip_0: 192.168.0.${host16}   
   pwr_mode: NONE
   pwr_val: 18dB

@@ -47,12 +47,9 @@ packages:
   - !include ../packages/light.ws2812.yaml    
   - !include ../packages/webe.yaml
 
-
 #
 # https://www.aliexpress.com/item/1005009554059578.html
 # https://github.com/vcc-gnd/YD-ESP32-S3  
-
-
 
 # BOOT - GPIO0
 # RGB  - GPIO48

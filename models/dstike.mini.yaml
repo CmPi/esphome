@@ -1,0 +1,41 @@
+#
+# @file models/dstike.yaml
+# @brief Device configuration for a DSTIKE MiNi V3
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-11-29
+#
+# substitutions to be defined before including this package:
+#  - host16: last 16 bits of the IP address (if you want to use a static IP)
+
+substitutions:
+  device_type: "dstike"
+  board: esp12e
+  # wifi
+  host_name: "myt-${device_lc}"
+  ip_0: 192.168.0.${host16}   
+  pwr_mode: NONE
+  pwr_val: 18dB
+  # RGB LED
+  ws2812_led_gpio: GPIO15
+  # display
+  i2c_sda: 5
+  i2c_scl: 4
+  bl_supported: false
+  ssd1306_address: 0x3C
+  screen_interval: 2s
+  screen_model: "SH1106_128X64"
+  # version
+  config_version: "1.1.334"
+  # secret values
+  webe_api: !secret webe_api
+  webe_usrm: !secret webe_usrm    
+  webe_key: !secret webe_key
+
+packages:
+  - !include ../packages/esphome.esp8266.yaml
+  - !include ../packages/wifi-mdns-dhcp.yaml
+  - !include ../packages/api-ota.yaml   
+
+logger:
+  <<: !include ../keys/logger.none.yaml
+

@@ -1,0 +1,34 @@
+#
+# @file status.text.yaml
+# @brief Package to manage a status text display
+# @author CmPi <github.com/CmPi>
+#
+# @note This package is used by the models having a display, e.g. mini-tv.yaml
+#       this package extends the scripts defined in status.none.yaml, status.led.yaml or status.ws2812.yaml
+
+script:
+  - id: !extend cmd_on_esphome_boot
+    then:
+      - script.execute:
+          id: c_set_msg
+          new_msg: "connecting..."
+  - id: !extend cmd_on_wifi_connect
+    then:
+      - script.execute:
+          id: c_set_msg
+          new_msg: "WiFi connected"
+  - id: !extend cmd_on_wifi_disconnect
+    then:
+      - script.execute:
+          id: c_set_msg
+          new_msg: "WiFi disconnected"
+  - id: !extend cmd_on_ota_begin
+    then:
+      - script.execute:
+          id: c_set_msg
+          new_msg: "beginning OTA"
+  - id: !extend cmd_on_ota_end
+    then:
+      - script.execute:
+          id: c_set_msg
+          new_msg: "end of OTA"

@@ -1,17 +1,106 @@
 #
 # @file packages/display.yaml
-# @brief common package for ESPHome devices having a display
+# @brief common package for ESPHome devices having a display (requires a specific display package like ssd1306_i2c.yaml)
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-11-30
 #
+
+substitutions:
+  msg_duration_ms: "5000"
 
 globals:
   # message to be displayed on the screen (if any)
   - id: g_msg
     type: std::string
-    restore_value: no 
-    initial_value: '"booting..."'    
-  - id: b_msg_seen
+    restore_value: no
+    initial_value: '"booting..."'
+  # millis() at which the message expires (0 = no expiry)
+  - id: g_msg_until
+    type: unsigned long
+    restore_value: no
+    initial_value: '0'
+  # message arrived and has not been acknowledged yet
+  - id: g_msg_new
     type: bool
     restore_value: no
     initial_value: 'false'
+  # message has been acknowledged by the user
+  - id: g_msg_seen
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+
+switch:
+  - platform: template
+    id: s_msg_seen
+    name: "Message Seen"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+
+script:
+  # core entry point: message + lifetime in ms (0 = until acknowledged)
+  - id: c_set_msg_for
+    mode: restart
+    parameters:
+      new_msg: std::string
+      duration_ms: int
+    then:
+      - lambda: |-
+          id(g_msg) = new_msg;
+          id(g_msg_until) = duration_ms > 0 ? millis() + (unsigned long) duration_ms : 0;
+          id(g_msg_new) = !new_msg.empty();
+          id(g_msg_seen) = false;
+      - component.update: d_main
+
+  # same signature as before, so existing callers keep working
+  - id: c_set_msg
+    mode: restart
+    parameters:
+      new_msg: std::string
+    then:
+      - script.execute:
+          id: c_set_msg_for
+          new_msg: !lambda 'return new_msg;'
+          duration_ms: ${msg_duration_ms}
+
+  # acknowledge (hook it to a button) : hides the message
+  - id: c_ack_msg
+    then:
+      - lambda: |-
+          id(g_msg_seen) = true;
+          id(g_msg_new) = false;
+          id(g_msg) = "";
+          id(g_msg_until) = 0;
+      - component.update: d_main
+
+  # fetch msg (and optional ttl in seconds) returned by webe_api
+  - id: !extend cmd_process_json
+    then:
+      - lambda: |-
+          json::parse_json(body, [](JsonObject root) -> bool {
+            if (root["msg"].is<const char*>()) {
+              int ttl_ms = root["ttl"].is<int>() ? root["ttl"].as<int>() * 1000 : ${msg_duration_ms};
+              id(c_set_msg_for).execute(std::string(root["msg"].as<std::string>()), ttl_ms);
+            }
+            return true;
+          });
+
+select:
+  - platform: template
+    id: oled_rotation
+    name: OLED Rotation
+    optimistic: true
+    restore_value: true
+    options:
+      - "0"
+      - "90"
+      - "180"
+      - "270"
+
+api:
+  wizard:
+    pages:
+      - title: Écran OLED
+        description: Choisissez l'orientation de l'écran
+        entities:
+          - id: oled_rotation

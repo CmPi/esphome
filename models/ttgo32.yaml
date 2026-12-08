@@ -13,8 +13,9 @@
 substitutions:
   device_type: "ttgo32"
   soc_type: "ESP32"
-  ip_0: 192.168.0.${host16}   
-  pwr_mode: NONE
+  # wifi
+  host_name: "myt-${device_lc}"
+  pwr_mode: LIGHT
   pwr_val: 18dB
   # display
   bw_only: false
@@ -24,7 +25,7 @@ substitutions:
   # pages and menus
   bs_select_gpio: GPIO00
   bs_next_gpio: GPIO35
-  config_version: "2.3.332"
+  config_version: "2.3.339.0"
   # "Now playing" fonts: larger on the 240x135 screen
   np_title_font: "f_big_24"
   np_title_w: "12"
@@ -48,6 +49,7 @@ esphome:
 
 esp32:
   board: esp32dev
+  variant: ${soc_type} 
   flash_size: ${detected_flash_size}
   framework:
     type: esp-idf
@@ -56,8 +58,8 @@ packages:
   - !include ../packages/esphome.dio.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api.yaml
-  # reports alive to webe.fr server
-  - !include ../packages/webe.yaml
+  # status - display 
+  - !include ../packages/status.text.yaml
   # sendspin hub
   - !include ../packages/sendspin.yaml                                                                  
   - !include ../packages/sendspin-info.yaml                                                                  
@@ -71,6 +73,7 @@ packages:
   - !include ../packages/display.back-light.yaml
   - !include ../packages/weather.yaml
   - !include ../packages/min-info.yaml
+  - !include ../packages/webe.yaml
 
 binary_sensor:
   - id: !extend bs_select
@@ -118,30 +121,6 @@ sensor:
     update_interval: 60s
     lambda: |-
       return clamp((float) (id(vcc).state * 118 - 162), 0.0f, 100.0f);
-
-script:
-  - id: !extend on_esphome_boot
-    then:
-      - delay: 1ms
-      - globals.set:
-          id: g_msg
-          value: '"connecting..."'
-  - id: !extend on_wifi_connect
-    then:
-      - delay: 1ms
-      - globals.set:
-          id: g_msg
-          value: '"connected"'
-      - delay: 1s
-      - script.execute: 
-          id: report_device
-          cmd: 'connect'
-  - id: !extend on_wifi_disconnect
-    then:
-      - delay: 1ms
-      - globals.set:
-          id: g_msg
-          value: '"disconnected"'          
 
 # Enable logging
 logger:

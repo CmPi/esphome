@@ -1,0 +1,12 @@
+#
+# @file packages/psram.yaml
+# @brief Enables PSRAM support
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-03
+#
+
+# ESP32-S requires the selection of a mode
+
+psram:
+  mode: octal
+  speed: 80MHz

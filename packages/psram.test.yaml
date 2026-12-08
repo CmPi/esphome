@@ -1,0 +1,22 @@
+#
+# @file packages/psram.test.yaml
+# @brief Enables PSRAM existence test
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-08
+#
+
+psram:
+
+sensor:
+  - platform: debug
+    psram:
+      name: "PSRAM Free"
+    block:
+      name: "Largest Free Block"
+
+logger:
+  level: INFO
+
+debug:
+  # Diagnostic detail useful when developing or troubleshooting a component; this is the default level
+  update_interval: 60s

@@ -1,0 +1,20 @@
+#
+# @file sensors/i2c.gy30.yaml
+# @brief GY30 sensor over i²c bus 
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-07
+#
+
+sensor:
+  - id: gy30
+    platform: bh1750
+    name: "Illuminance"
+    update_interval: 59s
+    address: 0x23
+    icon: "mdi:light"
+    filters:
+      - or:
+        - throttle: 600s
+        - delta: 5
+    on_value: 
+        script.execute: { id: cmd_on_sensor_value, cmd: "lux", value: !lambda "return x;" }      

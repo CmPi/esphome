@@ -1,0 +1,105 @@
+#
+# @file packages/sync.yaml
+# @brief Uploads the SD journal to webe in batches whenever online.
+#        Resumes where it stopped (cursor in SYNC.TXT on the card).
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-07
+#
+# Needs: packages/sd.yaml, packages/webe.yaml, packages/wifi-mdns.yaml
+# Sets g_sync_busy (packages/begin.yaml) -> status "uploading"
+#
+# Server side (webe_api), cmd "batch":
+#   - "lines" holds raw journal lines "ts;boot;up;key;value\n..."
+#   - answer 200 only once the lines are stored; anything else = resend
+#   - must be idempotent: a batch can arrive twice (dedupe on fm+boot+up+key)
+#   - lines with empty ts: ts = (ts - up) of another line of the same
+#     fm+boot, plus up
+#
+
+substitutions:
+  sync_max_lines: "32"
+  sync_max_bytes: "2048"
+  # pause when there is nothing to send (ms)
+  sync_idle_ms: "30000"
+
+globals:
+  - id: g_sync_chunk
+    type: std::string
+    restore_value: false
+  - id: g_sync_file
+    type: std::string
+    restore_value: false
+  - id: g_sync_wait_until
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+
+script:
+  - id: cmd_sync_batch
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: |-
+              if (!id(sd)->is_mounted()) return false;
+              sdj::set_mount("${sd_mount}");
+              auto t = id(esp_time).utcnow();
+              char today[16] = "";
+              if (t.is_valid())
+                snprintf(today, sizeof(today), "%04d%02d%02d", t.year, t.month, t.day_of_month);
+              if (sdj::sync_next(today, ${sync_max_lines}, ${sync_max_bytes},
+                                 id(g_sync_chunk), id(g_sync_file))) {
+                id(g_sync_busy) = true;   // status "uploading" (begin.yaml)
+                return true;
+              }
+              id(g_sync_busy) = false;
+              id(g_sync_wait_until) = millis() + ${sync_idle_ms};
+              return false;
+          then:
+            - http_request.post:
+                url: "${webe_api}"
+                request_headers:
+                  Content-Type: application/json
+                json: |-
+                  root["app"] = "${webe_app}";
+                  root["cmd"] = "batch";
+                  root["fm"] = App.get_name();
+                  root["file"] = id(g_sync_file);
+                  root["format"] = "ts;boot;up;key;value";
+                  root["lines"] = id(g_sync_chunk);
+                  root["token"] = id(t_webe_token).state;
+                capture_response: true
+                on_response:
+                  then:
+                    - lambda: |-
+                        if (response->status_code == 200) {
+                          sdj::sync_commit();
+                        } else {
+                          sdj::sync_abort();
+                          id(g_sync_wait_until) = millis() + ${sync_idle_ms};
+                        }
+                    # token refresh etc. (packages/webe.yaml)
+                    - script.execute:
+                        id: cmd_process_json
+                        status: !lambda 'return response->status_code;'
+                        body: !lambda 'return body;'
+                on_error:
+                  then:
+                    - lambda: |-
+                        sdj::sync_abort();
+                        id(g_sync_wait_until) = millis() + ${sync_idle_ms};
+
+interval:
+  # Fast while there is a backlog, one look every sync_idle_ms otherwise
+  - interval: 2s
+    then:
+      - if:
+          condition:
+            and:
+              - wifi.connected
+              - lambda: 'return !id(t_webe_token).state.empty();'
+              - lambda: 'return (int32_t) (millis() - id(g_sync_wait_until)) >= 0;'
+              - not:
+                  script.is_running: cmd_sync_batch
+          then:
+            - script.execute: cmd_sync_batch

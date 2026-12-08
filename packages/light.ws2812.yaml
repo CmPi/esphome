@@ -17,7 +17,7 @@ light:
     channel_colors: GRB
     chipset: WS2812
     num_leds: 1                     
-    name: "${device_fn} RGB LED"
+    name: "RGB LED"
     internal: true
     effects:
       - pulse:
@@ -30,7 +30,7 @@ light:
           name: "Slow Pulse"
           transition_length: 1s     
           update_interval: 1.5s    
-          min_brightness: 5%
+          min_brightness: 0%
           max_brightness: 50%          
 
 script:

@@ -1,0 +1,63 @@
+#
+# @file packages/sd.sdmmc.yaml
+# @brief 
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-08
+#
+# Needs from the board' template: sd_mmcc_clk, ..
+# Needs: packages/begin.yaml (cmd_on_sensor_publish)
+#
+# see: https://github.com/n-serrette/esphome_sd_card
+
+esp32:
+  board: ${suggested_board}
+  framework:
+    type: esp-idf
+    advanced:
+      include_builtin_idf_components: ["fatfs", "spiffs"]
+      disable_vfs_support_termios: false
+      disable_vfs_support_select: false
+      disable_vfs_support_dir: false
+
+external_components:
+  - source: github://n-serrette/esphome_sd_card
+
+sd_mmc_card:
+  id: sdcard
+  mode_1bit: false
+  clk_pin: ${sd_mmc_clk}
+  cmd_pin: ${sd_mmc_cmd}
+  data0_pin: ${sd_mmc_dat0}
+  data1_pin: ${sd_mmc_dat1}
+  data2_pin: ${sd_mmc_dat2}
+  data3_pin: ${sd_mmc_dat3}  
+
+sensor:
+  - platform: sd_mmc_card
+    type: total_space
+    name: "SD Card Total"
+    unit_of_measurement: "MB"
+    accuracy_decimals: 0
+    filters:
+      - lambda: return x / 1024.0 / 1024.0;
+
+  - platform: sd_mmc_card
+    type: free_space
+    name: "SD Card Free"
+    unit_of_measurement: "MB"
+    accuracy_decimals: 0
+    filters:
+      - lambda: return x / 1024.0 / 1024.0;
+
+  - platform: sd_mmc_card
+    type: used_space
+    name: "SD Card Used"
+
+
+text_sensor:
+  - platform: template
+    name: "SD Card Status"
+    lambda: |-
+      if (id(sdcard).is_failed())
+        return {"Mount failed"};
+      return {"Mounted"};

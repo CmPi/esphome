@@ -1,0 +1,14 @@
+#
+# @file sensors/i2c.scd4x.yaml
+# @brief i²c bus 
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-07
+#
+
+i2c:
+  - id: i2c0
+    sda: ${i2c_sda}
+    scl: ${i2c_scl}
+    scan: false 
+
+

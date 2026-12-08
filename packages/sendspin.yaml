@@ -49,6 +49,6 @@ button:
     on_press:
       - sendspin.cancel_pairing_window
 
-# mdns is required for Sendspin to work properly, so we enable it here
+# mdns is required for Sendspin to work properly, so we ensure it is enabled here
 mdns:
   disabled: false    

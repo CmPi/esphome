@@ -1,0 +1,63 @@
+#
+# @file models/sonoff-s20.yaml
+# @brief configuration for Model Sonoff S2x devices
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-01-02
+# @date update 2026-11-21 auto-off package added
+#
+# substitutions to be defined before including this package:
+#  - device_lc: last 6 characters of the MAC address
+
+substitutions:
+  device_type: "s20-m"
+  board: esp01_1m
+  soc_type: "ESP8266"
+  # wifi
+  host_name: "${device_type}-${device_lc}" # 5+1+6 = 10
+  pwr_mode: NONE
+  pwr_val: 18dB
+  status_led_gpio: GPIO13  # used by status_led package
+  # version
+  config_version: "0.2.340.0"
+  # secret values
+  webe_api: !secret webe_api
+  webe_usrm: !secret webe_usrm    
+  webe_key: !secret webe_key
+
+packages:
+  - !include ../packages/esphome.esp8266.s20.yaml
+  - !include ../packages/wifi-mdns.yaml
+  - !include ../packages/api.yaml    
+  - !include ../packages/status.led.yaml # do not forget to define status_led_gpio in substitutions
+  - !include ../packages/webe.mini.yaml
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO0
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "Button"
+    on_press:
+      - switch.toggle: relay
+
+# Relay output
+output:
+  - platform: gpio
+    pin: GPIO12
+    id: relay_output
+  - platform: gpio
+    pin:
+      number: GPIO13
+      inverted: true
+    id: !extend o_led
+
+# Relay switch using output
+switch:
+  - platform: output
+    name: "Relay"
+    output: relay_output
+    id: relay
+
+logger:
+  <<: !include ../keys/logger.none.yaml

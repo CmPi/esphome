@@ -1,0 +1,97 @@
+#
+# @file packages/status.led.yaml
+# @brief Package to manage a status LED
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-02
+#
+
+output:
+  - platform: gpio
+    pin:
+      number: ${status_led_gpio}
+    id: o_led   
+
+button:
+  - platform: template
+    name: "Blink 3 times Status LED"
+    id: b_status_led_blinkx3
+    on_press:
+      - script.execute: status_led_blinkx3    
+
+light:
+  - id: l_led
+    platform: binary
+    name: "Status LED"
+    output: o_led
+    icon: "mdi:led-on"
+    internal: true
+    restore_mode: ALWAYS_OFF
+
+
+
+#switch:
+#  - platform: template
+#    internal: true
+#    id: s_status
+#    name: "Status LED"
+#    icon: mdi:led-on
+#    restore_mode: RESTORE_DEFAULT_OFF
+#    turn_on_action:
+#      - light.turn_on: l_led
+#    turn_off_action:
+#      - light.turn_off: l_led
+#    lambda: |-
+#      return id(l_led).current_values.is_on();
+
+script:
+  # Make the status LED blink 3 times.
+  - id: status_led_blinkx3
+    mode: restart  # Restart if triggered while already running
+    then:
+      - repeat:
+          count: 3
+          then:
+            - light.turn_on: l_led
+            - delay: 100ms
+            - light.turn_off: l_led
+            - delay: 150ms           
+  # Blink forever with the given timings. Calling it again with other
+  # values restarts it with the new rhythm (mode: restart).
+  - id: led_blink
+    mode: restart
+    parameters:
+      on_ms: int
+      off_ms: int
+    then:
+      - while:
+          condition:
+            lambda: 'return true;'
+          then:
+            - light.turn_on: l_led
+            - delay: !lambda 'return on_ms;'
+            - light.turn_off: l_led
+            - delay: !lambda 'return off_ms;'
+  # Stop any blinking and make sure the LED ends up off.
+  - id: led_off
+    then:
+      - script.stop: led_blink
+      - light.turn_off: l_led
+  - id: !extend cmd_on_api_connected
+    then:
+      - lambda: ""
+#     - script.execute: { id: led_blink, on_ms: 100, off_ms: 100 }
+  - id: !extend cmd_on_esphome_boot
+    then:
+      - script.execute: { id: led_blink, on_ms: 100, off_ms: 100 }
+  - id: !extend cmd_on_wifi_connect
+    then:
+      - script.execute: led_off
+  - id: !extend cmd_on_wifi_disconnect
+    then:
+      - script.execute: { id: led_blink, on_ms: 1000, off_ms: 1000 }
+  - id: !extend cmd_on_ota_begin
+    then:
+      - script.execute: { id: led_blink, on_ms: 40, off_ms: 40 }
+  - id: !extend cmd_on_ota_end
+    then:
+      - script.execute: led_off

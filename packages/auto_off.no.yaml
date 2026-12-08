@@ -1,0 +1,41 @@
+#
+# @file packages/auto_off.yaml
+# @brief Package to support an auto off feature
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-11-21
+# @note once included, the auto_off script can be called with a duration in
+#       seconds to start a countdown. When it reaches 0, the off_action script
+#       is executed. This package ships a no-op default; the including config
+#       provides the real behaviour with `- id: !extend off_action`.
+#       State is published every 10 s (every second during the last 10 s) to
+#       limit API traffic and Home Assistant recorder writes.
+#
+
+
+
+script:
+  # Default action when the countdown ends: intentionally a no-op, so that the
+  # including config can define the real one with
+  #     script:
+  #       - id: !extend off_action
+  #         then:
+  #           - light.turn_off: my_light
+  # (!extend appends to this list; a plain redefinition would fail with
+  #  "ID redefined", so keep this default free of side effects.)
+  - id: off_action
+    mode: restart
+    then:
+      - lambda: ""
+
+  # Shared by auto_off and the cancel button
+  - id: auto_off_publish
+    mode: queued
+    then:
+      - lambda: ""
+  - id: auto_off
+    mode: restart
+    parameters:
+      duration: int
+    then:
+      - lambda: ""
+

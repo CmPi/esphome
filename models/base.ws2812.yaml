@@ -1,0 +1,40 @@
+#
+# @file models/base.yaml
+# @brief Device configuration for a generic ESP32 device
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-01
+#
+# Version 1.x.x Initial version
+# Years   x.1.x 2026
+#         x.x.X Day of the year (DOY)
+
+substitutions:
+  device_type: "base"
+  # wifi
+  host_name: "mhl-${device_lc}"
+  pwr_mode: NONE
+  pwr_val: 18dB
+  # version
+  config_version: "1.1.340.0"
+  # secret values
+  webe_api: !secret webe_api
+  webe_usrm: !secret webe_usrm    
+  webe_key: !secret webe_key
+
+esp32:
+  variant: ${soc_type} 
+  flash_size: ${detected_flash_size}
+  framework:
+    type: esp-idf
+
+packages:
+  - !include ../packages/esphome.dio.yaml
+  - !include ../packages/psram.yaml
+  - !include ../packages/wifi-mdns.yaml
+  - !include ../packages/api-ota.yaml  
+  - !include ../packages/status.ws2812.yaml  
+  - !include ../packages/min-info.yaml
+  - !include ../packages/webe.yaml  
+
+logger:
+  <<: !include ../keys/logger.debug.yaml 

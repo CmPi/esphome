@@ -243,25 +243,7 @@ ota:
 #   password: !secret ota_password
     on_begin:
       then:
-        - lambda: |-
-            if (id(g_bl)) {
-              id(last_interaction) = millis();
-              if (!id(bl_on) ) {
-                met.backlightOnForOta(true);
-                id(bl_on) = true;
-              }
-            }
-        - if:
-            condition:
-              lambda: |-
-                return id(g_bl);
-            then:
-              - script.execute: turn_on_backlight
-        - globals.set:
-            id: g_ota_pb
-            value: '0.0'
-        # defined by each sendspin-image*.yaml; keep it after g_ota_pb is set
-        - script.execute: cover_ota_begin
+        - script.execute: cmd_on_ota_begin
     on_progress:
       then:
         - lambda: |-
@@ -271,13 +253,42 @@ ota:
             id: d_main
     on_end:
       then:
-        - lambda: |-
-            id(g_ota_pb) = 100;
-            id(last_interaction) = millis();
-        - component.update:
-            id: d_main
+        - script.execute: cmd_on_ota_end
     on_error:
       then:
         - globals.set:
             id: g_ota_pb
             value: '-1'
+  - platform: http_request             
+
+script:
+  # extend the base script for ota on_begin
+  - id: !extend cmd_on_ota_begin
+    then:
+      - lambda: |-
+          if (id(g_bl)) {
+            id(last_interaction) = millis();
+            if (!id(bl_on) ) {
+              met.backlightOnForOta(true);
+              id(bl_on) = true;
+            }
+          }
+      - if:
+          condition:
+            lambda: |-
+              return id(g_bl);
+          then:
+            - script.execute: turn_on_backlight
+      - globals.set:
+          id: g_ota_pb
+          value: '0.0'
+      # defined by each sendspin-image*.yaml; keep it after g_ota_pb is set
+      - script.execute: cover_ota_begin
+  - id: !extend  cmd_on_ota_end
+    then:
+      - lambda: |-
+          id(g_ota_pb) = 100;
+          id(last_interaction) = millis();
+      - component.update:
+          id: d_main
+      - script.execute: cover_ota_begin

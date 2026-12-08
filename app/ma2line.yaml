@@ -1,48 +1,44 @@
 #
-# @file audio-pcm1502.yaml
-# @brief Common configuration for an ESP32-S3 with a PCM1502 audio DAC 
+# @file app/ma2line.yaml
+# @brief Music Assistant to line input of some speakers using Sendspin protocol 
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-10-10
 #
 # substitutions to be defined before including this package:
-#  - host16: last 16 bits of the IP address
+#  - device_lc: last 6 characters of the MAC address
+#  - host16: last 16 bits of the IP address (used by wifi-mdns.yaml)
 
 substitutions:
-  device_type: "pcm1502"
-  board: esp32-s
-  soc_type: "ESP32"
-  # wifi
-  ip_0: 192.168.0.${host16}   
+  device_fn: "Sendspin player ${device_sn}"
+  device_type: "s-player"
+  # wifi 
+  host_name: "${device_type}-${device_lc}" # 8+1+6 <= 15
   pwr_mode: NONE
   pwr_val: 19dB
-  # RGB LED
-  ws2812_led_gpio: GPIO48
   # version
-  config_version: "0.1.334"
+  config_version: "1.1.341.0"
   # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key
 
 esp32:
-  variant: esp32s3
+  variant: ${soc_type} 
+  flash_size: ${detected_flash_size}
   framework:
     type: esp-idf
-  flash_size: 16MB
 
 packages:
+  - !include ../packages/begin.yaml  
   - !include ../packages/esphome.dio.yaml
-  - !include ../packages/wifi-mdns-dhcp.yaml
+  - !include ../packages/wifi-mdns.yaml
+  - !include ../packages/psram.octal.80.yaml
   - !include ../packages/api-ota.yaml    
-  - !include ../packages/light.ws2812.yaml   
+  - !include ../packages/status.ws2812.yaml   
   - !include ../packages/min-info.yaml
-  - !include ../packages/webe.yaml  
   # sendspin hub
   - !include ../packages/sendspin.yaml
-
-psram:
-  mode: octal
-  speed: 80MHz
+  - !include ../packages/webe.yaml  
 
 audio_file:
   - id: startup_sound
@@ -109,36 +105,6 @@ media_player:
           effect: "Pulse"
 
 # Enable logging
-
-script:
-  - id: !extend on_esphome_boot
-    then:
-      - delay: 1ms
-      - light.turn_on:
-          id: l_rgb
-          effect: "Slow Pulse"
-          red: 0%
-          green: 0%
-          blue: 100%
-          brightness: 30%
-  - id: !extend on_wifi_connect
-    then:
-      - delay: 1ms
-      - light.turn_off: l_rgb  
-      - delay: 1s
-      - script.execute: 
-          id: report_device
-          cmd: "connect"
-  - id: !extend on_wifi_disconnect
-    then:
-      - delay: 1ms
-      - light.turn_on:
-          id: l_rgb
-          effect: "Slow Pulse"
-          red: 30%
-          green: 0%
-          blue: 0%
-          brightness: 100%
 
 logger:
   <<: !include ../keys/logger.debug.yaml   

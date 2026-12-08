@@ -1,0 +1,24 @@
+#
+# @file board/nano-esp32-c6-v1.0.yaml
+# @brief  19-6-28 XY-CP winbond
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-07
+#
+
+substitutions:
+  # Processor variant
+  soc_type: ""
+
+  detected_flash_size: 16MB
+
+
+
+
+esp32:
+  framework:
+    type: esp-idf
+    advanced:
+      minimum_chip_revision: "3.0"     
+      flash_chip: winbond  
+      sram1_as_iram: true
+

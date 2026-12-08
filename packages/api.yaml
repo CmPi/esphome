@@ -8,7 +8,21 @@
 api:
   encryption:
     key: !secret api_key
-  reboot_timeout: 10min  
+  reboot_timeout: 60min  
 
 safe_mode:
   disabled: false
+
+script:
+  - id: cmd_on_ota_begin
+    then:
+      - lambda: ""
+  - id: cmd_on_ota_end
+    then:
+      - lambda: ""
+  - id: cmd_on_api_connected
+    then:
+      - lambda: ""
+  - id: cmd_on_api_disconnected
+    then:
+      - lambda: ""

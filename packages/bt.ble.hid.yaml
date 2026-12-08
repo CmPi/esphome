@@ -1,0 +1,108 @@
+
+
+
+
+
+
+esp32:
+  variant: ${soc_type} 
+  flash_size: ${detected_flash_size}
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_BT_ENABLED: y
+      CONFIG_BT_CONTROLLER_ENABLED: y
+      CONFIG_BT_BLUEDROID_ENABLED: y
+      CONFIG_BT_NIMBLE_ENABLED: n
+      CONFIG_BT_BLE_ENABLED: y
+      CONFIG_BT_GATTS_ENABLE: y
+      CONFIG_BT_BLE_42_FEATURES_SUPPORTED: y
+      CONFIG_BT_BLE_50_FEATURES_SUPPORTED: n
+      CONFIG_BT_BLE_42_ADV_EN: y
+      CONFIG_BT_BLE_42_SCAN_EN: y
+      CONFIG_BT_BLE_SMP_ENABLE: y
+      CONFIG_BT_ACL_CONNECTIONS: "4"
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/markusg1234/ESPHome-espidf_ble_keyboard.git
+      ref: main            # or pin a release tag, e.g. v1.0.0
+      path: components
+    refresh: 0s
+    components: [ espidf_ble_keyboard ]
+
+espidf_ble_keyboard:
+  id: my_keyboard
+  device_name: "ESP32 BLE KB"
+  # Optional: per-character delay when typing strings in ms (default: 80)
+  key_delay_ms: 80
+  passkey_mode: legacy
+  web_control: false
+  host_slots: 4
+  hosts:
+    - slot: 0
+      name: "SAMSUNG TV"
+      advertise: true
+      passkey_mode: legacy
+      appearance: audio
+    - slot: 1
+      passkey_mode: legacy
+    - slot: 2
+      passkey_mode: legacy
+    - slot: 3
+      passkey_mode: legacy
+
+binary_sensor:
+  - platform: espidf_ble_keyboard
+    keyboard_id: my_keyboard
+    name: "BLE Keyboard Paired"
+
+button:
+  - platform: espidf_ble_keyboard
+    keyboard_id: my_keyboard
+    name: "Mute"
+    action: "mute"
+  - platform: espidf_ble_keyboard
+    keyboard_id: my_keyboard
+    name: "Volume Up"
+    action: "volume_up"
+  - platform: espidf_ble_keyboard
+    keyboard_id: my_keyboard
+    name: "Volume Down"
+    action: "volume_down"
+  - platform: espidf_ble_keyboard
+    keyboard_id: my_keyboard
+    name: "Do not disturb"
+    action: "do_not_disturb"
+  - platform: espidf_ble_keyboard
+    keyboard_id: my_keyboard
+    name: "Forget Host 0"
+    action:
+      type: forget_host
+      slot: 0
+  - platform: espidf_ble_keyboard
+    keyboard_id: my_keyboard
+    name: "Forget Host 1"
+    action:
+      type: forget_host
+      slot: 1
+  - platform: espidf_ble_keyboard
+    keyboard_id: my_keyboard
+    name: "Forget Host 2"
+    action:
+      type: forget_host
+      slot: 2
+  - platform: espidf_ble_keyboard
+    keyboard_id: my_keyboard
+    name: "Forget Host 3"
+    action:
+      type: forget_host
+      slot: 3
+
+text_sensor:
+  - platform: espidf_ble_keyboard
+    keyboard_id: my_keyboard
+    type: host_mac
+    name: "Host MAC"
+

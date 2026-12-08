@@ -8,14 +8,42 @@
 api:
   encryption:
     key: !secret api_key
-  reboot_timeout: 10min  
+  reboot_timeout: 10min
+  on_client_connected: 
+    then:
+      - script.execute: cmd_on_api_connected
+  on_client_disconnected: 
+    then:
+      - script.execute: cmd_on_api_disconnected
 
 ota:
   - platform: esphome
     encryption:
-      allow_plaintext_upload: true    
-      key: !secret api_key    
-#   password: !secret ota_password # to be removed as no more required since ESPHome 2026-10-17 (api encryption key is used for OTA too)
+      allow_plaintext_upload: false    
+      key: !secret api_key
+#   password: !secret ota_password
+#      allow_plaintext_upload: true    
+    on_begin:
+      then:
+        - script.execute: cmd_on_ota_begin
+    on_end:
+      then:
+        - script.execute: cmd_on_ota_end
 
 safe_mode:
   disabled: false
+  storage: rtc
+
+script:
+  - id: cmd_on_ota_begin
+    then:
+      - lambda: ""
+  - id: cmd_on_ota_end
+    then:
+      - lambda: ""
+  - id: cmd_on_api_connected
+    then:
+      - lambda: ""
+  - id: cmd_on_api_disconnected
+    then:
+      - lambda: ""

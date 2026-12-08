@@ -5,30 +5,34 @@
 # @date creation 2026-01-02
 # @date update 2026-11-21 auto-off package added
 #
+# substitutions to be defined before including this package:
+#  - device_lc: last 6 characters of the MAC address
 
 substitutions:
-  device_type: "s2x"
+  device_type: "s20"
   board: esp01_1m
   soc_type: "ESP8266"
-  ip_0: 192.168.0.${host16}   
+  # wifi
+  host_name: "${device_type}-${device_lc}" # 3+1+6 = 10
   pwr_mode: NONE
   pwr_val: 18dB
   status_led_gpio: GPIO13  # used by status_led package
   # version
-  config_version: "0.3.324"
+  config_version: "0.2.340.0"
   # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key
 
 packages:
-  - !include ../packages/esphome.esp8266.yaml
+  - !include ../packages/esphome.esp8266.s20.yaml
   - !include ../packages/wifi-mdns.yaml
-  - !include ../packages/api-ota.yaml    
-  - !include ../packages/min-info.yaml
-  - !include ../packages/status_led.yaml # do not forget to define status_led_gpio in substitutions
-  - !include ../packages/webe.yaml
-  - !include ../packages/auto_off.yaml
+  - !include ../packages/api.yaml    
+# - !include ../packages/min-info.yaml
+# - !include ../packages/info.uptime.yaml
+  - !include ../packages/status.led.yaml # do not forget to define status_led_gpio in substitutions
+  - !include ../packages/webe.mini.yaml
+  - !include ../packages/auto_off.no.yaml
 
 binary_sensor:
   - platform: gpio
@@ -57,29 +61,8 @@ switch:
     name: "Relay"
     output: relay_output
     id: relay
-    on_turn_on:
-      - script.execute: status_led_blinkx3
-    on_turn_off:
-      - script.execute: status_led_blinkx3
 
 script:
-  - id: !extend on_esphome_boot
-    then:
-      - light.turn_on:
-          id: l_led
-  - id: !extend on_wifi_connect
-    then:
-      - light.turn_off:
-          id: l_led
-      - delay: 1s
-      - script.execute: 
-          id: report_device
-          cmd: 'connect'
-  - id: !extend on_wifi_disconnect
-    then:
-      - delay: 1ms
-      - script.execute:
-          id: on_esphome_boot
   - id: !extend off_action
     then:
       - if:
@@ -90,6 +73,3 @@ script:
 
 logger:
   <<: !include ../keys/logger.none.yaml
-  
-mdns:
-  disabled: false

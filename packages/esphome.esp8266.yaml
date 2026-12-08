@@ -1,16 +1,20 @@
 #
-# @file esphome.dio.yaml
+# @file packages/esphome.dio.yaml
 # @brief Common ESPHome configuration for all devices
 # @author CmPi <github.com/CmPi>
 #
+# substitutions to be defined before including this package:
+#  - config_version: firmware version (used by esphome:)
+#  - device_fn: friendly name (used by esphome:)
+#  - host_name: host name (computed in the model and used by esphome:)
+#
 
 esphome:
+  name: "${host_name}"
+  friendly_name: "${device_fn}"
   project:
-    name: "CmPi.MyEhThings"
-    version: $config_version
-  area: "${room}"
-  name: "${device_type}-${device_lc}"
-  friendly_name: "$device_fn"
+    name: "CmPi.myHomLab"
+    version: ${config_version}
   build_flags:
     - -DPIO_FRAMEWORK_ARDUINO_LWIP2_LOW_MEMORY  
     - -ffunction-sections
@@ -18,17 +22,18 @@ esphome:
     - -Wl,--gc-sections      
   platformio_options:
     # eagle.flash.1m64.ld if LittleFS or SPIFF
-    board_build.ldscript: eagle.flash.1m.ld
+#   board_build.ldscript: eagle.flash.1m.ld
+    board_build.ldscript: eagle.flash.512k.ld
   on_boot:
     priority: -100
     then:
-      - script.execute: on_esphome_boot
+      - script.execute: cmd_on_esphome_boot
 
 script:
   # default script to run on ESPHome boot
-  - id: on_esphome_boot
+  - id: cmd_on_esphome_boot
     then:
-      - delay: 1ms
+      - lambda: ""
       
 esp8266:
   board: ${board}

@@ -12,11 +12,10 @@
 
 substitutions:
   device_type: "mini-tv"
-  soc_type: "ESP32-C3"
   # wifi
-  ip_0: 192.168.0.${host16}   
-  pwr_mode: LIGHT
-  pwr_val: 20dB
+  host_name: "myl-${device_lc}"
+  pwr_mode: NONE
+  pwr_val: 18dB
   # display
   bw_only: false
   bl_supported: 'false'
@@ -30,7 +29,7 @@ substitutions:
   # status LED GPIO (required by package/status_led.yaml)
   status_led_gpio: GPIO11 
   # version
-  config_version: "2.2.334"
+  config_version: "2.2.339.1"
   # secrets
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    
@@ -38,7 +37,7 @@ substitutions:
 
 esp32:
   board: esp32-c3-devkitm-1
-  variant: esp32c3
+  variant: ${soc_type} 
   flash_size: ${detected_flash_size}
   framework:
     type: esp-idf
@@ -50,9 +49,11 @@ esphome:
 
 packages:
   - !include ../packages/esphome.dio.yaml
-  - !include ../packages/wifi-mdns-dhcp.yaml
+  - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api.yaml    
-  - !include ../packages/status_led.yaml # do not forget to define status_led_gpio in substitutions
+  # status - a led and a display 
+  - !include ../packages/status.led.yaml
+  - !include ../packages/status.text.yaml
   - !include ../packages/met.yaml
   - !include ../packages/display.yaml
   - !include ../packages/display.menu.yaml
@@ -133,38 +134,6 @@ binary_sensor:
       inverted: true
 
 # Enable logging
-
-script:
-  - id: !extend on_esphome_boot
-    then:
-      - delay: 1ms
-      - light.turn_on:
-          id: l_led
-      - delay: 1ms
-      - globals.set:
-          id: g_msg
-          value: '"connecting..."'
-  - id: !extend on_wifi_connect
-    then:
-      - delay: 1ms
-      - light.turn_off: l_led  
-      - delay: 1ms
-      - globals.set:
-          id: g_msg
-          value: '"connected"'
-      - delay: 1s
-      - script.execute: 
-          id: report_device
-          cmd: 'connect'
-  - id: !extend on_wifi_disconnect
-    then:
-      - delay: 1ms
-      - light.turn_on:
-          id: l_led
-      - delay: 1ms
-      - globals.set:
-          id: g_msg
-          value: '"disconnected"'          
 
 logger:
   <<: !include ../keys/logger.warn.yaml    # restore when done  

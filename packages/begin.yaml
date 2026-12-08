@@ -1,0 +1,144 @@
+#
+# @file packages/begin.yaml
+# @brief Framework core, included first by every device:
+#        - sensor pipeline: cmd_on_sensor_value -> gate -> cmd_on_sensor_publish
+#        - device status: one state computed here -> cmd_on_status(state)
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-04
+#
+
+substitutions:
+  # A given key is never published more often than this (seconds)
+  sensor_min_interval_s: "60"
+  # An unchanged value is re-published at most this often (seconds)
+  sensor_heartbeat_s: "900"
+  # After boot, "connecting" lasts at most this long without Wi-Fi (seconds)
+  status_boot_grace_s: "60"
+
+globals:
+  # Set by packages/sd.yaml: SNTP time received since boot
+  - id: g_clock_ok
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  # Set by packages/sd.yaml: SD card mounted, values are journaled
+  - id: g_journal_ok
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  # Set by packages/sync.yaml: a journal backlog is being uploaded
+  - id: g_sync_busy
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  # Current status (see cmd_on_status). Set to "" to force a refresh.
+  - id: g_status
+    type: std::string
+    restore_value: false
+  - id: g_was_online
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+
+script:
+  # Entry point - call it from any sensor:
+  #   on_value:
+  #     script.execute: { id: cmd_on_sensor_value, key: "temp", value: !lambda "return x;" }
+  # Do NOT extend this one: extend cmd_on_sensor_publish instead.
+  - id: cmd_on_sensor_value
+    mode: queued
+    max_runs: 10
+    parameters:
+      name: string
+      value: float
+    then:
+      - if:
+          condition:
+            lambda: |-
+              // Per-key gate. State lives in a function-local static:
+              // one small slot per key, created on first use.
+              struct Slot { std::string key; uint32_t last_ms; float last_value; };
+              static std::vector<Slot> slots;
+              if (std::isnan(value)) return false;
+              const uint32_t now    = millis();
+              const uint32_t min_ms = ${sensor_min_interval_s} * 1000UL;
+              const uint32_t hb_ms  = ${sensor_heartbeat_s} * 1000UL;
+              for (auto &s : slots) {
+                if (s.key != name) continue;
+                const uint32_t elapsed = now - s.last_ms;   // wrap-safe (49 days)
+                if (elapsed < min_ms) return false;          // too soon
+                if (value == s.last_value && elapsed < hb_ms) return false;  // nothing new
+                s.last_ms = now;
+                s.last_value = value;
+                return true;
+              }
+              slots.push_back({name, now, value});            // first value of this key
+              return true;
+          then:
+            - script.execute:
+                id: cmd_on_sensor_publish
+                name: !lambda 'return name;'
+                value: !lambda 'return value;'
+          else:
+            - logger.log:
+                level: VERBOSE
+                format: "Gate: %s=%.2f dropped"
+                args: [ 'key.c_str()', 'value' ]
+
+  # Receives only gated values. Outputs append their actions with:
+  #   - id: !extend cmd_on_sensor_publish
+  #     then: ...   (key and value are available in lambdas)
+  - id: cmd_on_sensor_publish
+    mode: queued
+    max_runs: 10
+    parameters:
+      name: string
+      value: float
+    then:
+      - logger.log:
+          level: DEBUG
+          format: "Publish %s=%.2f"
+          args: [ 'name.c_str()', 'value' ]
+
+  # Device status hook, called once per change. Status packages extend it.
+  #   connecting  Wi-Fi not connected yet since boot (first status_boot_grace_s)
+  #   time_wait   online, SD journal present, clock not set yet
+  #   online      online, all good
+  #   uploading   online, sending the journal backlog
+  #   logging     offline, journal on SD with a valid clock: normal, silent
+  #   noclock     offline, journal on SD but clock never set since boot
+  #   offline     offline and no SD journal: values are lost
+  # "Ready to leave" for a portable device = online or uploading
+  # (clock set). Devices without SD never show time_wait / logging / noclock.
+  - id: cmd_on_status
+    mode: queued
+    parameters:
+      state: string
+    then:
+      - logger.log:
+          level: INFO
+          format: "Status: %s"
+          args: [ 'state.c_str()' ]
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          const bool online = wifi::global_wifi_component->is_connected();
+          if (online) id(g_was_online) = true;
+          const char *s;
+          if (online) {
+            if (id(g_sync_busy)) s = "uploading";
+            else if (id(g_journal_ok) && !id(g_clock_ok)) s = "time_wait";
+            else s = "online";
+          } else if (!id(g_was_online) && millis() < ${status_boot_grace_s} * 1000UL) {
+            s = "connecting";
+          } else if (id(g_journal_ok)) {
+            s = id(g_clock_ok) ? "logging" : "noclock";
+          } else {
+            s = "offline";
+          }
+          if (id(g_status) != s) {
+            id(g_status) = s;
+            id(cmd_on_status).execute(std::string(s));
+          }

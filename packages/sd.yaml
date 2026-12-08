@@ -1,0 +1,94 @@
+#
+# @file packages/sd.yaml
+# @brief SD card + journal: every gated sensor value is appended to the card,
+#        online or not. Uploading is done by packages/sync.yaml.
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-03
+#
+# Needs from the board file: spi_sck, spi_mosi, spi_miso, spi_cs
+# Needs: packages/begin.yaml (cmd_on_sensor_publish)
+#
+
+substitutions:
+  sd_mount: "/sdcard"
+
+esphome:
+  includes:
+    - packages/sd_journal.h
+
+# External component for SD card SPI
+external_components:
+  - source:
+      type: git
+      url: https://github.com/vinodhalaharvi/esphome-sd-spi
+    components: [sd_spi_card]
+
+binary_sensor:
+  - platform: template
+    name: "SD Mounted"
+    lambda: 'return id(sd)->is_mounted();'
+    entity_category: diagnostic
+
+sd_spi_card:
+  id: sd
+  clk_pin: ${spi_sck}
+  mosi_pin: ${spi_mosi}
+  miso_pin: ${spi_miso}
+  cs_pin: ${spi_cs}
+  mount_point: "${sd_mount}"
+  format_if_mount_failed: false
+  frequency_khz: 10000
+  queue_depth: 16
+  total_space:
+    name: "SD Total Space"
+  used_space:
+    name: "SD Used Space"
+  free_space:
+    name: "SD Free Space"
+
+button:
+  - platform: template
+    name: "Unmount SD Card"
+    on_press:
+      - sd_spi_card.unmount:
+          id: sd
+
+# Clock: set by SNTP whenever online (e.g. boot on the phone hotspot), then
+# keeps running offline until the next reboot.
+time:
+  - platform: sntp
+    id: esp_time
+    on_time_sync:
+      then:
+        - lambda: 'id(g_clock_ok) = true;'
+
+# Status (begin.yaml): SD present means "offline is fine"
+interval:
+  - interval: 5s
+    then:
+      - lambda: 'id(g_journal_ok) = id(sd)->is_mounted();'
+
+script:
+  # Journal every gated value: log/YYYYMMDD.CSV (UTC day) or log/Bnnnnn.CSV
+  # while the clock is unknown. Line: ts;boot;up;key;value
+  - id: !extend cmd_on_sensor_publish
+    mode: queued
+    max_runs: 10
+    parameters:
+      name: string
+      value: float
+    then:
+      - lambda: |-
+          if (!id(sd)->is_mounted()) return;
+          sdj::set_mount("${sd_mount}");
+          auto t = id(esp_time).utcnow();
+          char date[16] = "";
+          char ts[32] = "";
+          if (t.is_valid()) {
+            snprintf(date, sizeof(date), "%04d%02d%02d", t.year, t.month, t.day_of_month);
+            snprintf(ts, sizeof(ts), "%04d-%02d-%02dT%02d:%02d:%02dZ",
+                     t.year, t.month, t.day_of_month, t.hour, t.minute, t.second);
+          }
+          if (!sdj::journal_append(date, ts, name, value)) {
+            ESP_LOGW("sd", "Journal write failed (%s)", name.c_str());
+          }

@@ -53,30 +53,32 @@ script:
             snprintf(buf, sizeof(buf), "%02d:%02d", r / 60, r % 60);
             id(auto_off_countdown).publish_state(buf);
           }
-
   - id: auto_off
     mode: restart
     parameters:
       duration: int
     then:
-      - lambda: 'id(auto_off_remaining) = duration;'
-      - script.execute: auto_off_publish
-      - while:
+      - if:
           condition:
-            lambda: 'return id(auto_off_remaining) > 0;'
+            lambda: 'return duration > 0;'
           then:
-            - delay: 1s
-            - lambda: 'id(auto_off_remaining)--;'
-            - if:
+            - lambda: 'id(auto_off_remaining) = duration;'
+            - script.execute: auto_off_publish
+            - while:
                 condition:
-                  lambda: 'return id(auto_off_remaining) % 10 == 0 || id(auto_off_remaining) < 10;'
+                  lambda: 'return id(auto_off_remaining) > 0;'
                 then:
-                  - script.execute: auto_off_publish
-      - script.execute: off_action
+                  - delay: 1s
+                  - lambda: 'id(auto_off_remaining)--;'
+                  - if:
+                      condition:
+                        lambda: 'return id(auto_off_remaining) % 10 == 0 || id(auto_off_remaining) < 10;'
+                      then:
+                        - script.execute: auto_off_publish
+            - script.execute: off_action
 
 # For automations: one call with any duration, e.g. esphome.<device>_start_auto_off
 # with minutes: 7. Calling it again restarts the countdown.
-# ("actions:" needs ESPHome 2025.8+; older versions call it "services:" with "service:".)
 api:
   actions:
     - action: start_auto_off

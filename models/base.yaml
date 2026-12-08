@@ -1,0 +1,46 @@
+#
+# @file models/base.yaml
+# @brief Device configuration for a generic ESP32 device
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-01
+#
+
+substitutions:
+  device_type: "base"
+  # wifi
+   # wifi
+  ip_0: 192.168.0.${host16}   
+  host_name: "myt-${device_lc}"
+  pwr_mode: NONE
+  pwr_val: 18dB
+  # version
+  config_version: "1.1.339.0"
+  # secret values
+  webe_api: !secret webe_api
+  webe_usrm: !secret webe_usrm    
+  webe_key: !secret webe_key
+
+esp32:
+  variant: ${soc_type} 
+  flash_size: ${detected_flash_size}
+  framework:
+    type: esp-idf
+
+packages:
+  - !include ../packages/esphome.dio.yaml
+  - !include ../packages/wifi-mdns-dhcp.yaml
+  - !include ../packages/api-ota.yaml    
+  - !include ../packages/min-info.yaml
+  - !include ../packages/net-info.yaml
+  - !include ../packages/webe.yaml  
+
+script:
+  - id: !extend cmd_on_wifi_connect
+    then:
+      - delay: 1s
+      - script.execute: 
+          id: cmd_report_device
+          cmd: "connect"
+
+logger:
+  <<: !include ../keys/logger.debug.yaml 

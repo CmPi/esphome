@@ -1,16 +1,17 @@
 #
-# @file models/ttgo32.yaml
-# @brief common part of a TTGO
+# @file models/ttgo8266.yaml
+# @brief Device configuration for a TTGO8266
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-02
 #
+# substitutions to be defined before including this package:
+#  - host16: last 16 bits of the IP address (if you want to use a static IP)
 
 substitutions:
   device_type: "ttgo8266"
   board: esp01_1m
-  soc_type: "ESP8266"
   # wifi
-  ip_0: 192.168.0.${host16}   
+  host_name: "myt-${device_lc}"
   pwr_mode: NONE
   pwr_val: 18dB
   # display
@@ -18,63 +19,46 @@ substitutions:
   bl_supported: false
   real_width: '0'
   real_height: '0'    
+  screen_model: "SSD1306 128x32"
+  i2c_sda: 2
+  i2c_scl: 14
+  screen_reset: 4
+  ssd1306_address: 0x3C
+  # version
+  config_version: "0.4.004"
   # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key
   detected_flash_size: 4MB
-  # version
-  config_version: "0.4.004"
 
 packages:
   - !include ../packages/esphome.esp8266.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml    
-  # - !include ../packages/met.yaml
+  # status - display 
+  - !include ../packages/status.text.yaml
   - !include ../packages/min-info.yaml
   - !include ../packages/display.yaml
   - !include ../packages/display.date-time.yaml
   - !include ../packages/webe.yaml
 
-esphome:
-  includes:
-    - src/met.cpp
-    - src/met.h
+#esphome:
+#  includes:
+#    - src/met.cpp
+#    - src/met.h
 
 script:
-  - id: !extend on_esphome_boot
-    then:
-      - delay: 1ms
-      - globals.set:
-          id: g_msg
-          value: '"connecting..."'
-  - id: !extend on_wifi_connect
-    then:
-      - delay: 1ms
-      - globals.set:
-          id: g_msg
-          value: '"connected"'
-      - delay: 1s
-      - script.execute: 
-          id: report_device
-          cmd: '"connect"'
-  - id: !extend on_wifi_disconnect
-    then:
-      - delay: 1ms
-      - globals.set:
-          id: g_msg
-          value: '"disconnected"'          
-
-  - id: !extend declare_config
-    then: 
-      - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ds18b20"} }          
-      - delay: 7s       
-      - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ontime"} }  
+#  - id: !extend declare_config
+#    then: 
+#      - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ds18b20"} }          
+#      - delay: 7s       
+#      - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ontime"} }  
   - id: !extend report_uptime
     then: !include { file: ../keys/script.report.component_state.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ontime"} }  
   - id: report_ds18b20
     then: !include { file: ../keys/script.report.component_state.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ds18b20"} }  
-  - id: !extend process_json
+  - id: !extend cmd_process_json
     then:
       - lambda: |-
           json::parse_json(id(http_rsp_body), [](JsonObject root)->bool {
@@ -120,3 +104,6 @@ script:
           });
     
 <<: !include ../packages/display.ssd1306_i2c.yaml      
+
+logger:
+  <<: !include ../keys/logger.debug.yaml 

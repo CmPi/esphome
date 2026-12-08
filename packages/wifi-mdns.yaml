@@ -5,18 +5,29 @@
 # @date creation 2026-01-02
 #
 # substitutions to be defined before including this package:
-#  - pwr_mode: WiFi power save mode (e.g. NONE, MIN_MODEM, MAX_PERF)
+#  - pwr_mode: WiFi power save mode (e.g. NONE, LIGHT, MIN_MODEM, MAX_PERF)
 #  - pwr_val: WiFi output power in dBm (e.g. 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10)
-#  - ip_0: device static ip adress
+#  - host16: device static ip adress (last octet)
 #
+
+substitutions:
+  ip_0: 192.168.0.${host16}   
+
+globals:
+  - id: g_wifi_disconnect_count
+    type: int
+    restore_value: false
+    initial_value: '0'  
 
 wifi:
   id: n_main
   reboot_timeout: 24h
-  fast_connect: false
+  fast_connect: 
+    enabled: true
   min_auth_mode: WPA  
   power_save_mode: ${pwr_mode}
   output_power: ${pwr_val}
+  # use_address: ${ip_0}
   networks:
     - ssid: !secret wifi1_ssid
       password: !secret wifi1_password
@@ -31,23 +42,23 @@ wifi:
     subnet: 255.255.255.0    
     dns1: 1.1.1.1        # Cloudflare DNS 
     dns2: 8.8.8.8        # Cloudflare DNS 
-  use_address: ${ip_0}
   on_connect:
     then:
-      - script.execute: on_wifi_connect    
+      - script.execute: cmd_on_wifi_connect    
   on_disconnect:
     then:
-      - script.execute: on_wifi_disconnect      
+      - script.execute: cmd_on_wifi_disconnect  
 
 script:
   # default script to run on WiFi connect
-  - id: on_wifi_connect
+  - id: cmd_on_wifi_connect
     then:
-      - delay: 1ms
-  # default script to run on WiFi disconnect
-  - id: on_wifi_disconnect
+      - lambda: ""
+  # script to run on WiFi disconnect (internal counter incremented)
+  - id: cmd_on_wifi_disconnect
     then:
-      - delay: 1ms
+      - lambda: |-
+          id(g_wifi_disconnect_count)++;
 
 mdns:
   disabled: false

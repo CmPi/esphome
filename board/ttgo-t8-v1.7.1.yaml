@@ -1,0 +1,73 @@
+#
+# @file board/ttgo-t8-v1.7.1.yaml
+# @brief LilyGO TTGO T8 V1.7.1
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-07
+# @assisted-by Copilot for schematic reading
+#
+
+#
+# Out-of-the-box board definition.
+# Defines:
+#  - Processor variant
+#  - Flash size
+#  - On-board LED
+#  - SD card SPI interface
+#  - SD card SD/MMC interface
+# Hardware:
+#  - ESP32-D0WDQ6
+#  - 16 MB Flash
+#  - CP2102 USB/UART
+#  - MicroSD slot
+#  - LiPo battery connector/charger
+#  - External antenna connector
+#  - BOOT + RESET buttons
+#
+# https://github.com/LilyGO/TTGO-T8-ESP32
+#
+
+substitutions:
+  # board
+  hardware_fn: "Board TTGO T8 V1.7.1"
+  suggested_board: esp32dev
+  # MCU
+  soc_type: "ESP32"
+  detected_flash_size: 16MB
+  detected_psram_size: 4MB
+  # User LED
+  status_led_gpio: GPIO21
+  # Buttons
+  button_boot_gpio: GPIO0
+  button_reset: EN         # not addressable as a GPIO.
+  # SD Card (on-board)
+  # SPI interface
+  spi_cs: GPIO13
+  spi_mosi:
+    number: GPIO15
+    ignore_strapping_warning: true
+  spi_sck: GPIO14
+  spi_miso:
+    number: GPIO2
+    ignore_strapping_warning: true
+  # Native SD/MMC interface absent on my clone
+  # sd_mmc_cmd:
+  #   number: GPIO15
+  #   ignore_strapping_warning: true
+  # sd_mmc_clk: GPIO14
+  # sd_mmc_dat0:
+  #   number: GPIO2
+  #   ignore_strapping_warning: true
+  # sd_mmc_dat1: GPIO4
+  # sd_mmc_dat2:
+  #   number: GPIO12
+  #   ignore_strapping_warning: true
+  # sd_mmc_dat3:
+  #   number: GPIO13
+#    ignore_strapping_warning: true
+
+esp32:
+  framework:
+    type: esp-idf 
+    advanced:
+      flash_chip: winbond
+      sram1_as_iram: true

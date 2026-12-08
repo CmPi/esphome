@@ -3,21 +3,21 @@
 script:
   - id: device_start
     then:
-      - delay: 1ms
+      - lambda: ""
   - id: device_connect
     then:
-      - delay: 1ms
+      - lambda: ""
   - id: declare_device
     then:
-      - delay: 1ms
+      - lambda: ""
   - id: declare_config
     then:
-      - delay: 1ms
+      - lambda: ""
   - id: report_uptime
     then:
-    - delay: 1ms
+    - lambda: ""
   - id: process_json
     then:
-      - delay: 1ms
+      - lambda: ""
     mode: single     
 

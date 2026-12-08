@@ -6,7 +6,7 @@
 
 sensor:
   # Received Signal Strength Indicator (RSSI)
-  - id: rssi
+  - id: s_rssi
     platform: wifi_signal
     name: "RSSI"
     icon: "mdi:wifi"
@@ -19,6 +19,12 @@ sensor:
             return NAN;
           }
           return x;
+    on_value:
+      if:
+        condition:
+          wifi.connected
+        then:  
+          - script.execute: cmd_report_rssi
 
 text_sensor:
   # SSID
@@ -34,6 +40,11 @@ text_sensor:
       id: ip  
 
 script:
-  - id: report_rssi
-    then: 
-      - !include { file: ../keys/script.report.component_state.yaml, vars: { sSensorDomain: "sensor", sSensorId: "rssi"} }
+  - id: cmd_report_rssi
+    mode: queued
+    then:
+      - script.execute:
+          id: cmd_report_state
+          domain: "sensor"
+          name: "s_rssi"
+          value: !lambda 'return id(s_rssi).state;'

@@ -1,0 +1,33 @@
+#
+# @file profiles/portable.yaml
+# @brief Profile for devices that may run offline (outdoors, battery) and
+#        go online through home Wi-Fi or a phone hotspot.
+#        Include it AFTER packages/wifi-mdns.yaml and packages/api-ota.yaml.
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-07
+#
+# secrets.yaml needs: hotspot_ssid, hotspot_password
+#
+
+wifi:
+  # wifi-mdns.yaml reboots after 24h without Wi-Fi: never do that offline
+  reboot_timeout: 0s
+  # The static IP of wifi-mdns.yaml (192.168.0.x, gateway .1) would apply to
+  # every network, including the hotspot, which uses another subnet: the
+  # device would join but have no route (no SNTP, no upload).
+  # Portable devices use DHCP everywhere; at home they stay reachable by
+  # name through mDNS (<host_name>.local).
+  manual_ip: !remove
+  # Scan, then pick the best known network, instead of going straight to the
+  # last one used (home) as fast_connect does
+  fast_connect:
+    enabled: false
+  # Added after wifi1 / wifi2 of wifi-mdns.yaml (lists are appended)
+  networks:
+    - ssid: !secret hotspot_ssid
+      password: !secret hotspot_password
+
+api:
+  # api-ota.yaml reboots after 10 min without Home Assistant: an offline
+  # device would reboot every 10 min and lose its clock
+  reboot_timeout: 0s

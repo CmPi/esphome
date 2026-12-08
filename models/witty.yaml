@@ -5,15 +5,14 @@
 # @date creation 2026-01-02
 #
 # substitutions to be defined before including this package:
-#  - host16: last 16 bits of the IP address
+#  - host16: last 16 bits of the IP address (if you want to use a static IP)
 
 substitutions:
   device_type: "witty"
   board: esp12e
-  soc_type: "ESP8266"
   status_led_gpio: GPIO02  # used by status_led package
   # wifi
-  ip_0: 192.168.0.${host16}   
+  host_name: "myt-${device_lc}"
   pwr_mode: NONE
   pwr_val: 18dB
   # version
@@ -23,10 +22,9 @@ substitutions:
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key
 
-    
 packages:
   - !include ../packages/esphome.esp8266.yaml
-  - !include ../packages/wifi-mdns.yaml
+  - !include ../packages/wifi-mdns-dhcp.yaml
   - !include ../packages/api-ota.yaml    
   - !include ../packages/min-info.yaml
   - !include ../packages/status_led.yaml # do not forget to define status_led_gpio in substitutions
@@ -214,24 +212,31 @@ light:
 
 script:
   # Register sensors to WeBe
-  - id: !extend declare_config
-    then: 
-      - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ontime"} }  
+#  - id: !extend declare_config
+#    then: 
+#      - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ontime"} }  
+#      - delay: 10s
+#      - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "brightness"} }  
+#      - delay: 10s
+##       - !include { file: .script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "rssi"} }  
+#      - delay: 10s
+#      - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ds18b20"} }  
+  - id: !extend cmd_report_uptime
+    mode: queued
+    then:
       - delay: 10s
-      - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "brightness"} }  
+      - script.execute:
+          id: cmd_report_state
+          domain: "sensor"
+          name: "brightness"
+          value: !lambda 'return id(brightness).state;'
       - delay: 10s
-#       - !include { file: .script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "rssi"} }  
-      - delay: 10s
-      - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ds18b20"} }  
-  - id: !extend report_uptime
-    then: 
-      - !include { file: ../keys/script.report.component_state.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ontime"} }
-      - delay: 10s
-      - !include { file: ../keys/script.report.component_state.yaml, vars: { sSensorDomain: "sensor", sSensorId: "brightness"} }  
-      - delay: 10s
-#       - !include { file: .component_state.yaml, vars: { sSensorDomain: "sensor", sSensorId: "rssi"} }  
-      - delay: 10s
-      - !include { file: ../keys/script.report.component_state.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ds18b20"} }  
+      - script.execute:
+          id: cmd_report_state
+          domain: "sensor"
+          name: "ds18b20"
+          value: !lambda 'return id(ds18b20).state;'
+
   # Check ZFS pool health and trigger alarm if needed    
   - id: check_zfs_alarm
     then:
@@ -293,7 +298,6 @@ script:
                         call.set_transition_length(1000);
                         call.perform();
                       }
-
 
 logger:
   <<: !include ../keys/logger.none.yaml

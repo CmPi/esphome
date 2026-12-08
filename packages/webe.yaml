@@ -1,21 +1,49 @@
 #
-# @file webe.yaml
+# @file package/webe.yaml
 # @brief Functions required to report data to a website
 # @author CmPi <github.com/CmPi>
 #
 
+substitutions:
+  webe_app: "myHomLab"
+
 globals:
-  - id: http_rsp_body
-    type: std::string
-    restore_value: no
-   
+  - id: g_started
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+
 http_request:
   id: req
-  useragent: ESPHome
+  useragent: "${webe_app}"
   verify_ssl: false
   # ESP-IDF specifific options:
   # buffer_size_rx: 256  # Reduce from 512
   # buffer_size_tx: 256  # Reduce from 512  
+
+text:
+  - platform: template
+    id: t_webe_token
+    name: "Access token"
+    internal: true        # not exposed to HA or the web UI
+    mode: password        # or text when debugging
+    max_length: 32
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    entity_category: config
+    icon: "mdi:lock-clock"
+
+button:
+  - platform: template
+    name: "Forget access token"
+    entity_category: config
+    icon: "mdi:lock-reset"
+    on_press:
+      # erase current token
+      - text.set: { id: t_webe_token, value: "" }
+      # device pull a new one from the server
+      - script.execute: { id: cmd_report_device, cmd: "pull", usrm: !secret webe_usrm, usrk: !secret webe_key }
 
 sensor:
   - id: !extend ontime
@@ -24,35 +52,42 @@ sensor:
         condition:
           wifi.connected
         then:  
-          - script.execute: report_uptime
+          - script.execute: cmd_report_uptime
 
 script:
-  - id: device_start
-    mode: queued
+  # complete default cmd_on_wifi_connect script (defined in packages/wifi.yaml)
+  - id: !extend cmd_on_wifi_connect
     then:
-      - delay: 1ms
-  - id: device_connect
-    mode: queued
-    then:
-      - delay: 1ms
-      - script.execute: 
-          id: report_device
-          cmd: "connect"
-  - id: report_device
+      - delay: 1s
+      - if:
+          condition:
+            lambda: 'return !id(g_started);'
+          then:
+            - lambda: 'id(g_started) = true;'
+            - script.execute: { id: cmd_report_device, cmd: "start", usrm: !secret webe_usrm, usrk: !secret webe_key }
+          else:
+            - script.execute: { id: cmd_report_device, cmd: "connect", usrm: !secret webe_usrm, usrk: !secret webe_key }
+  # called with different cmd values (alive, push, connect, start...)
+  - id: cmd_report_device
     mode: queued
     parameters:
       cmd: string
+      usrm: string
+      usrk: string
     then:
-      - delay: 10ms
       - http_request.post:
           url: "${webe_api}"
           request_headers:
             Content-Type: application/json
           json: |-
+            root["app"] = "${webe_app}";
             root["cmd"] = cmd;
-            root["fm"] = "${device_lc}";
+            root["fm"] = App.get_name();
+            root["parent"] = "esphome";    // needed by myHomLab Dashboard
+            root["soc"] = "${soc_type}";   // deprecated
+            root["kind"] = "${soc_type}";
             root["type"] = "${device_type}";
-            root["name"] = "${device_fn}";
+            root["name"] = App.get_friendly_name();
             char mac_buf[18];
             esphome::get_mac_address_pretty_into_buffer(mac_buf);
             root["wifi"]["mac"] = std::string(mac_buf);
@@ -67,28 +102,118 @@ script:
               root["wifi"]["ssid"] = std::string(ssid_buf);
             }
             root["versions"]["config"] = "${config_version}";
-            root["app"] = "ESPHome";
-            root["usrm"] = "${webe_usrm}";
-            root["key"] = "${webe_key}";
-          capture_response: false
-  - id: declare_config
+            std::string tok = id(t_webe_token).state;
+            if (cmd != "start" && !tok.empty()) {
+              root["token"] = tok;
+            } else {
+              root["usrm"] = usrm;
+              root["key"] = usrk;
+            }
+          capture_response: true
+          on_response:
+            then:
+              # any call to webe_api may carry a payload that the device may process
+              - script.execute:
+                  id: cmd_process_json
+                  status: !lambda 'return response->status_code;'
+                  body: !lambda 'return body;'
+  # generic script to report any state
+  - id: cmd_report_state
+    mode: queued
+    parameters:
+      domain: string
+      name: string
+      value: float
     then:
-      - delay: 1ms
-  - id: report_uptime
+      - if:
+          condition:
+            and:
+              - wifi.connected
+              - lambda: 'return !id(t_webe_token).state.empty();'
+          then:
+            - http_request.post:
+                url: "${webe_api}"
+                request_headers:
+                  Content-Type: application/json
+                json: |-
+                  root["app"] = "${webe_app}";
+                  root["cmd"] = "state";
+                  root["fm"] = App.get_name();
+                  root["domain"] = domain;
+                  root["sensor"] = name;
+                  root["value"] = value;
+                  root["token"] = id(t_webe_token).state;
+                capture_response: true
+                on_response:
+                  then:
+                    # any call to webe_api may carry a payload that the device should process
+                    - script.execute:
+                        id: cmd_process_json
+                        status: !lambda 'return response->status_code;'
+                        body: !lambda 'return body;'
+          else:
+            - logger.log:
+                level: DEBUG
+                format: "Access token empty, state report skipped"
+  # report to webe_api
+  - id: cmd_report_uptime
     mode: queued
     then:
-      - !include { file: ../keys/script.report.component_state.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ontime"} }  
-  - id: process_json
-    then:
-    - delay: 1ms
+      - script.execute:
+          id: cmd_report_state
+          domain: "sensor"
+          name: "ontime"
+          value: !lambda 'return id(ontime).state;'
+  # process the json - may be extended
+  - id: cmd_process_json
     mode: single     
+    parameters:
+      status: int
+      body: string
+    then:
+      - if:
+          condition:
+            lambda: 'return (status == 401 || status == 403) && !id(t_webe_token).state.empty();'
+          then:          # guard: only retry if we actually had a token
+            - text.set: { id: t_webe_token, value: "" }
+            # server force a token refresh
+            - script.execute: { id: cmd_report_device, cmd: "push", usrm: !secret webe_usrm, usrk: !secret webe_key }
+          else:
+            - if:
+                condition:
+                  lambda: 'return status == 200;'
+                then:
+                  - lambda: |-
+                      json::parse_json(body, [](JsonObject root) -> bool {
+                        if (root["token"].is<const char*>()) {
+                          id(t_webe_token).make_call()
+                            .set_value(root["token"].as<std::string>()).perform();
+                        }
+                        return true;
+                      });
 
-
-#    - id: !extend process_json
+#update:
+#  # documentation for this platform https://esphome.io/components/update/http_request/
+#  - id: fw_update
+#    platform: http_request
+#    name: Firmware Update
+#    # returned manifest format https://github.com/esphome/esp-web-tools
+#    source: "https://api.webe.fr/?app=${webe_app}&cmd=fw&fm=${host_name}"
+#    on_update_available:
 #      then:
-#        - lambda: |-
-#            json::parse_json(id(http_rsp_body), [](JsonObject root)->bool {
-#              if (!root.isNull()) {
-#              }
-#             return true;
-#            });
+#        - logger.log:
+#            level: INFO
+#            format: "FW - Latest version: %s"
+#            args: ['id(fw_update).update_info.latest_version.c_str()']
+#        - logger.log:
+#            level: INFO
+#            format: "FW - Current version: %s"
+#            args: ['id(fw_update).update_info.current_version.c_str()']
+
+interval:
+  - interval: 2h
+    then:
+      - if:
+          condition: wifi.connected
+          then:
+            - script.execute: { id: cmd_report_device, cmd: "alive", usrm: !secret webe_usrm, usrk: !secret webe_key }

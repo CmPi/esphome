@@ -10,7 +10,8 @@ substitutions:
   device_type: "th"
   board: esp01_1m
   soc_type: "ESP8266"
-  ip_0: 192.168.0.${host16}   
+  # wifi
+  host_name: "${device_type}-${device_lc}" # 2+1+6 = 9
   pwr_mode: NONE
   pwr_val: 18dB
   status_led_gpio: GPIO13  # used by status_led package
@@ -26,7 +27,7 @@ packages:
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml    
   - !include ../packages/min-info.yaml
-  - !include ../packages/status_led.yaml # do not forget to define status_led_gpio in substitutions
+  - !include ../packages/status.led.yaml # do not forget to define status_led_gpio in substitutions
   - !include ../packages/webe.yaml
   - !include ../packages/auto_off.yaml
 
@@ -68,9 +69,6 @@ switch:
     pin: GPIO12
 
 script:
-    - id: !extend declare_config
-      then:
-        - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ontime"} }
     - id: !extend off_action
       then:
         - if:

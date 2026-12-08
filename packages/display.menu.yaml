@@ -49,10 +49,10 @@ globals:
 script:
   - id: turn_on_backlight
     then: 
-    - delay: 1ms
+    - lambda: ""
   - id: turn_off_backlight
     then: 
-    - delay: 1ms
+    - lambda: ""
   - id: refresh_screen
     mode: restart
     then:

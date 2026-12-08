@@ -9,13 +9,18 @@
 #  - pwr_val: WiFi output power in dBm (e.g. 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10)
 #
 
+substitutions:
+  ip_0: 192.168.0.${host16}   
+
 wifi:
   id: n_main
-  reboot_timeout: 24h
+  reboot_timeout: 12h
   fast_connect: true
-  min_auth_mode: WPA  
+  min_auth_mode: WPA
   power_save_mode: ${pwr_mode}
   output_power: ${pwr_val}
+# use_address: "${device_type}-${device_lc}"
+# use_address: "192.168.0.${host16}"
   networks:
     - ssid: !secret wifi1_ssid
       password: !secret wifi1_password
@@ -23,20 +28,27 @@ wifi:
       password: !secret wifi2_password      
   on_connect:
     then:
-      - script.execute: on_wifi_connect    
+      - script.execute: cmd_on_wifi_connect    
   on_disconnect:
     then:
-      - script.execute: on_wifi_disconnect
+      - script.execute: cmd_on_wifi_disconnect
+
+globals:
+  - id: g_wifi_disconnect_count
+    type: int
+    restore_value: false
+    initial_value: '0'
 
 script:
   # default script to run on WiFi connect
-  - id: on_wifi_connect
+  - id: cmd_on_wifi_connect
     then:
-      - delay: 1ms
-  # default script to run on WiFi disconnect
-  - id: on_wifi_disconnect
+      - lambda: ""
+  # script to run on WiFi disconnect (internal counter incremented)
+  - id: cmd_on_wifi_disconnect
     then:
-      - delay: 1ms
+      - lambda: |-
+          id(g_wifi_disconnect_count)++;
 
 mdns:
   disabled: false

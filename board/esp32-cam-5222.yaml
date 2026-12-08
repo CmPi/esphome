@@ -1,0 +1,16 @@
+#
+# @file board/esp32-cam-5222.yaml
+# @brief  generic ESP32-CAM Board
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-07
+#
+
+substitutions:
+  # Processor variant
+  soc_type: "ESP32S3"
+  board: esp32cam
+  # i2c
+  i2c_sda: GPIO26
+  i2c_scl: GPIO27  
+  # developpment environment 
+  suggested_board: esp32-cam

@@ -59,7 +59,7 @@ display:
   - platform: ssd1306_i2c
     id: d_main
     model: "SSD1306 128x32"
-    reset_pin: 4
+    reset_pin: ${screen_reset}
     address: 0x3C
     lambda: |-
       int iWidth = 128;

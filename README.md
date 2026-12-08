@@ -1,82 +1,308 @@
 # ESPHome Configs and Components
 
-This repository contains a collection of ESPHome configuration files, reusable packages, device models, keys and a small custom C++ component used across multiple ESPHome projects. These YAML configurations are provided as examples and templates to demonstrate common device setups and reusable patterns—please adapt them to your specific hardware, network and requirements before using in production.
+This repository holds ESPHome configuration files built from layers: one
+board, one app, optional profile, sensors and shared packages, plus keys and
+a few custom C++ helpers. The YAML files are examples and templates.
+Adapt them to your own hardware, network and needs before using them in
+production.
 
-**Device Models Included**
-- `cam.yaml` — ESP32-CAM device
-- `esp32-c6.yaml` — ESP32-C6 based model
-- `h801.yaml` — H801 RGBW controller model
-- `mini-r4.yaml` — SONOFF Mini R4
-- `mini-tv.yaml` — Mini TV display model
-- `rd.yaml` — remote device model
-- `sonoff-basic-r1-8285.yaml` — Sonoff Basic R1 with ESP8285
-- `sonoff-basic-r1.mini.yaml` — Sonoff Basic R1 - mini variant
-- `sonoff-basic-r1.yaml` — Sonoff Basic R1 with ESP82666
-- `sonoff-pow.yaml` — Sonoff POW (power monitoring)
-- `sonoff-s20.mini.yaml` — Sonoff S20 mini variant (2 steps updates)
-- `sonoff-s20.yaml` — Sonoff S20
-- `sonoff-s26.yaml` — Sonoff S26
-- `ttgo32.yaml` — TTGO T-Display / TTGO32 
-- `witty.yaml` — Witty Cloud
+## Getting started
 
-These are reusable snippets intended to be included from top-level device YAMLs; see the top-level files for full device examples.
+1. Install ESPHome:
 
-**Common Sensor Types Used (examples)**
-- `dallas_temp` — DS18B20 temperature sensors (one-wire)
-- `hlw8012` — Power/energy sensors (current, voltage, power) used by Sonoff POW
+   ```bash
+   pip install esphome
+   # or use the docker/dashboard installer from esphome.io
+   ```
 
-Typical measured values shown in examples:
-- Temperature, humidity, pressure (via `homeassistant` or weather packages)
-- Voltage, current, power and energy (via `hlw8012`)
-- RSSI, IP, MAC
-- Device diagnostics (flash size, CPU frequency, uptime)
+2. Create `secrets.yaml` with your Wi-Fi credentials and other secrets
+   (`webe_api`, `webe_usrm`, `webe_key`, and `hotspot_ssid` /
+   `hotspot_password` for portable devices). This file is not tracked.
 
+3. Validate, compile or flash a device:
 
-Repository structure
+   ```bash
+   esphome compile f81c8c.yaml
+   esphome run f81c8c.yaml   # builds and flashes (interactive)
+   ```
 
-- `*.yaml` — Top-level device configuration files (examples: `cam-2.yaml`, `mini-tv-1.yaml`).
-- `models/` — Reusable device model snippets referenced by the top-level YAML files.
-- `packages/` — ESPHome packages with shared configuration blocks to include in device YAMLs.
-- `keys/` — Example or helper YAML snippets for logging / scripts (not secrets).
+## Repository structure
+
+A device file (`<mac>.yaml`, or `<prefix>-<mac>.yaml` such as
+`cam-ba91ec.yaml`) describes one physical unit. It picks its layers, from
+hardware to software, and adds what is specific to that unit (see
+[Device file](#device-file)):
+
+| Layer    | Folder      | How many    | Holds |
+|----------|-------------|-------------|-------|
+| board    | `board/`    | exactly one | Hardware: SoC, flash size, soldered parts and their pins (LED, SD card, I²C socket) |
+| app      | `app/`      | exactly one | Application: what the device does (logger, camera, audio player, display…) |
+| profile  | `profile/`  | zero or one | How the device lives: `portable.yaml` (may run offline, hotspot, DHCP) or none (fixed, mains powered, static IP) |
+| sensors  | `sensors/`  | any         | One file per sensor. Each one feeds `cmd_on_sensor_value` and nothing else. |
+| packages | `packages/` | any         | Shared plumbing: `begin.yaml` (sensor pipeline), `i2c.yaml`, `sd.yaml`, `sync.yaml`, `webe.yaml`, status packages… |
+
+Folder names follow the count: `board/`, `app/` and `profile/` are singular
+because a device takes at most one of each; plural folders hold files a
+device may take several of.
+
+Sensor or package? A file goes in `sensors/` when it produces values for the
+pipeline (it calls `cmd_on_sensor_value`) and owns no shared resource. A file
+that sets up something others use (a bus, the SD card, Wi-Fi, a hook) goes in
+`packages/`. Sensor files are named after the bus they need:
+`i2c.scd4x.yaml` needs `packages/i2c.yaml`.
+
+Other folders:
+
+- `keys/` — helper YAML snippets for logging and scripts (not secrets).
 - `fonts/` — BDF fonts used by display devices.
-- `src/` — Custom C++ components used by one or more ESPHome configs (`met.cpp`, `sysinfo.cpp`, etc.).
-- `secrets.yaml` — Local secrets (API keys, Wi‑Fi). This file is not tracked here; add your own copy.
+- `sounds/` — audio files (e.g. `startup.wav` for audio players).
+- `src/` — custom C++ helpers (`met.cpp`, `sysinfo.cpp`, etc.), compiled
+  when a YAML refers to them.
+- `secrets.yaml` — local secrets, not tracked: add your own copy.
 
-Getting started
+### Device file
 
-1. Install ESPHome (recommended):
+The board and the app say what every unit of that kind has. The device file
+adds what only this unit has:
 
-```bash
-pip install esphome
-# or use the docker/dashboard installer from esphome.io
+- **Identity:** `device_sn` (short name, shown in Home Assistant),
+  `device_lc` (last 6 hex digits of the MAC address), `host16` (last part
+  of the static IP).
+- **Wiring:** pins of parts added to this unit and not on the board, e.g.
+  `i2c_scl` / `i2c_sda` for an external sensor.
+- **Settings:** app options that vary per unit, e.g. `cam_vertical_flip`
+  for a camera mounted upside down.
+- **Extra layers:** sensors and packages beyond those the app brings.
+- **Own YAML, if needed:** a component used by this unit only can go below
+  `packages:`. When a second unit needs it, move it to `sensors/` or
+  `packages/`.
+
+Two units of the same kind, same board and app:
+
+```yaml
+# f818b0.yaml — BLE presence only
+substitutions:
+  device_sn: "BLE"
+  device_lc: "f818b0"
+  host16: 150
+
+packages:
+  - !include board/ttgo-t8-v1.7.1.yaml   # exactly one board
+  - !include app/logger.yaml             # exactly one app
+  - !include sensors/ble.presence.yaml
 ```
 
-2. Copy and edit `secrets.yaml` with your network credentials and any device-specific secrets.
+```yaml
+# f81c8c.yaml — same, plus an SCD40 wired on GPIO22/23
+substitutions:
+  device_sn: "BLE and CO2"
+  device_lc: "f81c8c"
+  host16: 151
+  i2c_scl: GPIO22                        # wiring of this unit
+  i2c_sda: GPIO23
 
-3. Validate, compile or run a device config. Example:
-
-```bash
-esphome compile cam-2.yaml
-esphome run cam-2.yaml   # builds and flashes (interactive)
+packages:
+  - !include board/ttgo-t8-v1.7.1.yaml
+  - !include app/logger.yaml
+  - !include packages/i2c.yaml           # bus needed by the sensor
+  - !include sensors/i2c.scd4x.yaml
+  - !include sensors/ble.presence.yaml
 ```
 
-Working with models and packages
+Keep the ESPConnect / esptool report (chip, MAC, flash, USB port, buttons)
+as a comment at the end of the file.
 
-- Top-level YAMLs typically `!include` files from `models/` or `packages/` to share common settings.
-- To add a new shared block, create a YAML file under `packages/` and include it from device YAMLs.
+Host names are built from `device_type` and `device_lc` and must stay within
+15 characters.
 
-Custom C++ components
+### Boards
 
-- The `src/` folder contains small C++ helpers for ESPHome. These are compiled as part of the ESPHome build when referenced by a YAML.
-- To change or extend behavior, edit `src/*.cpp`/`.h` and run `esphome compile <device>.yaml` to rebuild.
+| File | Hardware |
+|------|----------|
+| `board/ttgo-t8-v1.7.1.yaml` | LilyGO TTGO T8 V1.7.1: ESP32-D0WDQ6, 16 MB flash, CP2102, microSD (SPI), LiPo charger, external antenna |
+| `board/yd-esp32-23.yaml` | YD-ESP32-23: ESP32-S3, 16 MB flash, 8 MB PSRAM, native USB + FT232R, WS2812 RGB LED on GPIO48 |
+| `board/esp32-cam.yaml` | Generic ESP32-CAM, I²C on GPIO26/27 |
 
-Contributing
+### Apps
 
-- Add or update device YAMLs, models, packages or fonts as needed.
-- Avoid committing sensitive data to `secrets.yaml` — keep secrets local.
-- Open an issue or submit a PR describing the device and changes you made.
+| File | Purpose |
+|------|---------|
+| `app/logger.yaml` | Sensors + SD card journal, keeps recording without Wi-Fi |
+| `app/mini-cam.yaml` | ESP32-CAM camera: stream, snapshot, scheduled shots to Home Assistant |
+| `app/ma2line.yaml` | Music Assistant to a speaker line input (Sendspin, I²S DAC) |
 
-License
+### Sensors
+
+| File | Keys | Needs |
+|------|------|-------|
+| `sensors/i2c.scd4x.yaml` | `co2`, `temp`, `hygro` | `packages/i2c.yaml` |
+| `sensors/i2c.gy30.yaml` | `lux` | `packages/i2c.yaml` |
+| `sensors/ble.presence.yaml` | `iphone16`, `nokiax20`, `seginus1`, `scanwtch`, `seginus2` (1 = present, 0 = absent) | ESP32 BLE |
+
+## Sensor pipeline
+
+```
+sensor on_value ─► cmd_on_sensor_value(key, value)        begin.yaml
+                     │ gate: per key, >= sensor_min_interval_s,
+                     │ unchanged values only every sensor_heartbeat_s
+                     ▼
+                   cmd_on_sensor_publish(key, value)       extended by outputs
+                     ├─► SD journal, always                sd.yaml
+                     └─► live push, when online            webe.yaml
+SD journal ─► batch upload when online, resumes after      sync.yaml
+              a dropped connection
+```
+
+Rules:
+- A sensor never talks to an output directly. It calls
+  `cmd_on_sensor_value` with a short key (8 characters or fewer: `temp`,
+  `co2`, `hygro`, `lux`).
+- Outputs extend `cmd_on_sensor_publish`, never `cmd_on_sensor_value`.
+
+Gate settings (substitutions in `begin.yaml`):
+
+| Substitution | Default | Meaning |
+|--------------|---------|---------|
+| `sensor_min_interval_s` | 60 | A key is never published more often than this |
+| `sensor_heartbeat_s` | 900 | An unchanged value is re-published at most this often |
+| `status_boot_grace_s` | 60 | After boot, `connecting` lasts at most this long |
+
+Sensor call example:
+
+```yaml
+on_value:
+  script.execute: { id: cmd_on_sensor_value, name: "co2", value: !lambda "return x;" }
+```
+
+The script parameter is `name` (ESPHome does not like `key` as a
+parameter name); this document calls it "key".
+
+Binary sensors (e.g. BLE presence) send `1` / `0`. Because the gate may drop
+a change that comes less than `sensor_min_interval_s` after the previous one,
+they also re-send their current state every 60 s from an `interval`: a
+dropped change goes out on the next pass, and unchanged states are still
+limited to one every `sensor_heartbeat_s` by the gate.
+
+## Online / offline
+
+The SD journal is the device's own record. webe (a webserver) gets the same 
+data twice:
+- live, as each value is measured;
+- later, in batches from the journal.
+
+So the server stores the journal batches. It uses live values only as
+"latest value", except for devices without an SD card, which only send live
+values.
+
+Typical outdoor use: boot on the phone hotspot so the clock gets set over
+the internet (SNTP), then leave the device running. The clock keeps running
+offline until the next reboot. `profile/portable.yaml` stops ESPHome from
+rebooting the device after 15 min without Wi-Fi or Home Assistant.
+
+If the device reboots with no network, the clock is unknown. Lines then go
+to `log/Bnnnnn.CSV` with the boot number and seconds since boot.
+- If the device goes online later in the same boot, the server works out
+  their time.
+- Otherwise the last timestamp of the previous boot gives a lower bound.
+- A battery-backed real-time clock chip (PCF8563 / DS3231) removes this case
+  completely.
+
+## Hooks
+
+Base packages define empty scripts that other packages extend with
+`- id: !extend <hook>`. The status packages (`status.led`, `status.text`,
+`status.ws2812`) only extend these hooks.
+
+| Hook                        | Defined in          | Called when                    |
+|-----------------------------|---------------------|--------------------------------|
+| `cmd_on_esphome_boot`       | `esphome.dio.yaml`  | boot (priority -100)           |
+| `cmd_on_esphome_update`     | `esphome.dio.yaml`  | firmware version changed       |
+| `cmd_on_wifi_connect`       | `wifi-mdns.yaml`    | Wi-Fi connected                |
+| `cmd_on_wifi_disconnect`    | `wifi-mdns.yaml`    | Wi-Fi lost                     |
+| `cmd_on_api_connected`      | `api-ota.yaml`      | Home Assistant connected       |
+| `cmd_on_api_disconnected`   | `api-ota.yaml`      | Home Assistant gone            |
+| `cmd_on_ota_begin` / `_end` | `api-ota.yaml`      | OTA update                     |
+| `cmd_on_sensor_publish`     | `begin.yaml`        | a sensor value passed the gate |
+| `cmd_on_status`             | `begin.yaml`        | device status changed (below)  |
+
+A hook must be defined before it is extended: include `begin.yaml` early.
+
+## Device status
+
+The status packages react to the device status, not to raw Wi-Fi events.
+- `begin.yaml` works out the status every second from Wi-Fi, the clock
+  (`g_clock_ok`, set by SNTP in `sd.yaml`), the SD card (`g_journal_ok`) and
+  the upload (`g_sync_busy`).
+- It calls `cmd_on_status(state)` only when the status changes.
+- OTA keeps its own events. After OTA, the status is refreshed.
+
+| state        | meaning                                   | LED        | RGB          | screen                |
+|--------------|-------------------------------------------|------------|--------------|-----------------------|
+| `connecting` | no Wi-Fi yet since boot (first 60 s)      | fast blink | blue pulse   | connecting...         |
+| `time_wait`  | online, SD present, clock not set yet     | fast blink | blue pulse   | WiFi OK, no clock yet |
+| `online`     | online, clock set                         | off        | off          | online, ready         |
+| `uploading`  | online, sending the SD backlog            | short tick | green pulse  | uploading SD log...   |
+| `logging`    | offline, logging to SD with a valid clock | off        | off          | offline, logging SD   |
+| `noclock`    | offline, logging to SD, clock never set   | rare flash | orange pulse | NO CLOCK! hotspot?    |
+| `offline`    | offline, no SD: values are lost           | slow blink | red pulse    | WiFi disconnected     |
+
+Devices without an SD card never show `time_wait`, `logging` or `noclock`.
+
+Outdoors: boot on the hotspot. When the LED stops blinking (screen:
+"online, ready"), the clock is set and the device can be left alone.
+Losing Wi-Fi afterwards is silent (`logging`).
+
+## Networks (portable profile)
+
+`profile/portable.yaml` makes these changes to `wifi-mdns.yaml` and
+`api-ota.yaml`:
+- **No automatic reboots:** `reboot_timeout: 0s` for both Wi-Fi and the
+  Home Assistant API.
+- **DHCP instead of the static IP:** a phone hotspot uses another subnet, so
+  a 192.168.0.x address would give the device no route.
+- **Scan before connecting:** `fast_connect` is off, so the device picks the
+  best known network instead of going straight to the last one used.
+- **Hotspot added:** the `hotspot_ssid` / `hotspot_password` secrets become
+  a third network.
+
+## SD card layout
+
+```
+BOOT.TXT          boot counter
+SYNC.TXT          "<file> <bytes uploaded>" per file in log/
+log/YYYYMMDD.CSV  journal, UTC day
+log/Bnnnnn.CSV    journal, boot nnnnn before the clock was known
+sent/             fully uploaded files
+```
+
+Line: `ts;boot;up;key;value`, e.g. `2026-12-07T19:30:00Z;3;5412;co2;412.00`
+
+The SD card uses the SPI pins from the board file (`spi_sck`, `spi_mosi`,
+`spi_miso`, `spi_cs`) and the `sd_spi_card` external component.
+
+## webe `batch` command (server)
+
+Request: `{app, cmd:"batch", fm, file, format, lines, token}`.
+- Answer 200 only once the lines are stored. Anything else means the device
+  sends them again.
+- Be idempotent: deduplicate on `fm + boot + up + key`.
+
+## Custom C++ components
+
+- `src/` holds small C++ helpers for ESPHome. They are compiled with the
+  firmware when a YAML refers to them.
+- `packages/sd_journal.h` (namespace `sdj`) writes the SD journal.
+- To change their behaviour, edit the `.cpp` / `.h` files and run
+  `esphome compile <device>.yaml` again.
+
+## Contributing
+
+- New hardware: add a `board/` file. New behaviour: add an `app/` file.
+  New measurement: add a `sensors/` file that only calls
+  `cmd_on_sensor_value`.
+- Never commit `secrets.yaml`: keep secrets local.
+- Open an issue or submit a PR describing the device and your changes.
+
+## License
 
 See the `LICENSE` file in the repository root.
-

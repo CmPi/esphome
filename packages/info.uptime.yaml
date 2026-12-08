@@ -1,0 +1,20 @@
+#
+# @file min-info.yaml
+# @brief package defining minimal sensors for dev/debug stage - useless in prod
+# @author CmPi <github.com/CmPi>
+#
+
+binary_sensor:
+  - platform: status
+    name: "Status"
+
+button:
+  - id: b_restart
+    platform: restart
+    name: "Reboot"
+    entity_category: diagnostic
+    icon: mdi:restart
+    disabled_by_default: false
+
+sensor:
+  - <<: !include ../keys/sensor.uptime.yaml

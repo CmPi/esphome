@@ -1,0 +1,45 @@
+#
+# @file board/yd-esp32-23.yaml
+# @brief YD-ESP32-23 (2022-V1.3)
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-07
+# @assisted-by Copilot for schematic reading
+#
+
+#
+# Out-of-the-box board definition.
+# Defines:
+#  - Processor variant
+#  - Flash size
+#  - On-board RGB LED
+#  - PSRAM size
+# Hardware:
+#  - ESP32-S3
+#  - 16 MB Flash
+#  - 8 MB PSRAM
+#  - Native USB
+#  - FT232R USB/UART
+#  - External antenna connector
+#  - WS2812 RGB LED
+#  - BOOT + RESET buttons
+#
+# https://github.com/rtek1000/YD-ESP32-23
+#
+
+substitutions:
+  # Board
+  hardware: "Board YD-ESP32-23"
+  suggested_board: esp32-s3-devkitc-1
+  # MCU
+  soc_type: "ESP32S3"
+  detected_flash_size: 16MB
+  detected_psram_size: 8MB
+  # LEDs
+  # On-board WS2812 RGB LED
+  ws2812_led_gpio: GPIO48
+  # Buttons
+  button_boot_gpio: GPIO0
+  button_reset: EN         # not addressable as a GPIO.
+  # USB
+  usb_native: true
+  usb_uart: "FT232R"

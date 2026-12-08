@@ -1,0 +1,197 @@
+#
+# @file app/mini-cam.yaml
+# @brief Device configuration for Mini TV
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-01-02
+#
+
+substitutions:
+  device_fn: "Mini Caméra ${device_sn}"
+  device_type: "mc"
+  board: "esp32cam"
+  # wifi
+  host_name: "${device_type}-${device_sn}-${device_lc}" # 2+1+5+1+6 = 15
+  pwr_mode: NONE
+  pwr_val: 20dB
+  detected_flash_size: 4MB
+  # version
+  config_version: "1.2.341.0"
+  # secret values
+  webe_api: !secret webe_api
+  webe_usrm: !secret webe_usrm    
+  webe_key: !secret webe_key
+  device_slug: camera_${device_sn}_esp32_cam_photo
+
+esp32:
+  board: ${board}
+# variant: ${soc_type} 
+  framework:
+    type: arduino
+  flash_size: ${detected_flash_size}
+
+packages:
+  - !include ../packages/esphome.dio.yaml
+  - !include ../packages/wifi-mdns.yaml
+  - !include ../packages/api-ota.yaml   
+  - !include ../packages/i2c.yaml
+  - !include ../packages/min-info.yaml  
+  - !include ../packages/webe.yaml  
+
+psram:
+  mode: quad
+  speed: 80MHz
+
+esp32_camera:
+  id: ${device_slug}
+  name: "ESP32 CAM Photo"
+  external_clock:
+    pin: 
+      number: GPIO0
+      ignore_strapping_warning : true
+    frequency: 20MHz
+  i2c_id: i2c0
+  data_pins: 
+    - number: GPIO5
+      ignore_strapping_warning : true
+    - GPIO18
+    - GPIO19
+    - GPIO21
+    - GPIO36
+    - GPIO39
+    - GPIO34
+    - GPIO35
+  vsync_pin: GPIO25
+  href_pin: GPIO23
+  pixel_clock_pin: GPIO22
+  power_down_pin: GPIO32
+  # Qualité et résolution
+  max_framerate: 15 fps
+  idle_framerate: 0.1 fps
+  resolution: 1600x1200
+  jpeg_quality: 20  # 10 = qualité max, 63 = qualité min    
+  # Rotation 180°
+  vertical_flip: ${cam_vertical_flip}
+  horizontal_mirror: ${cam_horizontal_flip}
+
+output:
+  - platform: gpio
+    pin: GPIO4
+    id: flash_led
+
+light:
+  - platform: binary
+    output: flash_led
+    name: "Flash Lamp"
+    restore_mode: ALWAYS_OFF
+
+button:
+  - platform: template
+    name: Prendre photo
+    on_press:
+      - homeassistant.action:
+          action: camera.snapshot
+          data:
+            entity_id: camera.${device_slug}
+          data_template:
+            filename: "/config/www/snapshots/cam_${device_sn}_{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg"
+
+api:
+  homeassistant_services: true
+  services:  # change camera parameters on-the-fly
+    - service: camera_set_param
+      variables:
+        name: string
+        value: int
+      then:
+        - lambda: |-
+            bool state_return = false;
+            if (("contrast" == name) && (value >= -2) && (value <= 2)) { id(${device_slug}).set_contrast(value); state_return = true; }
+            // Vertical flip: 0 or 1
+            if (("vertical_flip" == name) && (value >= 0) && (value <= 1)) {
+              id(${device_slug}).set_vertical_flip(value);
+              state_return = true;
+            }
+            // Horizontal mirror: 0 or 1
+            if (("horizontal_mirror" == name) && (value >= 0) && (value <= 1)) {
+              id(${device_slug}).set_horizontal_mirror(value);
+              state_return = true;
+            }
+            if (true == state_return) {
+              id(${device_slug}).update_camera_parameters();
+            }
+
+# Example configuration entry
+esp32_camera_web_server:
+  - port: 8080
+    mode: stream
+  - port: 8081
+    mode: snapshot
+
+globals:
+  - id: g_last_shot
+    type: uint32_t
+    initial_value: '0'
+
+select:
+  - platform: template
+    id: shoot_frequency
+    name: Shoot frequency
+    icon: mdi:timer-cog
+    options:
+      - 30s
+      - 1mn
+      - 3mn
+      - 5mn
+      - 30mn
+      - 1h
+      - 2h
+      - 3h
+    initial_option: 2h
+    optimistic: true
+    restore_value: false
+#   entity_category: config
+
+switch:
+  - platform: template
+    id: auto_shoot
+    name: Auto shoot
+    icon: mdi:camera-timer
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - lambda: id(g_last_shot) = millis();   # restart the countdown when enabled
+    
+interval:
+  - interval: 5s
+    then:
+      - if:
+          condition:
+            lambda: |-
+              // same order as the select options
+              static const uint32_t periods_ms[] = {
+                30000, 60000, 180000, 300000, 1800000, 3600000, 7200000, 10800000
+              };
+              auto idx = id(shoot_frequency).active_index();
+              if (!id(auto_shoot).state || !idx.has_value()) return false;
+              return (millis() - id(g_last_shot)) >= periods_ms[*idx];
+          then:
+            - lambda: id(g_last_shot) = millis();
+            - script.execute: take_snapshot
+
+script:
+  - id: take_snapshot
+    mode: single
+    then:
+      - if:
+          condition:
+            api.connected:
+          then:
+            - homeassistant.action:
+                action: camera.snapshot
+                data:
+                  entity_id: camera.${device_slug}   # check the real entity id in HA
+                data_template:
+                  filename: "/config/www/snapshots/cam_${device_sn}_{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg"
+
+logger:
+  <<: !include ../keys/logger.debug.yaml 

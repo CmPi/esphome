@@ -1,0 +1,328 @@
+#
+# @file app/spanish-kb.yaml
+# @brief Mini keyboard for spanish specific chars
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-04
+#
+
+substitutions:
+  device_fn: "Spanish keyboard"
+  # LED
+  status_led_gpio: GPIO25
+  device_type: "bt-kb-es"
+  # wifi
+  host_name: "${device_type}-${device_lc}" # 3+1+2+1+6
+  pwr_mode: NONE
+  pwr_val: 18dB
+  # version
+  config_version: "1.1.340.0"
+  # secret values
+  webe_api: !secret webe_api
+  webe_usrm: !secret webe_usrm    
+  webe_key: !secret webe_key
+
+esp32:
+  board: esp32dev
+  variant: ${soc_type} 
+  flash_size: ${detected_flash_size}
+  framework:
+    type: esp-idf
+    advanced:
+      flash_chip: generic
+      sram1_as_iram: true
+    sdkconfig_options:
+      CONFIG_BT_ENABLED: y
+      CONFIG_BT_CONTROLLER_ENABLED: y
+      CONFIG_BT_BLUEDROID_ENABLED: y
+      CONFIG_BT_NIMBLE_ENABLED: n
+      CONFIG_BT_BLE_ENABLED: y
+      CONFIG_BT_GATTS_ENABLE: y
+      CONFIG_BT_BLE_42_FEATURES_SUPPORTED: y
+      CONFIG_BT_BLE_50_FEATURES_SUPPORTED: n
+      CONFIG_BT_BLE_42_ADV_EN: y
+      CONFIG_BT_BLE_42_SCAN_EN: y
+      CONFIG_BT_BLE_SMP_ENABLE: y
+      CONFIG_BT_ACL_CONNECTIONS: "4"
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/markusg1234/ESPHome-espidf_ble_keyboard.git
+      ref: main            # or pin a release tag, e.g. v1.0.0
+      path: components
+    refresh: 0s
+    components: [ espidf_ble_keyboard ]
+
+packages:
+  - !include ../packages/begin.yaml  
+  - !include ../packages/esphome.dio.yaml
+  - !include ../packages/wifi-mdns.yaml
+  - !include ../packages/api-ota.yaml    
+  - !include ../packages/status.led.yaml   
+  - !include ../packages/min-info.yaml  
+  - !include ../packages/webe.yaml  
+
+# Example configuration entry
+esp32_touch:
+  setup_mode: false
+
+espidf_ble_keyboard:
+  id: my_keyboard
+  device_name: "${device_fn}"
+  # Optional: per-character delay when typing strings in ms (default: 80)
+  key_delay_ms: 80
+  passkey_mode: legacy
+  web_control: false
+  host_slots: 3
+  hosts:
+    - slot: 0
+      passkey_mode: legacy
+    - slot: 1
+      passkey_mode: legacy
+    - slot: 2
+      passkey_mode: legacy
+
+globals:
+  - id: seq_step
+    type: int
+    initial_value: '0'
+
+switch:
+  - id: left_subset
+    name: "Left subset"
+    platform: template
+    internal: true
+    optimistic: true
+    turn_on_action:
+      - switch.turn_off: right_subset
+  - id: right_subset
+    name: "Right subset"
+    platform: template
+    internal: true
+    optimistic: true
+    turn_on_action:
+      - switch.turn_off: left_subset 
+
+binary_sensor:
+  - platform: espidf_ble_keyboard
+    keyboard_id: my_keyboard
+    name: "${device_fn} Paired"
+  # Rouge
+  - id: key_1
+    platform: esp32_touch
+    name: "01 Top left (á,Á,¿)"
+    pin: GPIO32
+    threshold: 600    
+    wakeup_threshold: 600  # this pad can wake the device
+
+    on_press:
+      - script.execute: { id: cmd_press_key, keynum: 1 }
+  # Marron
+  - id: key_2
+    platform: esp32_touch
+    name: "02 Top right (é,É,¡)"
+    pin: GPIO27
+    threshold: 600    
+    on_press:
+      - script.execute: { id: cmd_press_key, keynum: 2 }
+  # Vert
+  - id: key_3
+    platform: esp32_touch
+    name: "03 Middle left (í,Í,ú)"
+    pin: GPIO02
+    threshold: 700
+    on_press:
+      - script.execute: { id: cmd_press_key, keynum: 3 }        
+  # Jaune
+  - id: key_4
+    platform: esp32_touch
+    name: "04 Middle center (ó,Ó,Ú)"
+    pin: GPIO04
+    threshold: 600    
+    on_press:
+      - script.execute: { id: cmd_press_key, keynum: 4 }
+    on_release:
+      # only sleep if the whole sequence was completed
+      - if:
+          condition:
+            lambda: 'return id(seq_step) == 4;'
+          then:
+            - light.turn_off: l_led
+            # plaholder to send 4 x back slash (to remove the 4 key that should not have been sent)
+            - espidf_ble_keyboard.run_action:
+                id: my_keyboard
+                action: "backspace | backspace | backspace | backspace"
+            - delay: 1s  
+            # will go in deep sleep 
+            # - deep_sleep.enter: deep_sleep_1    
+  # Orange
+  - id: key_5
+    platform: esp32_touch
+    name: "05 Middle Right (ñ,Ñ,ü)"
+    pin: GPIO12
+    threshold: 600   
+    on_press:
+      - script.execute: { id: cmd_press_key, keynum: 5 }    
+  # Violet - TMS
+  - id: key_6
+    platform: esp32_touch
+    name: "06 Bottom Left"
+    pin: GPIO14
+    threshold: 600   
+    on_press:
+      - script.execute: { id: cmd_press_key, keynum: 6 }    
+      - switch.toggle: left_subset
+  # Bleu
+  - id: key_7
+    platform: esp32_touch
+    name: "07 Bottom Right"
+    pin: GPIO33
+    threshold: 600   
+    on_press:
+      - script.execute: { id: cmd_press_key, keynum: 7 }    
+      - switch.toggle: right_subset
+
+
+# Possible: GPIO4, GPIO0, GPIO2, GPIO15, GPIO13, GPIO12, GPIO14, GPIO27, GPIO33, GPIO32
+#                                                TDI     TMS 
+
+
+script:
+  - id: !extend cmd_on_esphome_boot
+    then:
+      - script.execute: cmd_idle_sleep
+  - id: !extend cmd_on_ota_begin
+    then:
+      - deep_sleep.prevent: deep_sleep_1
+    # subset >   none left right
+    # key v
+    # Key 1         á    Á     ¿    
+    # Key 2         é    É     ¡  
+    # Key 3         í    Í     ú 
+    # Key 4         ó    Ó     Ú
+    # Key 5         ñ    Ñ     ü            
+  - id: cmd_press_key
+    mode: queued
+    parameters:
+      keynum: int
+    then:
+      # send the HID key
+      - lambda: |-
+          if (keynum >= 1 && keynum <= 5) {
+            // columns: none | left | right
+            static const char *const MAP[5][3] = {
+              {"á", "Á", "¿"},   // key 1
+              {"é", "É", "¡"},   // key 2
+              {"í", "Í", "ú"},   // key 3
+              {"ó", "Ó", "Ú"},   // key 4
+              {"ñ", "Ñ", "ü"},   // key 5
+            };
+            int sub = id(left_subset).state ? 1 : (id(right_subset).state ? 2 : 0);
+            id(my_keyboard).execute_action(std::string("string:") + MAP[keynum - 1][sub]);
+          }            
+      # toggle left subset
+      - if:
+          condition:
+            lambda: 'return id(seq_step) == 6;'
+          then:
+            - lambda: ""
+      # toggle righ subset
+      - if:
+          condition:
+            lambda: 'return id(seq_step) == 7;'
+          then:
+            - lambda: ""
+      # handle deepsleep sequence
+      - if:
+          condition:
+            lambda: 'return keynum == id(seq_step) + 1 && keynum <= 4;'
+          then:
+            - lambda: 'id(seq_step)++;'
+            - script.execute: cmd_seq_timeout
+            # after key 2: start blinking
+            - if:
+                condition:
+                  lambda: 'return id(seq_step) == 2;'
+                then:
+                  - script.execute: { id: led_blink, on_ms: 500, off_ms: 750 }
+            # after key 3: stop blinking, fixed color
+            - if:
+                condition:
+                  lambda: 'return id(seq_step) == 3;'
+                then:
+                  - script.stop: led_blink
+                  - light.turn_on:
+                      id: l_led
+                      brightness: 100%
+                      # red: 100%   # add colors here if l_led is RGB
+                      # green: 0%
+                      # blue: 100%
+          else:
+            - script.execute: cmd_seq_cancel           
+      - script.execute: cmd_idle_sleep                   
+  # Cancel after 10 s without a valid key
+  - id: cmd_seq_timeout
+    mode: restart
+    then:
+      - delay: 10s
+      - script.execute: cmd_seq_cancel
+  # Abort the sequence and reset everything
+  - id: cmd_seq_cancel
+    then:
+      - script.stop: cmd_seq_timeout
+      - script.stop: led_blink
+      - light.turn_off: l_led
+      # send seq_step or seq_step -1 backspace
+      - lambda: 'id(seq_step) = 0;'
+  - id: cmd_idle_sleep
+    mode: restart
+    then:
+      - delay: 5min
+      - light.turn_off: l_led
+      - deep_sleep.enter: deep_sleep_1
+
+deep_sleep:
+  id: deep_sleep_1
+  touch_wakeup: true
+  run_duration: 12h        # it should only sleep when the sequence says so
+
+logger:
+  <<: !include ../keys/logger.debug.yaml 
+
+# 2, 4, 0, 15, 13, 12, 14, 27, 33, 32
+
+#            [   ]   [   ] 
+#        [   ]   [ 04]   [ 12]  
+#            [ 14]   [   ]
+
+
+button:
+  - platform: espidf_ble_keyboard
+    keyboard_id: my_keyboard
+    name: "Forget Host 0"
+    action:
+      type: forget_host
+      slot: 0
+
+text_sensor:
+  - platform: espidf_ble_keyboard
+    keyboard_id: my_keyboard
+    type: host_mac
+    name: "Host MAC"
+
+
+
+# GND
+#  27
+#  25
+#  32
+# TDI
+#   4 - Touche 2
+#   0 - 
+#   2
+# SD
+
+
+# 33
+# 34
+# TMS 
