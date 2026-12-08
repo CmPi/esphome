@@ -8,7 +8,7 @@
 substitutions:
   device_fn: "Black light"
   device_lc: 67b8ca
-  hardware_sn: "s20"
+  sonoff_model: "s20"
   host16: 31
 
 packages:
