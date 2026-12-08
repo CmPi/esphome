@@ -6,10 +6,9 @@
 #
 
 substitutions:
-  device_fn: "HERMES 1"
+  device_sn: "HERMES"
   device_lc: "0dc150"
   host16: 41
-  room: "cuisine"
   detected_flash_size: 4MB
 
 packages:
