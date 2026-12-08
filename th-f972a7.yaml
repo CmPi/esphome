@@ -11,6 +11,6 @@ substitutions:
 
 packages:
  - !include board/sonoff-th.yaml            
- - !include models/sonoff-th.yaml
+ - !include app/sonoff-switch.yaml
 
 # MAC: "5C:CF:7F:F9:72:A7"
