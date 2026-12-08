@@ -12,7 +12,7 @@ substitutions:
 
 packages:
   - !include board/dstike.yaml  
-  - !include app/dstike.yaml  
+  - !include app/display.ssd1306.yaml  
 
 #
 # Processor: ESP8266EX
