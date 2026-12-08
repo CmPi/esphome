@@ -1,0 +1,23 @@
+#
+# @file board/sonoff-basic.yaml
+# @brief Sonoff BASIC
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-01-02
+#
+
+substitutions:
+  hardware_fn: "SONOFF BASIC"
+  hardware_sn: "r1"
+  suggested_board: esp01_1m
+  soc_type: "ESP8266"
+  status_led_gpio:
+    number: GPIO13
+    inverted: yes
+  relay_pin:
+    number: GPIO12
+  button_pin:
+    number: GPIO0
+    mode:
+      input: true
+      pullup: true
+    inverted: true

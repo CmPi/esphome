@@ -150,7 +150,7 @@ Host names are built from `device_type` and `device_lc` and must stay within
 
 | File | Adds | Needs |
 |------|------|-------|
-| `packages/relay.auto-off.yaml` | Auto-off countdown: buttons, `start_auto_off` / `cancel_auto_off` actions, "Remaining" | `app/sonoff-switch.yaml` |
+| `packages/relay.off-timer.yaml` | Auto-off countdown: buttons, `start_auto_off` / `cancel_auto_off` actions, "Remaining" | `app/sonoff-switch.yaml` |
 | `packages/relay.no-off-if-running.yaml` | "Too early switch-off protection": refuses a remote "off" while power > 10 W (`running_threshold_w`). The physical button always works. | `app/sonoff-switch.yaml`, `sensors/hlw8012.yaml` |
 | `packages/relay.auto-off-once-no-more-running.yaml` | "Auto-off when finished": once the appliance was seen running, turns the relay off after it stays at or below `running_threshold_w` for `finished_delay_s` (120 s) | `app/sonoff-switch.yaml`, `sensors/hlw8012.yaml` |
 

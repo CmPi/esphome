@@ -1,5 +1,5 @@
 #
-# @file packages/relay.auto-off-once-no-more-running.yaml
+# @file packages/relay.off-when-finished.yaml
 # @brief Turns the relay off once the appliance has finished: it was seen
 #        running, then stayed below the threshold for finished_delay_s
 #        (kettle boiled, phone charged, washing machine done…).
