@@ -13,7 +13,7 @@ substitutions:
 packages:
   - !include board/sonoff-pow.yaml            
   - !include app/sonoff-switch.yaml            
-  - !include packages/auto_off.yaml  
+  - !include packages/relay.auto-off.yaml  
 
 
 # MAC: EC:FA:BC:00:AC:5A  
