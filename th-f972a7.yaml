@@ -12,5 +12,6 @@ substitutions:
 packages:
  - !include board/sonoff-th.yaml            
  - !include app/sonoff-switch.yaml
+ - !include sensors/one_wire.dallas.yaml
 
 # MAC: "5C:CF:7F:F9:72:A7"
