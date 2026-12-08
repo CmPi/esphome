@@ -11,6 +11,9 @@ substitutions:
   # If static IP is used, set the following values:
   host16: 150
 
+
+
+
 packages:
   # one board required (defines flash size, SD card, Green led and I²C socket pins)
   - !include board/ttgo-t8-v1.7.1.yaml        
