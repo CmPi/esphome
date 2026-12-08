@@ -61,6 +61,15 @@ text_sensor:
       if (id(sdcard).is_failed())
         return {"Mount failed"};
       return {"Mounted"};
+
+  - platform: debug
+    psram
+    name: "PSRAM Free"
+
+  - platform: debug
+    block
+    name: "Largest Free Block"
+
 # -----------------------------------------------------------------------------
 # PSRAM test
 # -----------------------------------------------------------------------------
@@ -70,12 +79,6 @@ psram:
 debug:
   update_interval: 60s
 
-sensor:
-  - platform: debug psram
-    name: "PSRAM Free"
-
-  - platform: debug block
-    name: "Largest Free Block"
 
 #
 # ESPConnect (v1.1.25) report
