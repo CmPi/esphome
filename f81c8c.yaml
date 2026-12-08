@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_fn: "Base 2"
+  device_sn: "BLE and CO2"
   device_lc: "f81c8c"
   # I2C (SCD40)
   i2c_scl: GPIO22
