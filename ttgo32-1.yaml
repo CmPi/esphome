@@ -16,7 +16,7 @@ substitutions:
   host16: 157
  
 packages:
-  - !include board/ttgo-t-display-v1.1-4mb.yaml.yaml
+  - !include board/ttgo-t-display-v1.1-4mb.yaml
   
   - !include packages/begin.yaml
   - !include packages/i2c.yaml
