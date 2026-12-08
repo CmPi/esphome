@@ -15,8 +15,9 @@
 
 output:
   - platform: gpio
-    pin:
-      number: ${status_led_gpio}
+    # pin:
+    #   number: ${status_led_gpio}
+    pin: ${status_led_gpio}
     id: o_led
 
 button:

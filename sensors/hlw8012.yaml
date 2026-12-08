@@ -1,0 +1,40 @@
+
+
+
+
+
+
+
+
+
+
+sensor:
+  - platform: hlw8012
+    sel_pin: 5
+    cf_pin: 14
+    cf1_pin: 13
+    change_mode_every: 8
+    update_interval: 30s
+    current:
+      name: "Current"
+    voltage:
+      name: "Voltage"
+    power:
+      name: "Power"
+      id: s_power
+      # on_value_range:
+      #   - above: 4.0
+      #     then:
+      #       - light.turn_on: l_led
+      #   - below: 3.0
+      #     then:
+      #       - light.turn_off: l_led
+    energy:
+      name: "Total Energy"
+      id: total_energy_sensor
+      unit_of_measurement: kWh
+      accuracy_decimals: 3
+      filters:
+        - multiply: 0.001
+
+

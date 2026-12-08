@@ -1,0 +1,24 @@
+#
+# @file board/dstike.yaml
+# @brief Device configuration for a DSTIKE MiNi V3
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-11-29
+#
+
+
+substitutions:
+  # Board
+  hardware: "DStike"
+  suggested_board: esp12e
+  # MCU
+  soc_type: "ESP8266"
+  detected_flash_size: 1MB
+  # RGB LED
+  ws2812_led_gpio: GPIO15
+  # display
+  i2c_sda: 5
+  i2c_scl: 4
+  bl_supported: false
+  ssd1306_address: 0x3C
+  screen_interval: 2s
+  screen_model: "SH1106_128X64"

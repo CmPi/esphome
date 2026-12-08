@@ -1,0 +1,69 @@
+
+
+
+
+
+substitutions:
+  device_fn: "SONOFF ${hardware_fn}"
+  device_type: "mhl-${hardware_sn}"
+  # wifi
+  host_name: "${device_type}-${device_lc}" # 3+1+2+1+6
+  pwr_mode: NONE
+  pwr_val: 18dB
+  # version
+  config_version: "2.2.340.0"
+  # secret values
+  webe_api: !secret webe_api
+  webe_usrm: !secret webe_usrm    
+  webe_key: !secret webe_key
+
+packages:
+  - !include ../packages/esphome.esp8266.yaml
+  - !include ../packages/wifi-mdns.yaml
+  - !include ../packages/api-ota.yaml 
+  - !include ../packages/min-info.yaml
+  - !include ../packages/status.led.yaml # do not forget to define status_led_gpio in substitutions
+  - !include ../packages/webe.yaml
+
+binary_sensor:
+  - platform: gpio
+    pin: ${button_pin}
+    name: "Button"
+    on_press:
+      - switch.toggle: fakebutton
+
+switch:
+  # switch shown in the UI
+  - id: fakebutton
+    platform: template
+    name: "Relay"
+    optimistic: false
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - script.execute:
+         id: cmd_turn_on_action_requested
+    turn_off_action:
+      - script.execute:
+          id: cmd_turn_off_action_requested
+  - platform: gpio
+    id: relay
+    pin: ${relay_pin}
+
+script:
+  - id: cmd_turn_on_action_requested
+    then:
+      - script.execute: cmd_turn_on 
+  - id: cmd_turn_off_action_requested
+    then:
+      - script.execute: cmd_turn_off 
+  - id: cmd_turn_on
+    then:
+      - switch.turn_on: relay
+      - lambda: 'id(fakebutton).publish_state(true);'
+  - id: cmd_turn_off
+    then:
+      - switch.turn_off: relay
+      - lambda: 'id(fakebutton).publish_state(false);'
+
+logger:
+  <<: !include ../keys/logger.error.yaml

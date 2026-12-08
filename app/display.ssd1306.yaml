@@ -1,5 +1,5 @@
 #
-# @file models/dstike.yaml
+# @file app/display.ssd1306.yaml.yaml
 # @brief Device configuration for a DSTIKE MiNi V3
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-11-29
@@ -9,21 +9,10 @@
 
 substitutions:
   device_type: "dstike"
-  board: esp12e
   # wifi
-  host_name: "myt-${device_lc}"
-  ip_0: 192.168.0.${host16}   
+  host_name: "mhl-${device_lc}"
   pwr_mode: NONE
   pwr_val: 18dB
-  # RGB LED
-  ws2812_led_gpio: GPIO15
-  # display
-  i2c_sda: 5
-  i2c_scl: 4
-  bl_supported: false
-  ssd1306_address: 0x3C
-  screen_interval: 2s
-  screen_model: "SH1106_128X64"
   # version
   config_version: "1.1.334"
   # secret values
@@ -171,7 +160,7 @@ script:
       - globals.set:
           id: g_msg
           value: '"connecting..."'
-  - id: !extend on_wifi_connect
+  - id: !extend cmd_on_wifi_connect
     then:
       - light.turn_off:
           id: l_rgb
@@ -182,7 +171,7 @@ script:
       - script.execute: 
           id: cmd_report_device
           cmd: "connect"
-  - id: !extend on_wifi_disconnect
+  - id: !extend cmd_on_wifi_disconnect
     then:
       - globals.set:
           id: g_msg

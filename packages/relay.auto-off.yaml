@@ -15,6 +15,10 @@ globals:
   - id: auto_off_remaining
     type: int
     initial_value: '0'
+  - id: g_off_allowed
+    type: bool
+    initial_value: 'true'
+    restore_value: false
 
 text_sensor:
   - platform: template
@@ -25,6 +29,19 @@ text_sensor:
     update_interval: never
 
 script:
+  - id: !remove cmd_turn_off_action_requested
+  - id: cmd_turn_off_action_requested
+    then:
+      - if:
+          lambda: 'return id(g_off_allowed);'
+          then:
+            - lambda: 'id(fakebutton).publish_state(true);'   # keep showing "on"
+          else:
+            - script.stop: auto_off
+            - lambda: 'id(auto_off_remaining) = 0;'
+            - script.execute: auto_off_publish
+            - script.execute: cmd_turn_off
+
   # Default action when the countdown ends: intentionally a no-op, so that the
   # including config can define the real one with
   #     script:

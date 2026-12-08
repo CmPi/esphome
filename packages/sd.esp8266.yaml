@@ -1,0 +1,10 @@
+#
+# @file packages/sd.yaml
+# @brief SD card + journal: every gated sensor value is appended to the card,
+#        online or not. Uploading is done by packages/sync.yaml.
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-03
+#
+# Needs from the board file: spi_sck, spi_mosi, spi_miso, spi_cs
+# Needs: packages/begin.yaml (cmd_on_sensor_publish)
+#

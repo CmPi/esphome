@@ -9,8 +9,6 @@
 
 substitutions:
   device_type: "witty"
-  board: esp12e
-  status_led_gpio: GPIO02  # used by status_led package
   # wifi
   host_name: "myt-${device_lc}"
   pwr_mode: NONE
@@ -27,7 +25,7 @@ packages:
   - !include ../packages/wifi-mdns-dhcp.yaml
   - !include ../packages/api-ota.yaml    
   - !include ../packages/min-info.yaml
-  - !include ../packages/status_led.yaml # do not forget to define status_led_gpio in substitutions
+#  - !include ../packages/status.led.yaml # do not forget to define status_led_gpio in substitutions
   - !include ../packages/webe.yaml
 
 # PLATFORMS

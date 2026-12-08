@@ -1,0 +1,27 @@
+#
+# @file board/witty.yaml
+# @brief 
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-07
+#
+
+#
+# Out-of-the-box board definition.
+
+
+
+
+
+
+
+
+
+substitutions:
+  # Board
+  hardware: "Board YD-ESP32-23 (2022-v1.3)"
+  suggested_board: esp12e
+  # MCU
+  soc_type: "esp8266"
+  detected_flash_size: 4MB
+
+  status_led_gpio: GPIO02  # used by status_led package

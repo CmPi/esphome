@@ -1,0 +1,24 @@
+#
+# @file app/sonoff-pow.yaml
+# @brief common part of a TTGO
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-01-02
+# @date update 2026-11-21 auto-off package added
+#
+
+
+binary_sensor:
+  - id: running
+    platform: template
+    name: "Running"
+    filters:
+      - delayed_off: 15s
+    lambda: |-
+      if (isnan(id(s_power).state)) {
+        return {};
+      } else if (id(s_power).state > 4) {
+        return true;
+      } else {
+        return false;
+      }
+

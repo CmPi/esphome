@@ -1,0 +1,31 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+esp32:
+  board: ${suggested_board}
+  variant: ${soc_type} 
+  flash_size: ${detected_flash_size}
+  framework:
+    type: esp-idf
+    advanced:
+      include_builtin_idf_components:
+        - esp_driver_sdspi
+        - esp_driver_spi
+        - esp_driver_gpio
+        - sdmmc
+        - fatfs
+        - vfs
+#     sdkconfig_options:
+#       CONFIG_FATFS_LFN_STACK: "y"   # long file names

@@ -1,0 +1,20 @@
+#
+# @file board/sonoff-s20.yaml
+# @brief common part of a TTGO
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-01-02
+#
+
+substitutions:
+  hardware_fn: "SONOFF S20"
+  hardware_sn: "s20"
+  suggested_board: esp01_1m
+  soc_type: "ESP8266"
+  status_led_gpio: 
+    number: GPIO13  
+  relay_pin:
+    number: GPIO12
+  button_pin:
+    number: GPIO0
+    mode: INPUT_PULLUP
+    inverted: true  

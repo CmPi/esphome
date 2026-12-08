@@ -1,4 +1,4 @@
-#
+ #
 # @file app/logger.yaml
 # @brief ESP32 with sensors and SD Card (to keep recording despite no WiFi)
 # @author CmPi <github.com/CmPi>
@@ -16,39 +16,27 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  config_version: "1.1.341.0"
+  config_version: "1.1.342.0"
   # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    
   webe_key: !secret webe_key
-
-esp32:
-  board: ${suggested_board}
-  variant: ${soc_type} 
-  flash_size: ${detected_flash_size}
-  framework:
-    type: esp-idf
-    advanced:
-      include_builtin_idf_components:
-        - esp_driver_sdspi
-        - esp_driver_spi
-        - esp_driver_gpio
-        - sdmmc
-        - fatfs
-        - vfs
-#     sdkconfig_options:
-#       CONFIG_FATFS_LFN_STACK: "y"   # long file names
+  is_esp8266_family: "${ 'true' if soc_type == 'ESP8266' or soc_type == 'ESP8285' else 'false' }"
+  pf_suffix: ${ '.esp8266' if is_esp8266_family == 'true' else '.esp32' }
+  pf_suffix_only_if_esp32: "${ '' if is_esp8266_family == 'true' else '.esp32' }"               # the suffix only if esp32
+  pf_suffix_only_if_esp8266: "${ '.esp8266' if is_esp8266_family == 'true' else '' }"           # the suffix only if esp8266
 
 packages:
-  - !include ../packages/esphome.dio.yaml
+  - !include logger${pf_suffix}.yaml
+  - !include ../packages/esphome${pf_suffix_only_if_esp8266}.dio.yaml
   - !include ../packages/wifi-mdns.yaml
-  - !include ../packages/psram.yaml
+  - !include ../packages/psram${pf_suffix_only_if_esp8266}.yaml
   - !include ../packages/api-ota.yaml    
   - !include ../packages/begin.yaml  
   - !include ../packages/status.led.yaml   
   - !include ../packages/min-info.yaml
   - !include ../packages/net-info.yaml
-  - !include ../packages/sd.yaml
+  - !include ../packages/sd${pf_suffix_only_if_esp8266}.yaml
   - !include ../packages/webe.yaml  
 
 logger:

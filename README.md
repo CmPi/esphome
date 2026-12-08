@@ -122,6 +122,9 @@ Host names are built from `device_type` and `device_lc` and must stay within
 | `board/ttgo-t8-v1.7.1.yaml` | LilyGO TTGO T8 V1.7.1: ESP32-D0WDQ6, 16 MB flash, CP2102, microSD (SPI), LiPo charger, external antenna |
 | `board/yd-esp32-23.yaml` | YD-ESP32-23: ESP32-S3, 16 MB flash, 8 MB PSRAM, native USB + FT232R, WS2812 RGB LED on GPIO48 |
 | `board/esp32-cam.yaml` | Generic ESP32-CAM, I²C on GPIO26/27 |
+| `board/sonoff-s20.yaml` | Sonoff S20 plug: ESP8266, 1 MB flash, relay GPIO12, button GPIO0, LED GPIO13 |
+| `board/sonoff-pow.yaml` | Sonoff POW R1: as above, LED GPIO15, HLW8012 power chip (GPIO5/14/13) |
+| `board/sonoff-th.yaml` | Sonoff TH: as S20, plus sensor jack (1-Wire on GPIO14) |
 
 ### Apps
 
@@ -130,6 +133,8 @@ Host names are built from `device_type` and `device_lc` and must stay within
 | `app/logger.yaml` | Sensors + SD card journal, keeps recording without Wi-Fi |
 | `app/mini-cam.yaml` | ESP32-CAM camera: stream, snapshot, scheduled shots to Home Assistant |
 | `app/ma2line.yaml` | Music Assistant to a speaker line input (Sendspin, I²S DAC) |
+| `app/sonoff-switch.yaml` | Relay switch: relay, button, status LED; hook `cmd_on_relay_off` |
+| `app/sonoff-mini.yaml` | Wi-Fi + OTA only, for two-stage updates of 1 MB ESP8266 boards |
 
 ### Sensors
 
@@ -138,6 +143,23 @@ Host names are built from `device_type` and `device_lc` and must stay within
 | `sensors/i2c.scd4x.yaml` | `co2`, `temp`, `hygro` | `packages/i2c.yaml` |
 | `sensors/i2c.gy30.yaml` | `lux` | `packages/i2c.yaml` |
 | `sensors/ble.presence.yaml` | `iphone16`, `nokiax20`, `seginus1`, `scanwtch`, `seginus2` (1 = present, 0 = absent) | ESP32 BLE |
+| `sensors/hlw8012.yaml` | `power`, `energy`, `volt`, `amp` | HLW8012 pins from the board |
+| `sensors/one_wire.dallas.yaml` | `temp` | `one_wire_pin` from the board |
+
+### Feature packages
+
+| File | Adds | Needs |
+|------|------|-------|
+| `packages/relay.auto-off.yaml` | Auto-off countdown: buttons, `start_auto_off` / `cancel_auto_off` actions, "Remaining" | `app/sonoff-switch.yaml` |
+| `packages/relay.no-off-if-running.yaml` | "Too early switch-off protection": refuses a remote "off" while power > 10 W (`running_threshold_w`). The physical button always works. | `app/sonoff-switch.yaml`, `sensors/hlw8012.yaml` |
+| `packages/relay.auto-off-once-no-more-running.yaml` | "Auto-off when finished": once the appliance was seen running, turns the relay off after it stays at or below `running_threshold_w` for `finished_delay_s` (120 s) | `app/sonoff-switch.yaml`, `sensors/hlw8012.yaml` |
+
+### Two-stage updates (1 MB ESP8266)
+
+When the full firmware no longer fits next to the running one for OTA, swap
+`app/sonoff-switch.yaml` for `app/sonoff-mini.yaml` in the device file,
+leave out sensors and `relay.*` packages, flash, then swap back and flash
+again. Same board, same host name and IP.
 
 ## Sensor pipeline
 
@@ -174,7 +196,7 @@ on_value:
   script.execute: { id: cmd_on_sensor_value, name: "co2", value: !lambda "return x;" }
 ```
 
-The script parameter is `name` (ESPHome does not like `key` as a
+The script parameter is `name` (ESPHome does not accept `key` as a
 parameter name); this document calls it "key".
 
 Binary sensors (e.g. BLE presence) send `1` / `0`. Because the gate may drop
@@ -185,8 +207,7 @@ limited to one every `sensor_heartbeat_s` by the gate.
 
 ## Online / offline
 
-The SD journal is the device's own record. webe (a webserver) gets the same 
-data twice:
+The SD journal is the device's own record. webe gets the same data twice:
 - live, as each value is measured;
 - later, in batches from the journal.
 
@@ -224,6 +245,7 @@ Base packages define empty scripts that other packages extend with
 | `cmd_on_ota_begin` / `_end` | `api-ota.yaml`      | OTA update                     |
 | `cmd_on_sensor_publish`     | `begin.yaml`        | a sensor value passed the gate |
 | `cmd_on_status`             | `begin.yaml`        | device status changed (below)  |
+| `cmd_on_relay_off`          | `app/sonoff-switch.yaml` | relay turned off (any cause) |
 
 A hook must be defined before it is extended: include `begin.yaml` early.
 

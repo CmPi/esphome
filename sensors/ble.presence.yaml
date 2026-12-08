@@ -21,41 +21,41 @@ esp32_ble_tracker:
 
 binary_sensor:
   - platform: ble_presence
-    id: ble_iphone16
-    irk: "35b7bf7520c0c7d0a4edc41f0433ab44"
-    name: "iPhone 16 Plus"
+    id: ble_1
+    irk: !secret bi_1
+    name: !secret bn_1
     timeout: 10min
     on_state:
-      script.execute: { id: cmd_on_sensor_value, name: "iphone16", value: !lambda "return x ? 1.0f : 0.0f;" }
+      script.execute: { id: cmd_on_sensor_value, name: !secret bs_1, value: !lambda "return x ? 1.0f : 0.0f;" }
   - platform: ble_presence
-    id: ble_nokiax20
-    ibeacon_uuid: "0050ca30-fc5f-4db3-9ada-c2aebb3eaed1"
-    name: "Nokia X20"
+    id: ble_2
+    irk: !secret bi_2
+    name: !secret bn_2
     timeout: 5min
     on_state:
-      script.execute: { id: cmd_on_sensor_value, name: "nokiax20", value: !lambda "return x ? 1.0f : 0.0f;" }
+      script.execute: { id: cmd_on_sensor_value, name: !secret bs_2, value: !lambda "return x ? 1.0f : 0.0f;" }
   - platform: ble_presence
-    id: ble_seginus1
-    irk: "5b6973b84e33d87b453fa62d369cad67"
-    name: "Seginus 1"
+    id: ble_3
+    irk: !secret bi_3
+    name: !secret bn_3
     timeout: 5min
     on_state:
-      script.execute: { id: cmd_on_sensor_value, name: "seginus1", value: !lambda "return x ? 1.0f : 0.0f;" }
+      script.execute: { id: cmd_on_sensor_value, name: !secret bs_3, value: !lambda "return x ? 1.0f : 0.0f;" }
+
   - platform: ble_presence
-    id: ble_scanwtch
-    mac_address: "E8:6F:C6:AA:7F:91"
-    name: "ScanWatch"
+    id: ble_4
+    ibeacon_uuid: !secret bb_4
+    name: !secret bn_4
     timeout: 5min
     on_state:
-      script.execute: { id: cmd_on_sensor_value, name: "scanwtch", value: !lambda "return x ? 1.0f : 0.0f;" }
-  # Jamais vus
+      script.execute: { id: cmd_on_sensor_value, name: !secret bs_4, value: !lambda "return x ? 1.0f : 0.0f;" }
   - platform: ble_presence
-    id: ble_seginus2
-    irk: "042c225cc6dbfe529c8f53e9b3b9079e"
-    name: "Seginus 2"
+    id: ble_5
+    mac_address: !secret bm_5
+    name: !secret bn_5
     timeout: 5min
     on_state:
-      script.execute: { id: cmd_on_sensor_value, name: "seginus2", value: !lambda "return x ? 1.0f : 0.0f;" }
+      script.execute: { id: cmd_on_sensor_value, name: !secret bs_5, value: !lambda "return x ? 1.0f : 0.0f;" }
 
 interval:
   - interval: 60s
@@ -63,11 +63,11 @@ interval:
       - lambda: |-
           struct P { binary_sensor::BinarySensor *s; const char *key; };
           const P list[] = {
-            { id(ble_iphone16), "iphone16" },
-            { id(ble_nokiax20), "nokiax20" },
-            { id(ble_seginus1), "seginus1" },
-            { id(ble_scanwtch), "scanwtch" },
-            { id(ble_seginus2), "seginus2" },
+            { id(ble_1), "ble1" },
+            { id(ble_2), "ble2" },
+            { id(ble_3), "ble3" },
+            { id(ble_4), "ble4" },
+            { id(ble_5), "ble5" },
           };
           for (const auto &p : list) {
             if (!p.s->has_state()) continue;

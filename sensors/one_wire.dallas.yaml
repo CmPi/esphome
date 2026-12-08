@@ -1,0 +1,18 @@
+
+
+
+
+
+
+
+
+one_wire:
+  - platform: gpio
+    pin: ${one_wire_pin}
+
+sensor:
+  - platform: dallas_temp
+    name: temperature
+    icon: "mdi:thermometer"
+    update_interval: 120s
+    id: temp

@@ -9,13 +9,14 @@
 #         x.x.X Day of the year (DOY)
 
 substitutions:
+  device_fn: "Base ${device_sn}"
   device_type: "base"
   # wifi
   host_name: "mhl-${device_lc}"
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  config_version: "1.1.340.0"
+  config_version: "1.1.341.0"
   # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    
@@ -29,7 +30,7 @@ esp32:
 
 packages:
   - !include ../packages/esphome.dio.yaml
-  - !include ../packages/psram.yaml
+  - !include ../packages/psram.octal.80.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml  
   - !include ../packages/status.ws2812.yaml  

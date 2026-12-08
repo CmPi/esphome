@@ -1,0 +1,16 @@
+
+
+
+
+
+
+
+
+switch:
+  # when enabled prevents turning off the relay while the appliance still drains energy (desktop, device charging...)
+  - platform: template
+    name: "Too early switch-off protection"
+    id: protection
+    icon: mdi:shield-lock
+    optimistic: true
+    restore_mode: ALWAYS_OFF        # off by default and after every reboot

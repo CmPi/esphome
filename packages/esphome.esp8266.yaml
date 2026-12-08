@@ -36,6 +36,6 @@ script:
       - lambda: ""
       
 esp8266:
-  board: ${board}
+  board: ${suggested_board}
   board_flash_mode: dout
   
