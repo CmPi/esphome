@@ -53,6 +53,11 @@ sensor:
   - platform: sd_mmc_card
     type: used_percentage
     name: "SD Card Used"
+  - platform: debug
+    psram:
+      name: "PSRAM Free"
+    block:
+      name: "Largest Free Block"
 
 text_sensor:
   - platform: template
@@ -61,12 +66,6 @@ text_sensor:
       if (id(sdcard).is_failed())
         return {"Mount failed"};
       return {"Mounted"};
-  - platform: debug
-    psram:
-      name: "PSRAM Free"
-  - platform: debug
-    block:
-      name: "Largest Free Block"
 
 # -----------------------------------------------------------------------------
 # PSRAM test
