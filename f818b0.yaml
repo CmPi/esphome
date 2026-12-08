@@ -20,8 +20,65 @@ packages:
   - !include packages/psram.yaml
 
 
-  psram:
-  
+  # -----------------------------------------------------------------------------
+# SD/MMC test
+# -----------------------------------------------------------------------------
+
+sd_mmc_card:
+  id: sdcard
+  cmd_pin: ${sd_mmc_cmd}
+  clk_pin: ${sd_mmc_clk}
+  data0_pin: ${sd_mmc_dat0}
+  data1_pin: ${sd_mmc_dat1}
+  data2_pin: ${sd_mmc_dat2}
+  data3_pin: ${sd_mmc_dat3}
+
+sensor:
+  - platform: sd_mmc_card
+    type: total_bytes
+    name: "SD Card Total"
+    unit_of_measurement: "MB"
+    accuracy_decimals: 0
+    filters:
+      - lambda: return x / 1024.0 / 1024.0;
+
+  - platform: sd_mmc_card
+    type: free_bytes
+    name: "SD Card Free"
+    unit_of_measurement: "MB"
+    accuracy_decimals: 0
+    filters:
+      - lambda: return x / 1024.0 / 1024.0;
+
+  - platform: sd_mmc_card
+    type: used_percentage
+    name: "SD Card Used"
+
+text_sensor:
+  - platform: template
+    name: "SD Card Status"
+    lambda: |-
+      if (id(sdcard).is_failed())
+        return {"Mount failed"};
+      return {"Mounted"};
+# -----------------------------------------------------------------------------
+# PSRAM test
+# -----------------------------------------------------------------------------
+
+psram:
+
+debug:
+  update_interval: 60s
+
+sensor:
+  - platform: debug
+    psram
+    name: "PSRAM Free"
+
+  - platform: debug
+    block
+    name: "Largest Free Block"
+
 #
 # ESPConnect (v1.1.25) report
 #
