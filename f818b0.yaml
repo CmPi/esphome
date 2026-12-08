@@ -24,12 +24,7 @@ packages:
 
 
 
-esp32:
-  framework:
-    type: esp-idf 
-    advanced:
-      flash_chip: winbond
-      sram1_as_iram: true
+
 
 
 #
