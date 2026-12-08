@@ -25,6 +25,8 @@ esp32:
     type: esp-idf # or arduino, depending on your setup
     advanced:
       flash_chip: winbond
+      Set sram1_as_iram: true
+      
 
 #
 # ESPConnect (v1.1.25) report
