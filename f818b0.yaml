@@ -20,6 +20,12 @@ packages:
   - !include packages/sd.sdmmc.yaml
 #  - !include packages/psram.yaml
 
+esp32:
+  framework:
+    type: esp-idf # or arduino, depending on your setup
+    advanced:
+      flash_chip: winbond
+
 #
 # ESPConnect (v1.1.25) report
 #
