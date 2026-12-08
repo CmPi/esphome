@@ -43,7 +43,7 @@ sensor:
     unit_of_measurement: "%"
     icon: "mdi:brightness-6"
   # Room température sensor (DS18B20)
-  - <<: !include ../keys/sensor.ds18b20.yaml
+  - <<: !include keys/sensor.ds18b20.yaml
   # albus nexus CPU temp  
   - platform: homeassistant
     id: nas_cpu_temp
