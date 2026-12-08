@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_fn: "Base 3"
+  device_sn: "3"
   device_lc: "6c17c8"
   # If static IP is used, set the following values:
   host16: 152
