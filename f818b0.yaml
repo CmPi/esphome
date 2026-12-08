@@ -24,9 +24,6 @@ packages:
 
 
 
-
-
-
 #
 # ESPConnect (v1.1.25) report
 #
@@ -40,6 +37,3 @@ packages:
 # Battery: YES
 # External Antenna: YES
 # buttons: 2
-
-# [12:51:08.925][W][app:188]: Set flash_chip: winbond under esp32 > framework > advanced to save IRAM
-# [12:51:08.933][W][app:227]: Bootloader supports SRAM1 as IRAM (+40KB). Set sram1_as_iram: true under esp32 > framework > advanced
