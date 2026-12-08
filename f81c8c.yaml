@@ -26,7 +26,7 @@ packages:
 
 esp32:
   framework:
-    type: esp-idf # or arduino, depending on your setup
+    type: esp-idf 
     advanced:
       flash_chip: winbond
       sram1_as_iram: true
