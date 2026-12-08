@@ -11,6 +11,7 @@ substitutions:
   host16: 31
 
 packages:
+  - !include board/sonoff-s20.yaml            
   - !include models/sonoff-s20.yaml
 
 # 2 stages updates:
