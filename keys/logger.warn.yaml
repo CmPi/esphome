@@ -1,3 +1,3 @@
 # Warnings are recoverable issues like invalid sensor readings.
 level: WARN
-# baud_rate: 0
+baud_rate: 0

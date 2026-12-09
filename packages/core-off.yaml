@@ -1,0 +1,66 @@
+#
+# @file packages/core.yaml
+# @brief Framework core, included first by every device:
+#        - sensor pipeline: cmd_on_sensor_value -> gate -> cmd_on_sensor_publish
+#        - device status: one state computed here -> cmd_on_status(state)
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-04
+#
+
+substitutions:
+  # A given key is never published more often than this (seconds)
+  sensor_min_interval_s: "60"
+  # An unchanged value is re-published at most this often (seconds)
+  sensor_heartbeat_s: "900"
+  # After boot, "connecting" lasts at most this long without Wi-Fi (seconds)
+  status_boot_grace_s: "60"
+
+globals:
+  # Set by packages/sd.yaml: SNTP time received since boot
+  - id: g_clock_ok
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  # Set by packages/sd.yaml: SD card mounted, values are journaled
+  - id: g_journal_ok
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  # Set by packages/sync.yaml: a journal backlog is being uploaded
+  - id: g_sync_busy
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  # Current status (see cmd_on_status). Set to "" to force a refresh.
+  - id: g_status
+    type: std::string
+    restore_value: false
+  - id: g_was_online
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+
+script:
+  - id: cmd_on_sensor_value
+    mode: queued
+    max_runs: 10
+    parameters:
+      name: string
+      value: float
+    then:
+      - lambda: ""
+  - id: cmd_on_sensor_publish
+    mode: queued
+    max_runs: 10
+    parameters:
+      name: string
+      value: float
+    then:
+      - lambda: ""
+  - id: cmd_on_status
+    mode: queued
+    parameters:
+      state: string
+    then:
+      - lambda: ""
+

@@ -29,21 +29,23 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  config_version: "2.2.342.0"
+  config_version: "2.2.343.3"
   # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm
   webe_key: !secret webe_key
 
 packages:
-  - !include ../packages/core.yaml          # first: defines the hooks
+# - !include ../packages/core.yaml              # first: defines the hooks
+  - !include ../packages/core-off.yaml          # first: defines the hooks
   - !include ../packages/esphome.esp8266.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml
   - !include ../packages/min-info.yaml
   - !include ../packages/status.led.yaml
   - !include ../packages/webe.yaml
-
+  - !include ../profile/ha.connected.yaml
+  
 globals:
   # false = a remote "off" is refused (set by relay.no-off-if-running.yaml)
   - id: g_off_allowed

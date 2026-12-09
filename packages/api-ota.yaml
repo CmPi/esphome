@@ -8,7 +8,7 @@
 api:
   encryption:
     key: !secret api_key
-  reboot_timeout: 10min
+  reboot_timeout: 180min
   on_client_connected: 
     then:
       - script.execute: cmd_on_api_connected

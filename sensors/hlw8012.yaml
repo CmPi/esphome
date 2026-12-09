@@ -20,10 +20,10 @@ sensor:
       name: "Current"
       on_value:
         script.execute: { id: cmd_on_sensor_value, name: "amp", value: !lambda "return x;" }
-    voltage:
-      name: "Voltage"
-      on_value:
-        script.execute: { id: cmd_on_sensor_value, name: "volt", value: !lambda "return x;" }
+    # voltage:
+    #   name: "Voltage"
+    #   on_value:
+    #     script.execute: { id: cmd_on_sensor_value, name: "volt", value: !lambda "return x;" }
     power:
       name: "Power"
       id: s_power
@@ -38,3 +38,18 @@ sensor:
         - multiply: 0.001
       on_value:
         script.execute: { id: cmd_on_sensor_value, name: "energy", value: !lambda "return x;" }
+
+binary_sensor:
+  - id: running
+    platform: template
+    name: "Running"
+    filters:
+      - delayed_off: 15s
+    lambda: |-
+      if (isnan(id(s_power).state)) {
+        return {};
+      } else if (id(s_power).state > 4) {
+        return true;
+      } else {
+        return false;
+      }

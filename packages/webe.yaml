@@ -211,7 +211,7 @@ script:
 #            args: ['id(fw_update).update_info.current_version.c_str()']
 
 interval:
-  - interval: 2h
+  - interval: 3h
     then:
       - if:
           condition: wifi.connected
