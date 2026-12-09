@@ -15,13 +15,6 @@ substitutions:
 packages:
   - !include board/witty.yaml
   - !include app/logger.yaml
-#  - !include models/witty.yaml
-
-
-
-
-
-
 
 # PLATFORMS
 
@@ -204,16 +197,6 @@ light:
               duration: 2s
 
 script:
-  # Register sensors to WeBe
-#  - id: !extend declare_config
-#    then: 
-#      - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ontime"} }  
-#      - delay: 10s
-#      - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "brightness"} }  
-#      - delay: 10s
-##       - !include { file: .script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "rssi"} }  
-#      - delay: 10s
-#      - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ds18b20"} }  
   - id: !extend cmd_report_uptime
     mode: queued
     then:
