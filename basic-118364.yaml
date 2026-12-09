@@ -12,7 +12,8 @@ substitutions:
   room: "Salon"
     
 packages:
-  - !include models/sonoff-basic-r1.yaml            
+  - !include board/sonoff-basic-r1.yaml            
+  - !include app/sonoff-switch.yaml           
 
 # Chip is ESP8266EX
 # Features: Wi-Fi, 160MHz
