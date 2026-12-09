@@ -1,0 +1,19 @@
+#
+# @file tb-4b0f47.yaml
+# @brief Specific Configuration
+# @author CmPi <github.com/CmPi>
+#
+
+substitutions:
+  device_fn: "Trigboard 1"
+  device_lc: 4b0f47
+  wifi_mac: "BC:DD:C2:44:06:8F"
+  device_type: "TrigBoard"
+  config_version: 0.1.284
+  host16: 61
+  webe_api: !secret webe_api
+  webe_usrm: !secret webe_usrm    
+  webe_key: !secret webe_key
+    
+packages:
+  - !include models/device.trigboard.yaml            
