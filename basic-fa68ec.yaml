@@ -12,7 +12,10 @@ substitutions:
   room: "Salon"
 
 packages:
-  - !include models/sonoff-basic-r1-8285.yaml
+  - !include board/sonoff-pow.yaml            
+  - !include app/sonoff-switch.yaml           
+
+  # - !include models/sonoff-basic-r1-8285.yaml
 
 # Chip is ESP8285N08
 # Features: Wi-Fi, 160MHz, Embedded Flash
