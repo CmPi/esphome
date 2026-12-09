@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_fn: "Ex Sofa lamp"
+  device_fn: "Out of order"
   device_lc: "fa68ec"
   host16: 22
   room: "Salon"
