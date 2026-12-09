@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_fn: "White lamp"
+  device_fn: "Out of order"
   device_lc: 1dc824
   host16: 30
     
