@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_fn: "TV lights"
+  device_fn: "Out of order"
   device_lc: 1bf2f6
   host16: 29
     
