@@ -7,7 +7,7 @@ substitutions:
   device_fn: "Left Bed Table"
   device_lc: "aec8b1"
   host16: 13
-  room: "chambre"
     
 packages:
-  - !include models/sonoff-rf.yaml            
+  - !include board/sonoff-rf.yaml            
+  - !include app/sonoff-switch.yaml       
