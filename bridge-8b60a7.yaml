@@ -1,4 +1,8 @@
-# Specific Device Configuration
+#
+# @file bridge-8b60a7.yaml
+# @brief Specific Configuration for a device
+# @author CmPi <github.com/CmPi>
+#
 
 substitutions:
     device_fn: "Bridge RF433"

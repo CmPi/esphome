@@ -19,7 +19,9 @@
 #
 # Hooks for packages (extend with - id: !extend <hook>):
 #  - cmd_on_relay_off: the relay has just been turned off
-#
+# 
+# Versions:
+#  - 2.2.343.4 - all enabled, logger level ERROR, api: reboot_timeout: 24h - installed at 14h15
 
 substitutions:
   device_fn: "${device_sn}"
@@ -29,15 +31,15 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  config_version: "2.2.343.3"
+  config_version: "2.2.343.4" 
   # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm
   webe_key: !secret webe_key
 
 packages:
-# - !include ../packages/core.yaml              # first: defines the hooks
-  - !include ../packages/core-off.yaml          # first: defines the hooks
+  - !include ../packages/core.yaml              # first: defines the hooks
+# - !include ../packages/core-off.yaml          # first: defines the hooks
   - !include ../packages/esphome.esp8266.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml
