@@ -14,5 +14,5 @@ packages:
   - !include board/sonoff-pow.yaml   
   - !include app/sonoff-switch.yaml            
   - !include sensors/hlw8012.yaml           
-  - !include packages/relay.off-timer.yaml  
-  - !include packages/relay.off-when-finished.yaml  
+# - !include packages/relay.off-timer.yaml  
+# - !include packages/relay.off-when-finished.yaml  
