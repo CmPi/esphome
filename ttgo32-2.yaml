@@ -15,7 +15,6 @@ substitutions:
 packages:
   - !include board/ttgo-t-display-v1.1-16mb.yaml
   - !include app/tiny-db.yaml
-  - !include models/ttgo32.yaml
 
 #
 # ESPConnect (v1.1.25) report

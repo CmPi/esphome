@@ -7,11 +7,10 @@
 substitutions:
   device_fn: "Rice cooker"
   device_lc: f972a7
+  wifi_mac: "5C:CF:7F:F9:72:A7"
   host16: 28
 
 packages:
  - !include board/sonoff-th.yaml            
  - !include app/sonoff-switch.yaml
  - !include sensors/one_wire.dallas.yaml
-
-# MAC: "5C:CF:7F:F9:72:A7"
