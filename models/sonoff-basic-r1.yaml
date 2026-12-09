@@ -63,32 +63,3 @@ output:
       number: GPIO13
       inverted: true
     
-# Relay switch using output
-switch:
-  - id: relay
-    platform: output
-    name: "Relay"
-    output: o_relay
-    on_turn_on:
-      - script.execute: status_led_blinkx3
-    # - script.execute: report_state
-    on_turn_off:
-      - script.execute: status_led_blinkx3 
-    # - script.execute: report_state         
-
-script:
-    - id: !extend off_action
-      then:
-        - if:
-            condition:
-              switch.is_on: relay
-            then:
-              - switch.turn_off: relay
-
-logger:
-  <<: !include ../keys/logger.none.yaml
-  
-mdns:
-  disabled: false
-
-  

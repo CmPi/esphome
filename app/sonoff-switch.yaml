@@ -44,7 +44,7 @@ packages:
   - !include ../packages/min-info.yaml
   - !include ../packages/status.led.yaml
   - !include ../packages/webe.yaml
-  - !include ../profile/ha.connected.yaml
+  - !include ../profiles/ha.connected.yaml
   
 globals:
   # false = a remote "off" is refused (set by relay.no-off-if-running.yaml)
