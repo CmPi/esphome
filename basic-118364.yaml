@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_fn: "Free SONOFF BASIC"
+  device_fn: "Out of order"
   device_lc: "118364"
   host16: 20
   room: "Salon"
