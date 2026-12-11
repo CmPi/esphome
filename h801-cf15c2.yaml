@@ -9,9 +9,9 @@ substitutions:
   device_fn: "VERT RGB leds strip"
   device_lc: "cf15c2"
   host16: 37
-  room: "Salon"
     
 packages:
-  - !include models/h801.yaml
+  - !include board/h801.yaml
+  - !include app/rgb-ww-cw.yaml
 
 # MAC: 98:F4:AB:CF:15:C2
