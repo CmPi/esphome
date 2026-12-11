@@ -7,11 +7,10 @@
 #
 
 substitutions:
-  device_type: "h801"
-  board: esp01_1m
-  soc_type: "ESP8266"
+  device_fn: "${device_sn} RGB led lamp"
+  device_type: "mhl-h801"
   # wifi
-  ip_0: 192.168.0.${host16}   
+  host_name: "${device_type}-${device_lc}"
   pwr_mode: NONE
   pwr_val: 18dB
   # version
@@ -25,9 +24,9 @@ packages:
   - !include ../packages/esphome.esp8266.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml    
-  - !include ../packages/min-info.yaml
-  - !include ../packages/no-webe.yaml
-  - !include ../packages/auto_off.yaml
+  # - !include ../packages/core-off.yaml          # first: defines the hooks
+  # - !include ../packages/min-info.yaml
+  # - !include ../packages/no-webe.yaml
 
 globals:
   - id: emrg_on
@@ -69,7 +68,7 @@ button:
     name: Soft OFF
     icon: mdi:power-off
     on_press:
-      - script.execute: off_action
+      - script.execute: cmd_on_relay_off
   # Emrgency/alert      
   - platform: template
     name: Alert ON
@@ -116,7 +115,7 @@ button:
       - script.stop: emrg_flash
       - script.execute: prog_on
       - delay: 10s
-      - script.execute: off_action   
+      - script.execute: cmd_on_relay_off   
   # R/G/B modes      
   - platform: template
     name: Blue
@@ -215,25 +214,25 @@ button:
 
 output:
   - platform: esp8266_pwm
-    pin: 12
+    pin: ${led_blue_pin}
     frequency: 1000 Hz
     id: pwm_b
   - platform: esp8266_pwm
-    pin: 13
+    pin: ${led_green_pin}
     frequency: 1000 Hz
     id: pwm_g
   - platform: esp8266_pwm
-    pin: 15
+    pin: ${led_red_pin}
     frequency: 1000 Hz
     id: pwm_r
   - platform: esp8266_pwm
-    pin: 14
+    pin: ${led_ww_pin}
     frequency: 1000 Hz
     id: pwm_w1
   - platform: esp8266_pwm
     pin: 4
     frequency: 1000 Hz
-    id: pwm_w2
+    id: ${led_cw_pin}
 
 light:
   - platform: rgbw
@@ -248,23 +247,6 @@ light:
     default_transition_length: 1s
 
 script:
-# - id: !extend declare_config
-#   then: 
-#     - !include { file: ../keys/script.register.component.yaml, vars: { sSensorDomain: "sensor", sSensorId: "ontime"} }  
-# - id: !extend process_json
-#   then:
-#     - lambda: |-
-#         std::string body = id(http_rsp_body);
-#         if (body.find("\"cmd\":\"off\"") != std::string::npos) {
-#           id(light_1).turn_off().perform();
-#         }
-#         else if (body.find("\"cmd\":\"on\"") != std::string::npos) {
-#           id(light_1).turn_on().set_brightness(1.0).perform();
-#         }
-#         else if (body.find("\"cmd\":\"blue\"") != std::string::npos) {
-#           id(light_1).turn_on().set_brightness(1.0).set_rgb(0.0, 0.0, 1.0).set_white(0.0).perform();
-#         }
-#   mode: single     
   - id: emrg_flash
     then:
       - while:
@@ -380,7 +362,7 @@ script:
   # Soft off. Does nothing if the light is already off (avoids a dim flash
   # when auto-off expires after a manual switch-off).
   # (default no-op declared in auto_off.yaml, extended here)
-  - id: !extend off_action
+  - id: cmd_on_relay_off
     then:
       - if:
           condition:

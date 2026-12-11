@@ -1,0 +1,20 @@
+#
+# @file board/h801.yaml
+# @brief generic H801 module
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-11
+#
+
+substitutions:
+  # Processor variant
+  soc_type: "ESP328266"
+  # developpment environment 
+  suggested_board: esp01_1m
+  # LED Output
+  led_blue_pin: GPIO12
+  led_green_pin: GPIO13
+  led_red_pin: GPIO15
+  led_ww_pin: GPIO14
+  led_cw_pin: GPIO4
+
+# to flash, short J3  

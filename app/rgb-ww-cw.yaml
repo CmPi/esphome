@@ -1,0 +1,271 @@
+#
+# @file app/rgb-ww-cw.yaml
+# @brief RGB + warm white + cold white lamp (H801): one light, one mode select
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-01-02
+# @date update 2026-12-11 select instead of buttons, both whites, light effects
+#
+# Needs from the board file: led_red_pin, led_green_pin, led_blue_pin,
+#                            led_ww_pin, led_cw_pin, suggested_board
+# Needs from the device file: device_sn, device_lc, host16
+#
+# Same script names as app/sonoff-switch.yaml, with fades:
+#  - cmd_turn_on / cmd_turn_on_action_requested
+#  - cmd_turn_off / cmd_turn_off_action_requested
+#
+# Hooks for packages (extend with - id: !extend <hook>):
+#  - cmd_on_relay_off: the light has just been turned off (any cause)
+#
+
+substitutions:
+  device_fn: "${device_sn} RGB led lamp"
+  device_type: "mhl-h801"
+  # wifi
+  host_name: "${device_type}-${device_lc}"
+  pwr_mode: NONE
+  pwr_val: 18dB
+  # version
+  config_version: "0.3.0"
+  # fades: scripts and select use on/off, Home Assistant light card uses default
+  fade_on: 5s
+  fade_on_ms: "5000"   # same value, for the select
+  fade_off: 3s
+  fade_default: 3s
+  # white channels
+  ww_temperature: 2700 K
+  cw_temperature: 6500 K
+  # secret values
+  webe_api: !secret webe_api
+  webe_usrm: !secret webe_usrm
+  webe_key: !secret webe_key
+
+packages:
+  - !include ../packages/esphome.esp8266.yaml
+  - !include ../packages/wifi-mdns.yaml
+  - !include ../packages/api-ota.yaml
+  # - !include ../packages/core-off.yaml          # first: defines the hooks
+  # - !include ../packages/min-info.yaml
+  # - !include ../packages/no-webe.yaml
+
+esphome:
+  on_boot:
+    priority: -100
+    then:
+      - script.execute: mode_sync
+
+globals:
+  # light state to come back to after a notification
+  - id: g_notifying
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: g_prev
+    type: light::LightColorValues
+  - id: g_prev_effect
+    type: uint32_t
+  - id: g_note
+    type: light::LightColorValues
+
+output:
+  - platform: esp8266_pwm
+    id: pwm_r
+    pin: ${led_red_pin}
+    frequency: 1000 Hz
+  - platform: esp8266_pwm
+    id: pwm_g
+    pin: ${led_green_pin}
+    frequency: 1000 Hz
+  - platform: esp8266_pwm
+    id: pwm_b
+    pin: ${led_blue_pin}
+    frequency: 1000 Hz
+  - platform: esp8266_pwm
+    id: pwm_ww
+    pin: ${led_ww_pin}
+    frequency: 1000 Hz
+  - platform: esp8266_pwm
+    id: pwm_cw
+    pin: ${led_cw_pin}
+    frequency: 1000 Hz
+
+light:
+  - platform: rgbww
+    id: light_1
+    name: Light
+    red: pwm_r
+    green: pwm_g
+    blue: pwm_b
+    warm_white: pwm_ww
+    cold_white: pwm_cw
+    warm_white_color_temperature: ${ww_temperature}
+    cold_white_color_temperature: ${cw_temperature}
+    color_interlock: true
+    restore_mode: ALWAYS_OFF
+    gamma_correct: 2.8
+    default_transition_length: ${fade_default}
+    on_state:
+      - script.execute: mode_sync
+    on_turn_off:
+      - script.execute: cmd_on_relay_off
+    effects:
+      - automation:
+          name: Christmas
+          sequence:
+            - light.turn_on: {id: light_1, color_mode: RGB, red: 100%, green: 0%, blue: 0%, transition_length: 800ms}
+            - delay: 2s
+            - light.turn_on: {id: light_1, color_mode: RGB, red: 0%, green: 100%, blue: 0%, transition_length: 800ms}
+            - delay: 2s
+            - light.turn_on: {id: light_1, color_mode: RGB, red: 100%, green: 100%, blue: 100%, transition_length: 800ms}
+            - delay: 2s
+            - light.turn_on: {id: light_1, color_mode: RGB, red: 100%, green: 65%, blue: 0%, transition_length: 800ms}
+            - delay: 2s
+      - automation:
+          name: Alert
+          sequence:
+            - light.turn_on: {id: light_1, color_mode: RGB, brightness: 100%, red: 100%, green: 0%, blue: 0%, transition_length: 100ms}
+            - delay: 500ms
+            - light.turn_on: {id: light_1, color_mode: RGB, brightness: 100%, red: 0%, green: 0%, blue: 100%, transition_length: 100ms}
+            - delay: 500ms
+
+select:
+  - platform: template
+    id: mode_select
+    name: Mode
+    icon: mdi:palette
+    optimistic: false
+    options:
+      - Custom
+      - Warm white
+      - Cold white
+      - Red
+      - Green
+      - Blue
+      - Christmas
+      - Alert
+    set_action:
+      - lambda: |-
+          if (x == "Custom") return;   // only reports a manual setting
+          if (x == "Christmas" || x == "Alert") {
+            auto call = id(light_1).turn_on();
+            call.set_effect(x == "Alert" ? "Alert" : "Christmas");
+            call.perform();
+            return;
+          }
+          // a running effect and a fade cannot go in the same call
+          if (id(light_1).get_current_effect_index() != 0) {
+            auto stop = id(light_1).make_call();
+            stop.set_effect("None");
+            stop.perform();
+          }
+          const bool was_on = id(light_1).remote_values.is_on();
+          auto call = id(light_1).turn_on();
+          call.set_transition_length(was_on ? id(light_1).get_default_transition_length()
+                                            : (uint32_t) ${fade_on_ms});
+          if (x == "Warm white" || x == "Cold white") {
+            call.set_color_mode(light::ColorMode::COLD_WARM_WHITE);
+            call.set_color_temperature(x == "Warm white"
+                ? id(light_1).get_traits().get_max_mireds()
+                : id(light_1).get_traits().get_min_mireds());
+          } else {
+            call.set_color_mode(light::ColorMode::RGB);
+            call.set_rgb(x == "Red", x == "Green", x == "Blue");
+          }
+          call.perform();
+
+button:
+  - platform: template
+    name: WhatsApp Notify
+    icon: mdi:whatsapp
+    on_press:
+      - script.execute: {id: notify, r: 0.098, g: 0.788, b: 0.329}
+  - platform: template
+    name: Signal Notify
+    icon: mdi:signal
+    on_press:
+      - script.execute: {id: notify, r: 0.157, g: 0.533, b: 0.961}
+
+script:
+  - id: cmd_turn_on_action_requested
+    then:
+      - script.execute: cmd_turn_on
+  - id: cmd_turn_off_action_requested
+    then:
+      - script.execute: cmd_turn_off
+  - id: cmd_turn_on
+    then:
+      - light.turn_on: {id: light_1, transition_length: "${fade_on}"}
+  - id: cmd_turn_off
+    then:
+      - light.turn_off: {id: light_1, transition_length: "${fade_off}"}
+  # Hook: the light has just been turned off
+  - id: cmd_on_relay_off
+    then:
+      - logger.log:
+          level: DEBUG
+          format: "Light off"
+  # Show a colour for 10 s, then go back
+  - id: notify
+    mode: restart
+    parameters:
+      r: float
+      g: float
+      b: float
+    then:
+      - lambda: |-
+          // a second notification must not save the first one as "previous"
+          if (!(id(g_notifying) && id(light_1).remote_values == id(g_note))) {
+            id(g_prev) = id(light_1).remote_values;
+            id(g_prev_effect) = id(light_1).get_current_effect_index();
+          }
+          id(g_notifying) = true;
+          if (id(light_1).get_current_effect_index() != 0) {
+            auto stop = id(light_1).make_call();
+            stop.set_effect("None");
+            stop.perform();
+          }
+          auto call = id(light_1).turn_on();
+          call.set_color_mode(light::ColorMode::RGB);
+          call.set_rgb(r, g, b);
+          call.set_brightness(1.0f);
+          call.perform();
+          id(g_note) = id(light_1).remote_values;
+      - delay: 10s
+      - lambda: |-
+          id(g_notifying) = false;
+          // changed by someone else in the meantime: leave it alone
+          if (!(id(light_1).remote_values == id(g_note))) return;
+          auto call = id(light_1).make_call();
+          if (id(g_prev).is_on() && id(g_prev_effect) != 0) {
+            call.set_effect(id(g_prev_effect));
+          } else {
+            call.from_light_color_values(id(g_prev));
+          }
+          call.perform();
+  # Keep the select in line with what the light really does
+  - id: mode_sync
+    then:
+      - lambda: |-
+          auto v = id(light_1).remote_values;
+          auto effect = id(light_1).get_effect_name();
+          auto near = [](float a, float b, float tol) { return fabsf(a - b) <= tol; };
+          auto rgb = [&](float r, float g, float b) {
+            return v.get_color_mode() == light::ColorMode::RGB && near(v.get_red(), r, 0.02f) &&
+                   near(v.get_green(), g, 0.02f) && near(v.get_blue(), b, 0.02f);
+          };
+          auto white = [&](float mireds) {
+            return v.get_color_mode() == light::ColorMode::COLD_WARM_WHITE &&
+                   near(v.get_color_temperature(), mireds, 5.0f);
+          };
+          const char *mode = "Custom";
+          if (effect == "Christmas") mode = "Christmas";
+          else if (effect == "Alert") mode = "Alert";
+          else if (white(id(light_1).get_traits().get_max_mireds())) mode = "Warm white";
+          else if (white(id(light_1).get_traits().get_min_mireds())) mode = "Cold white";
+          else if (rgb(1, 0, 0)) mode = "Red";
+          else if (rgb(0, 1, 0)) mode = "Green";
+          else if (rgb(0, 0, 1)) mode = "Blue";
+          if (!id(mode_select).has_state() || id(mode_select).current_option() != mode)
+            id(mode_select).publish_state(mode);
+
+logger:
+  <<: !include ../keys/logger.none.yaml
