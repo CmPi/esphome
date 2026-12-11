@@ -15,7 +15,6 @@ substitutions:
   # If static IP is used, set the following values:
   host16: 153
 
-
 packages:
   - !include app/base.yaml 
 
