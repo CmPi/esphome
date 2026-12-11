@@ -8,6 +8,7 @@
 substitutions:
   device_fn: "WLED Left"
   device_lc: "322818"
+  device_sn: "wled-l"
   soc_type: "ESP32"
   # board characteristics
   detected_flash_size: 4MB
