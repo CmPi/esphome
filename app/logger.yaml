@@ -4,9 +4,7 @@
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-12-08
 #
-# Version 1.x.x Initial version
-# Years   x.1.x 2026
-#         x.x.X Day of the year (DOY)
+# Version: <version>.<year>.<day of the year>.<version of the day>
 
 substitutions:
   device_fn: "Logger (${device_sn})"
