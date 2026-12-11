@@ -9,8 +9,6 @@ substitutions:
   device_sn: "HRZ"
   device_lc: "1aac90"
   host16: 32
-  # defined here to ensure proper scope
-  # soc_type: "ESP8266"
     
 packages:
   - !include board/h801.yaml
