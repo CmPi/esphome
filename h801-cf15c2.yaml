@@ -10,7 +10,7 @@ substitutions:
   device_lc: "cf15c2"
   host16: 37
   # defined here to ensure proper scope
-  soc_type: "ESP328266"
+  soc_type: "ESP8266"
     
 packages:
   - !include board/h801.yaml
