@@ -9,10 +9,10 @@ substitutions:
   device_fn: "HRZ RGB leds strip"
   device_lc: "1aac90"
   host16: 32
-  room: "Bureau"
     
 packages:
-  - !include models/h801.yaml
+  - !include board/h801.yaml
+  - !include app/rgb-ww-cw.yaml
 
 # MAC: A0:20:A6:1A:AC:90
 # esp8266ex 302016 pasb30
@@ -20,24 +20,10 @@ packages:
 # belmicro 25q80astig 163 = 8Mbit Dual and Quad SPI Flash
 
 
-# start detect chip...please wait
-# chip sync ...
 # Chip is ESP8266EX
 # Features: Wi-Fi, 160MHz
-# Crystal is 26MHz
 # MAC: a020a61aac90
-# Manufacturer: e0
-# Device: 4014
-# Status value: 0x0000
 # Detected flash size: 1MB
-
-#
-#
-
-# wled-1aac90
-
-
-# WLED-1AAC90
 
 # PWM RGBCCT
 
@@ -46,6 +32,3 @@ packages:
 # 12
 # 4
 # 14
-
-# PIN: xxxx
-# OTA: xxxx
