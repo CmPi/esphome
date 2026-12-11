@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_fn: "VERT RGB leds strip"
+  device_sn: "VERT"
   device_lc: "cf15c2"
   host16: 37
     
