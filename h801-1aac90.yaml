@@ -14,21 +14,8 @@ packages:
   - !include board/h801.yaml
   - !include app/rgb-ww-cw.yaml
 
+# Processor: ESP8266EX 302016 pasb30
 # MAC: A0:20:A6:1A:AC:90
-# esp8266ex 302016 pasb30
-# nxp hc245 mk69910 txd638e
-# belmicro 25q80astig 163 = 8Mbit Dual and Quad SPI Flash
-
-
-# Chip is ESP8266EX
 # Features: Wi-Fi, 160MHz
-# MAC: a020a61aac90
-# Detected flash size: 1MB
-
-# PWM RGBCCT
-
-# 15
-# 13
-# 12
-# 4
-# 14
+# Flash: 1MB (belmicro 25q80astig 163)
+# Other: nxp hc245 mk69910 txd638e
