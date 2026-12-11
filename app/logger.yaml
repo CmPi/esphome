@@ -10,13 +10,13 @@
 
 substitutions:
   device_fn: "Logger (${device_sn})"
-  device_type: "logger"
+  device_type: "mhl-logr"
   # wifi
-  host_name: "${device_type}-${device_lc}" # 6 + 1 + 6 <= 15
+  host_name: "${device_type}-${device_lc}"
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  config_version: "1.1.342.0"
+  config_version: "1.2026.345.0"
   # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    

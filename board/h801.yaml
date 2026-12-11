@@ -7,7 +7,7 @@
 
 substitutions:
   # Processor variant
-  soc_type: "ESP328266"
+  soc_type: "ESP8266"
   # developpment environment 
   suggested_board: esp01_1m
   # LED Output

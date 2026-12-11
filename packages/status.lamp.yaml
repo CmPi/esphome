@@ -1,0 +1,98 @@
+#
+# @file packages/status.lamp.yaml
+# @brief Package to show the Wi-Fi status on the lamp itself, in blue
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-11
+#
+# Needs from the app: light_1 (rgbww), mode_sync, and the packages that
+# define the hooks (included before this one).
+#
+#  - boot, no Wi-Fi yet: fast blue pulse
+#  - Wi-Fi lost:         slow blue pulse
+#  - Wi-Fi connected:    lamp off again
+#
+# A lamp that is already on is never taken over. Like status.ws2812.yaml,
+# the light is changed with publish and save turned off: Home Assistant sees
+# no change and nothing is written to flash.
+#
+
+substitutions:
+  wifi_status_brightness: "0.5"
+
+globals:
+  - id: g_status_active
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  # lamp settings from before the status was shown
+  - id: g_status_prev
+    type: light::LightColorValues
+
+script:
+  - id: lamp_status_apply
+    parameters:
+      level: float
+      fade_ms: int
+    then:
+      - lambda: |-
+          auto call = id(light_1).turn_on();
+          call.set_color_mode(light::ColorMode::RGB);
+          call.set_rgb(0.0f, 0.0f, 1.0f);
+          call.set_brightness(level);
+          call.set_transition_length(fade_ms);
+          call.set_publish(false);
+          call.set_save(false);
+          call.perform();
+  # Pulse until lamp_status_clear
+  - id: lamp_status_pulse
+    mode: restart
+    parameters:
+      half_ms: int
+    then:
+      - while:
+          condition:
+            lambda: 'return true;'
+          then:
+            - script.execute: {id: lamp_status_apply, level: "${wifi_status_brightness}", fade_ms: !lambda 'return half_ms;'}
+            - delay: !lambda 'return half_ms;'
+            - script.execute: {id: lamp_status_apply, level: 0.0, fade_ms: !lambda 'return half_ms;'}
+            - delay: !lambda 'return half_ms;'
+  - id: lamp_status_show
+    parameters:
+      half_ms: int
+    then:
+      - lambda: |-
+          if (!id(g_status_active)) {
+            if (id(light_1).remote_values.is_on()) return;   // in use: leave it
+            id(g_status_prev) = id(light_1).remote_values;
+            id(g_status_active) = true;
+          }
+          id(lamp_status_pulse).execute(half_ms);
+  - id: lamp_status_clear
+    then:
+      - script.stop: lamp_status_pulse
+      - lambda: |-
+          if (!id(g_status_active)) return;
+          id(g_status_active) = false;
+          auto call = id(light_1).make_call();
+          call.from_light_color_values(id(g_status_prev));   // off, old colour
+          call.set_transition_length(500);
+          call.set_publish(false);
+          call.set_save(false);
+          call.perform();
+      - script.execute: mode_sync
+
+  - id: !extend cmd_on_esphome_boot
+    then:
+      - if:
+          condition:
+            not:
+              wifi.connected:
+          then:
+            - script.execute: {id: lamp_status_show, half_ms: 750}
+  - id: !extend cmd_on_wifi_disconnect
+    then:
+      - script.execute: {id: lamp_status_show, half_ms: 2000}
+  - id: !extend cmd_on_wifi_connect
+    then:
+      - script.execute: lamp_status_clear

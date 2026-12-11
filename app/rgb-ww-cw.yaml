@@ -16,6 +16,8 @@
 # Hooks for packages (extend with - id: !extend <hook>):
 #  - cmd_on_relay_off: the light has just been turned off (any cause)
 #
+# Version: <version>.<year>.<day of the year>.<version of the day>
+
 
 substitutions:
   device_fn: "${device_sn} RGB led lamp"
@@ -25,7 +27,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  config_version: "0.3.0"
+  config_version: "2.2026.345.1"
   # fades: scripts and select use on/off, Home Assistant light card uses default
   fade_on: 5s
   fade_on_ms: "5000"   # same value, for the select
@@ -43,15 +45,10 @@ packages:
   - !include ../packages/esphome.esp8266.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml
+  - !include ../packages/status.lamp.yaml
   # - !include ../packages/core-off.yaml          # first: defines the hooks
-  # - !include ../packages/min-info.yaml
-  # - !include ../packages/no-webe.yaml
-
-esphome:
-  on_boot:
-    priority: -100
-    then:
-      - script.execute: mode_sync
+  - !include ../packages/min-info.yaml
+  - !include ../packages/webe.yaml
 
 globals:
   # light state to come back to after a notification
@@ -241,6 +238,10 @@ script:
             call.from_light_color_values(id(g_prev));
           }
           call.perform();
+  - id: !extend cmd_on_esphome_boot
+    then:
+      - script.execute: mode_sync
+
   # Keep the select in line with what the light really does
   - id: mode_sync
     then:
