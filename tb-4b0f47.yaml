@@ -17,3 +17,19 @@ substitutions:
     
 packages:
   - !include models/device.trigboard.yaml            
+
+
+#   Chip ID
+# 	4919111 = 004B 0F4
+# Flash Chip ID
+# 	1454108 = 0016 301C
+# IDE Flash Size
+# 	4194304 bytes
+# Real Flash Size
+# 	4194304 bytes
+# Soft AP IP
+# 	192.168.4.1
+# Soft AP MAC
+# 	CE:50:E3:4B:0F:47
+# Station MAC
+# CC:50:E3:4B:0F:47
