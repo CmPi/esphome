@@ -6,7 +6,7 @@
 
 substitutions:
   device_sn: "2"
-  device_lc: 4b417a
+  device_lc: "4b417a"
   wifi_mac: "cc:50:e3:4b:41:7a"
   heartbeat: 0
   battery_offset: "0.0"
