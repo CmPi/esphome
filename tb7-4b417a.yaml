@@ -11,7 +11,7 @@ substitutions:
   wifi_mac: "cc:50:e3:4b:41:7a"
   heartbeat: 1
   battery_offset: "0.0"
- # wifi      
+  # wifi      
   host16: 62   
 
 packages:
