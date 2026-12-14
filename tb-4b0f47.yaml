@@ -5,9 +5,9 @@
 #
 
 substitutions:
-  device_fn: "1"
+  device_sn: "1"
   device_lc: 4b0f47
-  wifi_mac: "BC:DD:C2:44:06:8F"
+  wifi_mac: "cc:50:e3:4b:0f:47"
   heartbeat: "true"
   battery_offset: "0.0"  
   host16: 61
