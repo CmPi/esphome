@@ -8,7 +8,8 @@ substitutions:
   device_fn: "2"
   device_lc: 4b417a
   wifi_mac: ""
-  config_version: "0.1.358.19.10"
+  heartbeat: "true"
+  battery_offset: "0.0"
   host16: 62   
 
 packages:
