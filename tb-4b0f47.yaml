@@ -11,7 +11,8 @@ substitutions:
   heartbeat: 0
   battery_offset: "0.0"  
   host16: 61
-    
+
+
 packages:
   - !include board/trigboard.yaml  
   - !include app/trigboard_v7.yaml            
