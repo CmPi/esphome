@@ -19,7 +19,6 @@ substitutions:
       input: true
       pullup: true
 
-
 packages:
   - !include board/trigboard_v7.yaml  
   - !include app/trigboard_v7.yaml            
