@@ -2,13 +2,14 @@
 # @file tb-4b417a.yaml
 # @brief Specific Configuration
 # @author CmPi <github.com/CmPi>
+# @date 14/12/2026 Creation
 #
 
 substitutions:
   device_sn: "2"
   device_lc: "4b417a"
   wifi_mac: "cc:50:e3:4b:41:7a"
-  heartbeat: 0
+  heartbeat: 1
   battery_offset: "0.0"
   host16: 62   
 
