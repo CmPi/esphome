@@ -11,13 +11,14 @@ substitutions:
   wifi_mac: "cc:50:e3:4b:0f:47"
   heartbeat: 1
   battery_offset: "0.0"  
-  host16: 61
   # required by trigboard.2n7000.yaml
   state_pin: 
     number: 13
     mode:
       input: true
       pullup: true
+  # wifi      
+  host16: 61
 
 packages:
   - !include board/trigboard_v7.yaml  
