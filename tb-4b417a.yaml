@@ -12,6 +12,7 @@ substitutions:
   battery_offset: "0.0"
   host16: 62   
 
+
 packages:
   - !include board/trigboard.yaml  
   - !include app/trigboard_v7.yaml            
