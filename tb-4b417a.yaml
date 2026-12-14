@@ -5,13 +5,15 @@
 #
 
 substitutions:
-  device_fn: "Trigboard 2"
+  device_fn: "2"
   device_lc: 4b417a
+  wifi_mac: ""
   config_version: "0.1.358.19.10"
   host16: 62   
+
 packages:
   - !include board/trigboard.yaml  
-  - !include app/trigboard.yaml            
+  - !include app/trigboard_v7.yaml            
 
 # Processor: ESP8266EX
 # Features: Wi-Fi, 160MHz
