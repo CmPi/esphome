@@ -3,6 +3,7 @@
 # @brief Specific Configuration
 # @author CmPi <github.com/CmPi>
 #
+#
 
 substitutions:
   device_fn: "Trigboard 1"
