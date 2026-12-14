@@ -8,7 +8,7 @@ substitutions:
   device_sn: "2"
   device_lc: 4b417a
   wifi_mac: ""
-  heartbeat: "true"
+  heartbeat: 0
   battery_offset: "0.0"
   host16: 62   
 
