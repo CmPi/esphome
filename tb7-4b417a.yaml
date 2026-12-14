@@ -17,7 +17,6 @@ packages:
   - !include board/trigboard_v7.yaml  
   - !include app/trigboard_v7.yaml            
 
-
 #
 # Processor: ESP8266EX
 # Features: Wi-Fi, 160MHz
