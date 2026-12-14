@@ -1,0 +1,24 @@
+#
+# @file board/mini-tv.yaml
+# @brief 
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-11
+#
+
+substitutions:
+  # Processor variant
+  soc_type: "ESP32C3"
+  detected_flash_size: 16MB
+  suggested_board: esp32-c3-devkitm-1
+  # status LED GPIO (required by package/status_led.yaml)
+  status_led_pin: GPIO11 
+  # display
+  bw_only: false
+  bl_supported: 'false'
+  real_width: '128'
+  real_height: '128'  
+  # the very bottom rows are not visible on this screen
+  np_bar_margin: "2"
+  # pages and menus
+  bs_select_gpio: GPIO09
+  bs_next_gpio: GPIO10

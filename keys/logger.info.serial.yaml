@@ -1,2 +1,3 @@
 # .logger.info.serial.yaml
 level: INFO
+baud_rate: 74880

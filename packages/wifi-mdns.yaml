@@ -21,7 +21,7 @@ globals:
 
 wifi:
   id: n_main
-  reboot_timeout: 24h
+  # reboot_timeout: 24h
   fast_connect: 
     enabled: true
   min_auth_mode: WPA  

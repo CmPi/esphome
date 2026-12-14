@@ -8,18 +8,14 @@
 substitutions:
   device_fn: "Spanish keyboard"
   # LED
-  status_led_gpio: GPIO25
+  status_led_pin: GPIO25
   device_type: "bt-kb-es"
   # wifi
   host_name: "${device_type}-${device_lc}" # 3+1+2+1+6
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  config_version: "1.1.340.0"
-  # secret values
-  webe_api: !secret webe_api
-  webe_usrm: !secret webe_usrm    
-  webe_key: !secret webe_key
+  config_version: "1.2026.345.0"
 
 esp32:
   board: esp32dev

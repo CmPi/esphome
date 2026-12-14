@@ -19,7 +19,7 @@ substitutions:
   hardware_sn: "pow"
   suggested_board: esp01_1m
   soc_type: "ESP8266"
-  status_led_gpio:
+  status_led_pin:
     number: GPIO15
   relay_pin:
     number: GPIO12

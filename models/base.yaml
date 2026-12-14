@@ -30,9 +30,6 @@ packages:
   - !include ../packages/esphome.dio.yaml
   - !include ../packages/wifi-mdns-dhcp.yaml
   - !include ../packages/api-ota.yaml    
-  - !include ../packages/min-info.yaml
-  - !include ../packages/net-info.yaml
-  - !include ../packages/webe.yaml  
 
 script:
   - id: !extend cmd_on_wifi_connect

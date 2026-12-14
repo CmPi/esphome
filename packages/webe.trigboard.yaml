@@ -1,0 +1,128 @@
+#
+# @file packages/webe.trigboard.yaml - webe reporting for trigBoard
+# @brief Same protocol and token mechanism as webe.yaml, for a board that is
+#        powered off between wakes (no interval, no uptime, one report per wake).
+# @notes
+#  -Needs: substitutions soc_type, device_type, config_version
+#          wifi: with id n_main, and sensors with id battery and rssi
+
+substitutions:
+  webe_app: "myHomLab"
+  webe_api: !secret webe_api
+  webe_usrm: !secret webe_usrm
+  webe_key: !secret webe_key
+  
+esp8266:
+  restore_from_flash: true      # without this the token is lost at power off
+
+preferences:
+  flash_write_interval: 100ms
+
+globals:
+  - id: g_webe_status
+    type: int
+    initial_value: "0"
+
+http_request:
+  useragent: "${webe_app}"
+  verify_ssl: false
+  tls_buffer_size_rx: 4096
+  timeout: 6s
+
+text:
+  - platform: template
+    id: t_webe_token
+    name: "Access token"
+    internal: true
+    mode: password
+    max_length: 32
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+
+script:
+  # Call this one: script.execute + script.wait. cmd is "state" or "alive".
+  - id: webe_report
+    parameters:
+      cmd: string
+    then:
+      - if:
+          condition:
+            lambda: "return id(t_webe_token).state.empty();"
+          then:          # first wake: log in and get a token
+            - script.execute: { id: webe_post, cmd: "start", usrm: !secret webe_usrm, usrk: !secret webe_key }
+            - script.wait: webe_post
+      - script.execute: { id: webe_post, cmd: !lambda "return cmd;", usrm: !secret webe_usrm, usrk: !secret webe_key }
+      - script.wait: webe_post
+      - if:
+          condition:
+            lambda: "return id(g_webe_status) == 401 || id(g_webe_status) == 403;"
+          then:          # token refused: get a new one and send again, once
+            - text.set: { id: t_webe_token, value: "" }
+            - script.execute: { id: webe_post, cmd: "start", usrm: !secret webe_usrm, usrk: !secret webe_key }
+            - script.wait: webe_post
+            - script.execute: { id: webe_post, cmd: !lambda "return cmd;", usrm: !secret webe_usrm, usrk: !secret webe_key }
+            - script.wait: webe_post
+
+  - id: webe_post
+    parameters:
+      cmd: string
+      usrm: string
+      usrk: string
+    then:
+      - lambda: "id(g_webe_status) = 0;"
+      - http_request.post:
+          url: "${webe_api}"
+          request_headers:
+            Content-Type: application/json
+          json: |-
+            root["app"] = "${webe_app}";
+            root["cmd"] = cmd;
+            root["fm"] = App.get_name();
+            root["parent"] = "esphome";
+            root["soc"] = "${soc_type}";
+            root["kind"] = "${soc_type}";
+            root["type"] = "${device_type}";
+            root["name"] = App.get_friendly_name();
+            char mac_buf[18];
+            esphome::get_mac_address_pretty_into_buffer(mac_buf);
+            root["wifi"]["mac"] = std::string(mac_buf);
+            auto ips = id(n_main).get_ip_addresses();
+            char ip_buf[40];
+            ips[0].str_to(ip_buf);
+            root["wifi"]["ip"] = std::string(ip_buf);
+            char ssid_buf[33];
+            esphome::wifi::global_wifi_component->wifi_ssid_to(ssid_buf);
+            root["wifi"]["ssid"] = std::string(ssid_buf);
+            root["wifi"]["rssi"] = id(s_rssi).state;
+            root["versions"]["config"] = "${config_version}";
+            root["battery"] = id(battery).state;
+            if (cmd == "state") {
+              root["domain"] = "binary_sensor";
+              root["sensor"] = "trigger";
+              root["value"] = 1;
+            }
+            std::string tok = id(t_webe_token).state;
+            if (cmd != "start" && !tok.empty()) {
+              root["token"] = tok;
+            } else {
+              root["usrm"] = usrm;
+              root["key"] = usrk;
+            }
+          capture_response: true
+          on_response:
+            then:
+              - lambda: |-
+                  id(g_webe_status) = response->status_code;
+                  if (response->status_code == 200) {
+                    json::parse_json(body, [](JsonObject root) -> bool {
+                      if (root["token"].is<const char*>()) {
+                        id(t_webe_token).make_call()
+                          .set_value(root["token"].as<std::string>()).perform();
+                      }
+                      return true;
+                    });
+                  }
+          on_error:
+            then:
+              - logger.log: "webe request failed"

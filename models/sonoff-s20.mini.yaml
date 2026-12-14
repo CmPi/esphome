@@ -16,7 +16,7 @@ substitutions:
   host_name: "${device_type}-${device_lc}" # 5+1+6 = 10
   pwr_mode: NONE
   pwr_val: 18dB
-  status_led_gpio: GPIO13  # used by status_led package
+  status_led_pin: GPIO13  # used by status_led package
   # version
   config_version: "0.2.340.0"
   # secret values
@@ -28,7 +28,7 @@ packages:
   - !include ../packages/esphome.esp8266.s20.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api.yaml    
-  - !include ../packages/status.led.yaml # do not forget to define status_led_gpio in substitutions
+  - !include ../packages/status.led.yaml # do not forget to define status_led_pin in substitutions
   - !include ../packages/webe.mini.yaml
 
 binary_sensor:

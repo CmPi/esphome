@@ -16,7 +16,7 @@ substitutions:
   hardware_sn: "s20"
   suggested_board: esp01_1m
   soc_type: "ESP8266"
-  status_led_gpio:
+  status_led_pin:
     number: GPIO13
     inverted: true
   relay_pin:

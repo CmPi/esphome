@@ -6,7 +6,7 @@
 # @date update 2026-12-08 hidden from Home Assistant, no log line per blink
 #
 # substitutions to be defined before including this package:
-#  - status_led_gpio: GPIO pin of the status LED
+#  - status_led_pin: GPIO pin of the status LED
 #
 # Only the "Identify" button is sent to Home Assistant. Blinking drives
 # the GPIO output directly: output actions write no log line and save no
@@ -15,7 +15,7 @@
 
 output:
   - platform: gpio
-    pin: ${status_led_gpio}   # GPIO21, or a block with number / inverted
+    pin: ${status_led_pin}   # GPIO21, or a block with number / inverted
     id: o_led
 
 button:
@@ -25,7 +25,7 @@ button:
     device_class: identify
     entity_category: config
     on_press:
-      - script.execute: status_led_blinkx3
+      - script.execute: cmd_status_led_blinkx3
 
 globals:
   # Rhythm of the current status blinking, 0 = not blinking (led_off).
@@ -43,7 +43,7 @@ script:
   # Identify: blink 3 times, then go back to the status blinking, or to
   # led_off (which apps may extend, e.g. to show the relay state).
   # Pressed again while running: starts over, still resumes afterwards.
-  - id: status_led_blinkx3
+  - id: cmd_status_led_blinkx3
     mode: restart  # Restart if triggered while already running
     then:
       - script.stop: led_blink    # pauses it; g_led_*_ms are kept

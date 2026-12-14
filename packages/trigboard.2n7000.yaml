@@ -1,0 +1,80 @@
+#
+# door_state.yaml - ajoute door_state (open / closed / unknown) au trigBoard muni optionnellement d'un 2N7000
+# Package additionnel : ne modifie pas les scripts existants, il les complete.
+#
+# Utilise : substitutions host_name et device_fn, scripts report,
+#           register_discovery et awake_limit
+
+substitutions:
+  reed_sense: "true"   # "false" : pas d'entree reed, l'etat apres 120 s est toujours "unknown"
+                       # "true"  : 2e contact reed cable entre reed_gpio et GND (ferme = porte fermee)
+  reed_gpio: 13        # un transistor sur GPIO13 permet de savoir si le contact est toujours ouvert ou a été refermé
+  reed_duration: 120s  # après 120s, on abandonne et on s'éteint sans connaitre l'état de la porte
+
+binary_sensor:
+  - id: bs_state
+    platform: gpio
+    internal: true
+    pin: ${state_pin}
+    filters:
+      - delayed_on: 50ms
+      - delayed_off: 50ms
+
+script:
+  - id: !extend report
+    then:
+      - script.execute: cmd_door_report
+      - script.wait: cmd_door_report
+  - id: cmd_door_report
+    then:
+      - if:
+          condition:
+            mqtt.connected:
+          then:
+            - if:
+                condition:
+                  lambda: "return id(g_external_wake);"
+                then:
+                  # c'est un réveil par ouverture du contact sec
+                  - output.turn_on: o_led
+                  - mqtt.publish:
+                      topic: trigboard/${host_name}/door_state
+                      payload: "open"
+                      qos: 1
+                      retain: true
+                  - output.turn_off: o_led
+                  - wait_until:
+                      condition:
+                        binary_sensor.is_off: bs_state
+                      timeout: ${reed_duration}
+                  - output.turn_on: o_led
+                  - mqtt.publish:
+                      topic: trigboard/${host_name}/door_state
+                      payload: !lambda |-
+                        return id(bs_state).state
+                          ? std::string("unknown")
+                          : std::string("closed");
+                      qos: 1
+                      retain: true
+                  - output.turn_off: o_led
+                  - delay: 300ms
+                else:
+                  # c'est un réveil périodique : corrige l'état si la porte est refermée
+                  - if:
+                      condition:
+                        lambda: |-
+                          return ${reed_sense} && !id(bs_state).state;
+                      then:
+                        - mqtt.publish:
+                            topic: trigboard/${host_name}/door_state
+                            payload: "closed"
+                            qos: 1
+                            retain: true
+  - id: !extend register_discovery
+    then:
+      - delay: 200ms
+      - mqtt.publish:
+          topic: homeassistant/sensor/${host_name}/door_state/config
+          payload: '{"name":"Door state","unique_id":"${host_name}_door_state","state_topic":"trigboard/${host_name}/door_state","device_class":"enum","options":["open","closed","unknown"],"device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"KD Circuits","model":"trigBoard V7"}}'
+          qos: 1
+          retain: true

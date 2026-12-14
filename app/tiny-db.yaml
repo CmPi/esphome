@@ -5,15 +5,11 @@
 # @date creation 2026-01-02
 # @date update 2026-10-17 added sendspin support
 #
-# Version 1.x.x Display management and menu
-#         2.x.x Added sendspin support
-# Years   x.1.x 2024
-#         x.x.X Day of the year (DOY)
 
 substitutions:
   device_type: "tiny-db"
   # wifi
-  host_name: "myt-${device_lc}"
+  host_name: "mhl-${device_lc}"
   pwr_mode: LIGHT
   pwr_val: 18dB
   # display
@@ -24,7 +20,7 @@ substitutions:
   # pages and menus
   bs_select_gpio: GPIO00
   bs_next_gpio: GPIO35
-  config_version: "2.3.339.0"
+  config_version: "2.2026.345.0"
   # "Now playing" fonts: larger on the 240x135 screen
   np_title_font: "f_big_24"
   np_title_w: "12"

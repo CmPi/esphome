@@ -13,27 +13,11 @@
 substitutions:
   device_type: "mini-tv"
   # wifi
-  host_name: "myl-${device_lc}"
+  host_name: "mhl-${device_lc}"
   pwr_mode: NONE
   pwr_val: 18dB
-  # display
-  bw_only: false
-  bl_supported: 'false'
-  real_width: '128'
-  real_height: '128'  
-  # the very bottom rows are not visible on this screen
-  np_bar_margin: "2"
-  # pages and menus
-  bs_select_gpio: GPIO09
-  bs_next_gpio: GPIO10
-  # status LED GPIO (required by package/status_led.yaml)
-  status_led_gpio: GPIO11 
   # version
-  config_version: "2.2.339.1"
-  # secrets
-  webe_api: !secret webe_api
-  webe_usrm: !secret webe_usrm    
-  webe_key: !secret webe_key
+  config_version: "2.2026.345.0"
 
 esp32:
   board: esp32-c3-devkitm-1
@@ -51,6 +35,7 @@ packages:
   - !include ../packages/esphome.dio.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api.yaml    
+  - !include ../packages/core.yaml              # first: defines the hooks
   # status - a led and a display 
   - !include ../packages/status.led.yaml
   - !include ../packages/status.text.yaml

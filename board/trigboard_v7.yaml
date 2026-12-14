@@ -1,0 +1,16 @@
+#
+# @file board/trigbaord.yaml
+# @brief Specific Configuration
+# @author CmPi <github.com/CmPi>
+#
+
+substitutions:
+  hardware_fn: "Trigboard V7"
+  hardware_sn: "tb7"
+  soc_type: "ESP8266"
+  detected_flash_size: 4MB
+  status_led_pin: 
+    number: GPIO0
+    inverted: true
+  awake_pin: GPIO16
+  power_off_pin: GPIO15

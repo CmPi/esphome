@@ -25,7 +25,7 @@ packages:
   - !include ../packages/wifi-mdns-dhcp.yaml
   - !include ../packages/api-ota.yaml    
   - !include ../packages/min-info.yaml
-#  - !include ../packages/status.led.yaml # do not forget to define status_led_gpio in substitutions
+#  - !include ../packages/status.led.yaml # do not forget to define status_led_pin in substitutions
   - !include ../packages/webe.yaml
 
 # PLATFORMS

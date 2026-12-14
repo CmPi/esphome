@@ -24,4 +24,4 @@ substitutions:
   soc_type: "esp8266"
   detected_flash_size: 4MB
 
-  status_led_gpio: GPIO02  # used by status_led package
+  status_led_pin: GPIO02  # used by status_led package

@@ -10,17 +10,13 @@
 
 substitutions:
   device_fn: "Sendspin player ${device_sn}"
-  device_type: "s-player"
+  device_type: "mhl-plyr"
   # wifi 
   host_name: "${device_type}-${device_lc}" # 8+1+6 <= 15
   pwr_mode: NONE
   pwr_val: 19dB
   # version
   config_version: "1.2026.345.0"
-  # secret values
-  webe_api: !secret webe_api
-  webe_usrm: !secret webe_usrm    
-  webe_key: !secret webe_key
 
 esp32:
   variant: ${soc_type} 

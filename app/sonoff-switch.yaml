@@ -4,7 +4,7 @@
 # @author CmPi <github.com/CmPi>
 #
 # Needs from the board file: hardware_sn, relay_pin, button_pin,
-#                            status_led_gpio, suggested_board
+#                            status_led_pin, suggested_board
 # Needs from the device file: device_sn, device_lc, host16
 #
 # Turning the relay off:
@@ -31,11 +31,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  config_version: "2.2.343.4" 
-  # secret values
-  webe_api: !secret webe_api
-  webe_usrm: !secret webe_usrm
-  webe_key: !secret webe_key
+  config_version: "2.2026.345.5" 
 
 packages:
   - !include ../packages/core.yaml              # first: defines the hooks

@@ -1,21 +1,20 @@
-##
+#
 # @file status_led.yaml
 # @brief Package to manage a status LED
 # @author CmPi <github.com/CmPi>
 #
 
 output:
-  - platform: gpio
-    pin:
-      number: ${status_led_gpio}
-    id: o_led   
-
+  - id: o_led
+    platform: gpio
+    pin: ${status_led_pin}
+       
 button:
-  - platform: template
+  - id: b_status_led_blinkx3
+    platform: template
     name: "Blink 3 times Status LED"
-    id: b_status_led_blinkx3
     on_press:
-      - script.execute: status_led_blinkx3    
+      - script.execute: cmd_status_led_blinkx3    
 
 light:
   - id: l_led
@@ -27,8 +26,8 @@ light:
     restore_mode: ALWAYS_OFF
 
 switch:
-  - platform: template
-    id: s_status
+  - id: s_status
+    platform: template
     name: "Status LED"
     icon: mdi:led-on
     restore_mode: RESTORE_DEFAULT_OFF
@@ -41,7 +40,7 @@ switch:
 
 script:
   # Make the status LED blink 3 times.
-  - id: status_led_blinkx3
+  - id: cmd_status_led_blinkx3
     mode: restart  # Restart if triggered while already running
     then:
       - repeat:

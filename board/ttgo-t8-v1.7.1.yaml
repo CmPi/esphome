@@ -35,7 +35,7 @@ substitutions:
   detected_flash_size: 16MB
   detected_psram_size: 4MB
   # User LED
-  status_led_gpio: GPIO21
+  status_led_pin: GPIO21
   # Buttons
   button_boot_gpio: GPIO0
   button_reset: EN         # not addressable as a GPIO.
