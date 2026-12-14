@@ -12,6 +12,13 @@ substitutions:
   heartbeat: 1
   battery_offset: "0.0"  
   host16: 61
+  # required by trigboard.2n7000.yaml
+  state_pin: 
+    number: 13
+    mode:
+      input: true
+      pullup: true
+
 
 packages:
   - !include board/trigboard_v7.yaml  
