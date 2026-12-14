@@ -46,3 +46,16 @@ packages:
 # 	CE:50:E3:4B:41:7A
 # Station MAC
 # CC:50:E3:4B:41:7A
+
+
+
+# start detect chip...please wait
+# chip sync ...
+# Chip is ESP8266EX
+# Features: Wi-Fi, 160MHz
+# Crystal is 26MHz
+# MAC: cc50e34b417a
+# Manufacturer: 1c
+# Device: 3016
+# Status value: 0x0002
+# Detected flash size: 4MB
