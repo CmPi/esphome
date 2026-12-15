@@ -1,7 +1,8 @@
 #
 # @file board/trigbaord.yaml
-# @brief Specific Configuration
+# @brief As built Trigboard V7 characteristics
 # @author CmPi <github.com/CmPi>
+# @date 14/12/2026 Creation
 #
 
 substitutions:

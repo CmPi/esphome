@@ -1,8 +1,9 @@
 #
-# @file status_led.yaml
+# @file packages/light.led.yaml
 # @brief Package to manage a status LED
 # @author CmPi <github.com/CmPi>
 #
+# status_led_pin, board dependent, is defined before inclusion
 
 output:
   - id: o_led
@@ -50,4 +51,52 @@ script:
             - delay: 100ms
             - light.turn_off: l_led
             - delay: 150ms           
-            
+  # Blink fast
+  - id: cmd_blink_two_hz
+    mode: restart
+    then:
+      - script.stop: cmd_blink_one_hz
+      - script.stop: cmd_blink_half_hz
+      - while:
+          condition:
+            lambda: return true;
+          then:
+            - light.turn_on: l_led
+            - delay: 200ms
+            - light.turn_off: l_led
+            - delay: 300ms
+  # Blink standard
+  - id: cmd_blink_one_hz
+    mode: restart
+    then:
+      - script.stop: cmd_blink_two_hz
+      - script.stop: cmd_blink_half_hz
+      - while:
+          condition:
+            lambda: return true;
+          then:
+            - light.turn_on: l_led
+            - delay: 200ms
+            - light.turn_off: l_led
+            - delay: 800ms
+  # Blink slowly
+  - id: cmd_blink_half_hz
+    mode: restart
+    then:
+      - script.stop: cmd_blink_one_hz
+      - script.stop: cmd_blink_two_hz
+      - while:
+          condition:
+            lambda: return true;
+          then:
+            - light.turn_on: l_led
+            - delay: 200ms
+            - light.turn_off: l_led
+            - delay: 1800ms
+  # stop any running script and turn_off the led          
+  - id: cmd_status_led_off
+    then:
+      - script.stop: cmd_blink_half_hz
+      - script.stop: cmd_blink_one_hz
+      - script.stop: cmd_blink_two_hz
+      - light.turn_off: l_led

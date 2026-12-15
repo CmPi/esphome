@@ -96,7 +96,7 @@ script:
             root["wifi"]["ssid"] = std::string(ssid_buf);
             root["wifi"]["rssi"] = id(s_rssi).state;
             root["versions"]["config"] = "${config_version}";
-            root["battery"] = id(battery).state;
+            root["battery"] = id(s_battery).state;
             if (cmd == "state") {
               root["domain"] = "binary_sensor";
               root["sensor"] = "trigger";

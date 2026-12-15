@@ -3,7 +3,7 @@
 # Package additionnel : ne modifie pas les scripts existants, il les complete.
 #
 # Utilise : substitutions host_name et device_fn, scripts report,
-#           register_discovery et awake_limit
+#           cmd_register_discovery et cmd_awake_limit
 
 substitutions:
   reed_sense: "true"   # "false" : pas d'entree reed, l'etat apres 120 s est toujours "unknown"
@@ -70,11 +70,11 @@ script:
                             payload: "closed"
                             qos: 1
                             retain: true
-  - id: !extend register_discovery
+  - id: !extend cmd_register_discovery
     then:
       - delay: 200ms
       - mqtt.publish:
           topic: homeassistant/sensor/${host_name}/door_state/config
-          payload: '{"name":"Door state","unique_id":"${host_name}_door_state","state_topic":"trigboard/${host_name}/door_state","device_class":"enum","options":["open","closed","unknown"],"device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"KD Circuits","model":"trigBoard V7"}}'
+          payload: '{"name":"Door state","unique_id":"${host_name}_door_state","state_topic":"trigboard/${host_name}/door_state","device_class":"enum","options":["open","closed","unknown"],"device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"${diy_manufacturer}","model":"${diy_model}"}}'
           qos: 1
           retain: true

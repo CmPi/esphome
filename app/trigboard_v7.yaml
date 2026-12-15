@@ -14,7 +14,7 @@
 
 substitutions:
   device_fn: "Trigboard ${device_sn}"
-  heartbeat: 1                # "true" = also report on every hourly timer wake
+  heartbeat: 1                # 0|1 - 1 = also report on every hourly timer wake
   battery_low_volts: "3.4"
   battery_offset: "0.0"       # volts, to calibrate each board with a multimeter
   maintenance_time: "5min"
@@ -25,8 +25,9 @@ substitutions:
   webe_app: "myHomLab"
   # secret values
   webe_api: !secret webe_api
-  webe_usrm: !secret webe_usrm    
-  webe_key: !secret webe_key    
+  # MQTT
+  diy_manufacturer: "CmPi"
+  diy_model: "Trigboard"
 
 esphome:
   name: ${host_name}
@@ -67,15 +68,18 @@ globals:
   - id: g_external_wake
     type: bool
     initial_value: "false"
-  - id: payload
+    restore_value: no
+  - id: g_payload
     type: std::string
+    initial_value: ""
+    restore_value: no
   - id: g_stay_awake
     type: bool
     initial_value: "false"
+    restore_value: no
 
 packages:
   - !include ../packages/api-ota.mini.yaml   
-# - !include ../packages/webe.trigboard.yaml
   - !include ../packages/light.led.yaml   
 
 wifi:
@@ -88,7 +92,7 @@ wifi:
   # A static IP saves 1-2 s of battery per wake. Uncomment and adapt:
   # manual_ip:
   #   static_ip: ${static_ip}
-  #   gateway: 192.168.1.1
+  #   gateway: 192.168.0.1
   #   subnet: 255.255.255.0
   #   dns1: 192.168.1.1
 
@@ -120,14 +124,14 @@ mqtt:
 output:
   - platform: gpio
     pin: ${power_off_pin}
-    id: done_pin
+    id: o_done_pin
 
 sensor:
-  - platform: adc
+  - id: s_battery
+    platform: adc
     pin: A0
-    id: battery
-    # internal: true
-    # update_interval: never
+    internal: true
+    update_interval: never
     accuracy_decimals: 2
     filters:
       # Same conversion as the original V7 sketch (x is 0..1 V here)
@@ -142,28 +146,29 @@ sensor:
 script:
   - id: cmd_main_cycle
     then:
-      - output.turn_on: o_led
-      - component.update: battery
+      # start with 1 Hz blinking
+      - script.execute: cmd_blink_one_hz
+      - component.update: s_battery
       - delay: 50ms
       - if:
           condition:
             lambda: |-
               return id(g_external_wake) || ${heartbeat} ||
-                     id(battery).state < ${battery_low_volts};
+                     id(s_battery).state < ${battery_low_volts};
           then:
-            - script.execute: awake_limit
+            - script.execute: cmd_awake_limit
             - script.execute: report
             - script.wait: report
-            - script.stop: awake_limit
-      - script.execute: power_off
+            - script.stop: cmd_awake_limit
+      - script.execute: cmd_power_off
 
   # Safety net: never drain the battery if the network or server hangs.
-  - id: awake_limit
+  - id: cmd_awake_limit
     then:
       - delay: 60s
       - logger.log: "Awake too long, forcing power off"
       - script.stop: report
-      - script.execute: power_off
+      - script.execute: cmd_power_off
 
   - id: report
     then:
@@ -182,7 +187,7 @@ script:
                 timeout: 4s
             - component.update: s_rssi
             - lambda: |-
-                const bool low = id(battery).state < ${battery_low_volts};
+                const bool low = id(s_battery).state < ${battery_low_volts};
                 const char *event = id(g_external_wake) ? "trigger"
                                     : low             ? "low_battery"
                                                       : "heartbeat";
@@ -194,36 +199,38 @@ script:
                 snprintf(buf, sizeof(buf),
                          "{\"app\":\"myHomLab\", \"fm\":\"${host_name}\",\"cmd\":\"%s\",\"battery\":%.2f,"
                          "\"battery_low\":%s,\"wifi\":{\"rssi\":%.0f,\"ip\":\"%s\",\"mac\":\"%s\"},"
-                         "\"versions\":{\"app\":\"${config_version}\"},\"usrm\":\"${webe_usrm}\",\"usrk\":\"${webe_key}\"}",
-                         event, id(battery).state, low ? "true" : "false",
+                         "\"versions\":{\"app\":\"${config_version}\"}}",
+                         event, id(s_battery).state, low ? "true" : "false",
                          id(s_rssi).state, ip, mac);
-                id(payload) = buf;
+                id(g_payload) = buf;
             # LAN first: it is fast and does not depend on the internet
             - if:
                 condition:
                   mqtt.connected:
                 then:
-#                 - script.execute: register_discovery
+#                 - script.execute: cmd_register_discovery
+#                 - script.wait: cmd_register_discovery
                   - mqtt.publish:
                       topic: trigboard/${host_name}/maintenance
                       payload: "OFF"
                       retain: true
-                  - mqtt.publish:
-                      topic: trigboard/${host_name}/event
-                      payload: !lambda return id(payload);
-                      qos: 1
-                  - mqtt.publish:
-                      topic: trigboard/${host_name}/last
-                      payload: !lambda return id(payload);
-                      qos: 1
-                      retain: true
+                  # - mqtt.publish:
+                  #     topic: trigboard/${host_name}/event
+                  #     payload: !lambda return id(g_payload);
+                  #     qos: 1
+                  # - mqtt.publish:
+                  #     topic: trigboard/${host_name}/last
+                  #     payload: !lambda return id(g_payload);
+                  #     qos: 1
+                  #     retain: true
 
             - http_request.post:
                 url: !secret webe_api
                 request_headers:
                   Content-Type: application/json
-                  Authorization: !secret webe_key
-                body: !lambda return id(payload);
+                  X-usrm: !secret webe_usrm
+                  X-usrk: !secret webe_key
+                body: !lambda return id(g_payload);
                 capture_response: false
                 on_response:
                   then:
@@ -237,98 +244,101 @@ script:
             # leave time for MQTT to flush and retained messages to arrive
             - delay: 500ms
 
-  - id: power_off
+  - id: cmd_power_off
     then:
       - if:
           condition:
             lambda: return id(g_stay_awake);
           then:
-            - script.execute: maintenance
+            - script.execute: cmd_maintenance
           else:
             - output.turn_off: o_led
             # Power normally disappears during this loop
             - repeat:
                 count: 10
                 then:
-                  - output.turn_on: done_pin
+                  - output.turn_on: o_done_pin
                   - delay: 100ms
-                  - output.turn_off: done_pin
+                  - output.turn_off: o_done_pin
                   - delay: 100ms
             # Still alive: the wake button is being held (or USB power)
             - if:
                 condition:
+                  # to be confirmed - never managed to activate maintenance mode
                   lambda: return digitalRead(16) == LOW;
                 then:
-                  - script.execute: maintenance
+                  - script.execute: cmd_maintenance
                 else:
                   - while:
                       condition:
                         lambda: return true;
                       then:
-                        - output.turn_on: done_pin
+                        - output.turn_on: o_done_pin
                         - delay: 5s
-                        - output.turn_off: done_pin
+                        - output.turn_off: o_done_pin
                         - delay: 5s
 
   # Home Assistant MQTT discovery. Retained on the broker, so it only has to be
   # sent in maintenance mode, not on every wake (saves battery).
-  - id: register_discovery
+  - id: cmd_register_discovery
     then:
       - mqtt.publish:
           topic: homeassistant/sensor/${host_name}/battery/config
-          payload: '{"name":"Battery voltage","unique_id":"${host_name}_battery","state_topic":"trigboard/${host_name}/last","value_template":"{{ value_json.battery }}","device_class":"voltage","unit_of_measurement":"V","state_class":"measurement","device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"KD Circuits","model":"trigBoard V7"}}'
+          payload: '{"name":"Battery voltage","unique_id":"${host_name}_battery","state_topic":"trigboard/${host_name}/last","value_template":"{{ value_json.battery }}","device_class":"voltage","unit_of_measurement":"V","state_class":"measurement","device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"${diy_manufacturer}","model":"${diy_model}"}}'
           qos: 1
           retain: true
       - delay: 100ms
       - mqtt.publish:
           topic: homeassistant/binary_sensor/${host_name}/battery_low/config
-          payload: '{"name":"Battery low","unique_id":"${host_name}_battery_low","state_topic":"trigboard/${host_name}/last","value_template":"{{ ''ON'' if value_json.battery_low else ''OFF'' }}","device_class":"battery","device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"KD Circuits","model":"trigBoard V7"}}'
+          payload: '{"name":"Battery low","unique_id":"${host_name}_battery_low","state_topic":"trigboard/${host_name}/last","value_template":"{{ ''ON'' if value_json.battery_low else ''OFF'' }}","device_class":"battery","device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"${diy_manufacturer}","model":"${diy_model}"}}'
           qos: 1
           retain: true
       - delay: 100ms
+      # network
       - mqtt.publish:
           topic: homeassistant/sensor/${host_name}/rssi/config
-          payload: '{"name":"WiFi signal","unique_id":"${host_name}_rssi","state_topic":"trigboard/${host_name}/last","value_template":"{{ value_json.wifi.rssi }}","device_class":"signal_strength","unit_of_measurement":"dBm","entity_category":"diagnostic","device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"KD Circuits","model":"trigBoard V7"}}'
+          payload: '{"name":"WiFi signal","unique_id":"${host_name}_rssi","state_topic":"trigboard/${host_name}/last","value_template":"{{ value_json.wifi.rssi }}","device_class":"signal_strength","unit_of_measurement":"dBm","entity_category":"diagnostic","device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"${diy_manufacturer}","model":"${diy_model}"}}'
           qos: 1
           retain: true
       - delay: 100ms
       - mqtt.publish:
           topic: homeassistant/sensor/${host_name}/ip/config
-          payload: '{"name":"IP address","unique_id":"${host_name}_ip","state_topic":"trigboard/${host_name}/last","value_template":"{{ value_json.wifi.ip }}","entity_category":"diagnostic","device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"KD Circuits","model":"trigBoard V7"}}'
+          payload: '{"name":"IP address","unique_id":"${host_name}_ip","state_topic":"trigboard/${host_name}/last","value_template":"{{ value_json.wifi.ip }}","entity_category":"diagnostic","device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"${diy_manufacturer}","model":"${diy_model}"}}'
           qos: 1
           retain: true
       - delay: 100ms
       - mqtt.publish:
           topic: homeassistant/sensor/${host_name}/mac/config
-          payload: '{"name":"MAC address","unique_id":"${host_name}_mac","state_topic":"trigboard/${host_name}/last","value_template":"{{ value_json.wifi.mac }}","entity_category":"diagnostic","device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"KD Circuits","model":"trigBoard V7"}}'
+          payload: '{"name":"MAC address","unique_id":"${host_name}_mac","state_topic":"trigboard/${host_name}/last","value_template":"{{ value_json.wifi.mac }}","entity_category":"diagnostic","device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"${diy_manufacturer}","model":"${diy_model}"}}'
           qos: 1
           retain: true
       - delay: 100ms
-                   
       - mqtt.publish:
           topic: homeassistant/event/${host_name}/event/config
-          payload: '{"name":"Event","unique_id":"${host_name}_event","state_topic":"trigboard/${host_name}/event","value_template":"{{ {''event_type'': value_json.event} | tojson }}","event_types":["trigger","low_battery","heartbeat"],"device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"KD Circuits","model":"trigBoard V7"}}'
+          payload: '{"name":"Event","unique_id":"${host_name}_event","state_topic":"trigboard/${host_name}/event","value_template":"{{ {''event_type'': value_json.cmd} | tojson }}","event_types":["trigger","low_battery","heartbeat"],"device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"${diy_manufacturer}","model":"${diy_model}"}}'
           qos: 1
           retain: true
       - delay: 100ms
       - mqtt.publish:
           topic: homeassistant/switch/${host_name}/maintenance_request/config
-          payload: '{"name":"Maintenance request","unique_id":"${host_name}_maintenance_request","command_topic":"trigboard/${host_name}/stay_awake","state_topic":"trigboard/${host_name}/stay_awake","payload_on":"ON","payload_off":"OFF","retain":true,"entity_category":"config","device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"KD Circuits","model":"trigBoard V7"}}'
+          payload: '{"name":"Maintenance request","unique_id":"${host_name}_maintenance_request","command_topic":"trigboard/${host_name}/stay_awake","state_topic":"trigboard/${host_name}/stay_awake","payload_on":"ON","payload_off":"OFF","retain":true,"entity_category":"config","device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"${diy_manufacturer}","model":"${diy_model}"}}'
           qos: 1
           retain: true
       - delay: 100ms
       - mqtt.publish:
           topic: homeassistant/binary_sensor/${host_name}/maintenance/config
-          payload: '{"name":"Maintenance active","unique_id":"${host_name}_maintenance","state_topic":"trigboard/${host_name}/maintenance","entity_category":"diagnostic","device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"KD Circuits","model":"trigBoard V7"}}'
+          payload: '{"name":"Maintenance active","unique_id":"${host_name}_maintenance","state_topic":"trigboard/${host_name}/maintenance","entity_category":"diagnostic","device":{"identifiers":["${host_name}"],"name":"${device_fn}","manufacturer":"${diy_manufacturer}","model":"${diy_model}"}}'
           qos: 1
           retain: true
 
   # Stays powered with WiFi on so you can flash over the air.
-  - id: maintenance
+  - id: cmd_maintenance
     then:
+      - script.stop: cmd_awake_limit
+      - script.execute: cmd_blink_half_hz
       - logger.log: "Maintenance mode: OTA available"
       - wifi.enable:
-      - script.execute: blink
+      - script.execute: cmd_blink_two_hz
       - wait_until:
           condition:
             mqtt.connected:
@@ -337,7 +347,8 @@ script:
           condition:
             mqtt.connected:
           then:
-            - script.execute: register_discovery
+            - script.execute: cmd_register_discovery
+            - script.wait: cmd_register_discovery
             # the request is consumed: do not enter maintenance again next wake
             - mqtt.publish:
                 topic: trigboard/${host_name}/stay_awake
@@ -354,22 +365,12 @@ script:
           topic: trigboard/${host_name}/maintenance
           payload: "OFF"
           retain: true
-      - script.stop: blink
+      - script.execute: cmd_status_led_off
       - globals.set:
           id: g_stay_awake
           value: "false"
       - delay: 500ms
-      - script.execute: power_off
-  - id: blink
-    then:
-      - while:
-          condition:
-            lambda: return true;
-          then:
-            - output.turn_on: o_led
-            - delay: 500ms
-            - output.turn_off: o_led
-            - delay: 500ms
+      - script.execute: cmd_power_off
 
 logger:
   <<: !include ../keys/logger.info.serial.yaml
