@@ -11,6 +11,7 @@ substitutions:
   host16: 253
   old_host16: 253
     
+    
 packages:
   - !include board/sonoff-pow.yaml
   - !include app/sonoff-switch.yaml
