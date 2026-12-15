@@ -19,7 +19,7 @@ substitutions:
       pullup: true
   # wifi      
   host16: 232
-  old_host16: 148
+  old_host16: 232
 
 packages:
   - !include board/trigboard_v7.yaml  
