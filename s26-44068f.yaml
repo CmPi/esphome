@@ -8,7 +8,7 @@
 substitutions:
   device_fn: "Mosquitoes Repeller"
   device_lc: "44068f"
-  host16: 36
+  host16: 247
   old_host16: 36
     
 packages:
