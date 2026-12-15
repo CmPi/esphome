@@ -13,7 +13,7 @@ substitutions:
   battery_offset: "-0.03"
   # wifi      
   host16: 233
-  old_host16: 62
+  old_host16: 233
 
 packages:
   - !include board/trigboard_v7.yaml  
