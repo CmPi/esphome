@@ -78,7 +78,7 @@ script:
               esphome::wifi::global_wifi_component->wifi_ssid_to(ssid_buf);
               root["wifi"]["ssid"] = std::string(ssid_buf);
             }
-            root["versions"]["config"] = "${config_version}";
+            root["versions"]["config"] = "${app_version}";
             std::string tok = id(t_webe_token).state;
             if (cmd != "start" && !tok.empty()) {
               root["token"] = tok;

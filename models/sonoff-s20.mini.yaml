@@ -18,7 +18,7 @@ substitutions:
   pwr_val: 18dB
   status_led_pin: GPIO13  # used by status_led package
   # version
-  config_version: "0.2.340.0"
+  app_version: "0.2.340.0"
   # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    

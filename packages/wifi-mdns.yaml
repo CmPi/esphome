@@ -11,7 +11,8 @@
 #
 
 substitutions:
-  ip_0: 192.168.0.${host16}   
+  ip_0: 192.168.0.${host16}
+  ip_old: 192.168.0.${old_host16}    
 
 globals:
   - id: g_wifi_disconnect_count
@@ -27,7 +28,7 @@ wifi:
   min_auth_mode: WPA  
   power_save_mode: ${pwr_mode}
   output_power: ${pwr_val}
-  # use_address: ${ip_0}
+  use_address: ${ip_old}
   networks:
     - ssid: !secret wifi1_ssid
       password: !secret wifi1_password
@@ -41,7 +42,7 @@ wifi:
     # The subnet of the network. 255.255.255.0 works for most home networks.
     subnet: 255.255.255.0    
     dns1: 1.1.1.1        # Cloudflare DNS 
-    dns2: 8.8.8.8        # Cloudflare DNS 
+    dns2: 9.9.9.9        # Cloudflare DNS 
   on_connect:
     then:
       - script.execute: cmd_on_wifi_connect    

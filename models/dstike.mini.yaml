@@ -25,7 +25,7 @@ substitutions:
   screen_interval: 2s
   screen_model: "SH1106_128X64"
   # version
-  config_version: "1.1.334"
+  app_version: "1.1.334"
   # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    

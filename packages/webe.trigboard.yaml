@@ -3,7 +3,7 @@
 # @brief Same protocol and token mechanism as webe.yaml, for a board that is
 #        powered off between wakes (no interval, no uptime, one report per wake).
 # @notes
-#  -Needs: substitutions soc_type, device_type, config_version
+#  -Needs: substitutions soc_type, device_type, app_version
 #          wifi: with id n_main, and sensors with id battery and rssi
 
 substitutions:
@@ -95,7 +95,7 @@ script:
             esphome::wifi::global_wifi_component->wifi_ssid_to(ssid_buf);
             root["wifi"]["ssid"] = std::string(ssid_buf);
             root["wifi"]["rssi"] = id(s_rssi).state;
-            root["versions"]["config"] = "${config_version}";
+            root["versions"]["config"] = "${app_version}";
             root["battery"] = id(s_battery).state;
             if (cmd == "state") {
               root["domain"] = "binary_sensor";

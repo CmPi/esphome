@@ -22,3 +22,5 @@ substitutions:
   ssd1306_address: 0x3C
   screen_interval: 2s
   screen_model: "SH1106_128X64"
+  # Board file version tracking
+  board_cfg_version: "1.2026.345.0"

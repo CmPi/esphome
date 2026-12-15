@@ -20,7 +20,7 @@ substitutions:
   # pages and menus
   bs_select_gpio: GPIO00
   bs_next_gpio: GPIO35
-  config_version: "2.2026.345.0"
+  app_version: "2.2026.345.0"
   # "Now playing" fonts: larger on the 240x135 screen
   np_title_font: "f_big_24"
   np_title_w: "12"

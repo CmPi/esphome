@@ -15,7 +15,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  config_version: "1.2026.345.0"
+  app_version: "1.2026.345.0"
 
 esp32:
   board: esp32dev

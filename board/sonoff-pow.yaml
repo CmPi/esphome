@@ -31,3 +31,5 @@ substitutions:
   hlw_sel_pin: GPIO5
   hlw_cf_pin: GPIO14
   hlw_cf1_pin: GPIO13
+  # Board file version tracking
+  board_cfg_version: "1.2026.345.0"

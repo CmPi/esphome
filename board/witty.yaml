@@ -8,14 +8,6 @@
 #
 # Out-of-the-box board definition.
 
-
-
-
-
-
-
-
-
 substitutions:
   # Board
   hardware: "Board YD-ESP32-23 (2022-v1.3)"
@@ -25,3 +17,5 @@ substitutions:
   detected_flash_size: 4MB
 
   status_led_pin: GPIO02  # used by status_led package
+  # Board file version tracking
+  board_cfg_version: "1.2026.345.0"

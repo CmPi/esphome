@@ -25,7 +25,7 @@ substitutions:
   screen_reset: 4
   ssd1306_address: 0x3C
   # version
-  config_version: "0.4.004"
+  app_version: "0.4.004"
   # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    

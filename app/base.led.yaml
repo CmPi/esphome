@@ -15,7 +15,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  config_version: "1.1.340.0"
+  app_version: "1.1.340.0"
   # secret values
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm    

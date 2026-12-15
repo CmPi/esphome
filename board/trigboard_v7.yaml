@@ -15,3 +15,6 @@ substitutions:
     inverted: true
   awake_pin: GPIO16
   power_off_pin: GPIO15
+  # Board file version tracking
+  board_cfg_version: "1.2026.349.0"
+  suggested_board: esp12e

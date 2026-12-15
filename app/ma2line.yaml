@@ -16,7 +16,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 19dB
   # version
-  config_version: "1.2026.345.0"
+  app_version: "1.2026.349.0"
 
 esp32:
   variant: ${soc_type} 

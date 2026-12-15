@@ -31,7 +31,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  config_version: "2.2026.345.5" 
+  app_version: "2.2026.349.2" 
 
 packages:
   - !include ../packages/core.yaml              # first: defines the hooks

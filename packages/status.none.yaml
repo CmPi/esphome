@@ -1,0 +1,31 @@
+#
+# @file packages/status.none.yaml
+# @brief Replacement package for board without status led
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-13
+#
+
+script:
+  # turn_on the led          
+  - id: cmd_status_led_on
+    then:
+      - lambda: ""
+  # Blink fast
+  - id: cmd_blink_two_hz
+    mode: restart
+    then:
+      - lambda: ""
+  # Blink standard
+  - id: cmd_blink_one_hz
+    mode: restart
+    then:
+      - lambda: ""
+  # Blink slowly
+  - id: cmd_blink_half_hz
+    mode: restart
+    then:
+      - lambda: ""
+  # stop any running script and turn_off the led          
+  - id: cmd_status_led_off
+    then:
+      - lambda: ""

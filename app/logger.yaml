@@ -14,7 +14,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  config_version: "1.2026.345.0"
+  app_version: "1.2026.349.0"
   is_esp8266_family: "${ 'true' if soc_type == 'ESP8266' or soc_type == 'ESP8285' else 'false' }"
   pf_suffix: ${ '.esp8266' if is_esp8266_family == 'true' else '.esp32' }
   pf_suffix_only_if_esp32: "${ '' if is_esp8266_family == 'true' else '.esp32' }"               # the suffix only if esp32

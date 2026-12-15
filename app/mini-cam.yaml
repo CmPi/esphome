@@ -15,7 +15,7 @@ substitutions:
   pwr_val: 20dB
   detected_flash_size: 4MB
   # version
-  config_version: "1.2026.345.0"
+  app_version: "1.2026.349.0"
   device_slug: camera_${device_sn}_esp32_cam_photo
 
 esp32:

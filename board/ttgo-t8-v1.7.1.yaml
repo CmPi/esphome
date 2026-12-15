@@ -49,6 +49,8 @@ substitutions:
   spi_miso:
     number: GPIO2
     ignore_strapping_warning: true
+  # Board file version tracking
+  board_cfg_version: "1.2026.345.0"
   # Native SD/MMC interface absent on my clone
   # sd_mmc_cmd:
   #   number: GPIO15
@@ -63,7 +65,9 @@ substitutions:
   #   ignore_strapping_warning: true
   # sd_mmc_dat3:
   #   number: GPIO13
-#    ignore_strapping_warning: true
+#    ignore_strapping_warning: 
+
+
 
 esp32:
   framework:

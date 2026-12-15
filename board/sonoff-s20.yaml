@@ -25,3 +25,5 @@ substitutions:
     number: GPIO0
     mode: INPUT_PULLUP
     inverted: true
+  # Board file version tracking
+  board_cfg_version: "1.2026.345.0"

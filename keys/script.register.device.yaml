@@ -9,7 +9,7 @@ http_request.post:
     root["name"] = "${device_fn}";
     root["wifi"]["ip"] = id(ip).state;
     root["wifi"]["mac"] = id(mac).state;
-    root["versions"]["config"] = "${config_version}";
+    root["versions"]["config"] = "${app_version}";
     root["app"] = "ESPHome";
     root["usrm"] = "${webe_usrm}";
     root["key"] = "${webe_key}";

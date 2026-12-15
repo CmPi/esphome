@@ -1,68 +1,56 @@
 #
 # @file app/trigboard_v7.yaml
-# @brief 
+# @brief Application for Trigboard V7
 # @author CmPi <github.com/CmPi>
-#
-# Common firmware for trigBoard V7 (ESP8266).
 #
 # Power model: the board is fully unpowered between events. A contact/button
 # pulse or the hourly TPL5111 timer powers it up; driving DONE (GPIO15) HIGH
 # cuts the power again. ESPHome deep_sleep is therefore NOT used.
 #
-# Version: <major version>.<year>.<day of the year>.<version of the day>
+# App version: <major version>.<year>.<day of the year>.<version of the day>
 #
 
 substitutions:
   device_fn: "Trigboard ${device_sn}"
   heartbeat: 1                # 0|1 - 1 = also report on every hourly timer wake
   battery_low_volts: "3.4"
-  battery_offset: "0.0"       # volts, to calibrate each board with a multimeter
   maintenance_time: "5min"
-  config_version: "2.2026.348.2"
+  app_version: "2.2026.348.2"
   device_type: "mhl-tb7"
   # wifi 
   host_name: "${device_type}-${device_lc}"  
   webe_app: "myHomLab"
+  ip_0: 192.168.0.${host16}
+  ip_old: 192.168.0.${old_host16}    
   # secret values
   webe_api: !secret webe_api
   # MQTT
   diy_manufacturer: "CmPi"
   diy_model: "Trigboard"
 
+# usual framework packages
+
+packages:
+  - !include ../packages/esphome.esp8266.yaml   
+  - !include ../packages/api-ota.mini.yaml   
+  - !include ../packages/status.none.yaml   
+
+# specifc overrides or complements
+
 esphome:
-  name: ${host_name}
-  friendly_name: ${device_fn}
-  project:
-    name: "CmPi.myHomLab"
-    version: ${config_version}
-  build_flags:
-    - -DPIO_FRAMEWORK_ARDUINO_LWIP2_LOW_MEMORY  
-    - -ffunction-sections
-    - -fdata-sections
-    - -Wl,--gc-sections     
+  platformio_options:
+    board_build.ldscript: eagle.flash.4m.ld
   includes:
     - src/early_wake.h     # reads the wake pin before anything else starts
-  on_boot:
-    - priority: -100
-      then:
-        - lambda: |-
-            id(g_external_wake) = wake_pin_low_early;
-            // Diagnostic: compare the early read with the pin state now
-            ESP_LOGI("wake", "early: %s at %u us, now (%u us): %s",
-                     wake_pin_low_early ? "LOW" : "HIGH",
-                     (unsigned) wake_pin_read_us, (unsigned) micros(),
-                     digitalRead(16) == LOW ? "LOW" : "HIGH");
-        - script.execute: cmd_main_cycle
+
+esp8266:
+  early_pin_init: false
 
 http_request:
   timeout: 6s
   verify_ssl: false           # ESP8266 cannot verify certificates in ESPHome
   tls_buffer_size_rx: 4096    # default 512 breaks on many HTTPS servers
   useragent: "${webe_app}"
-
-esp8266:
-  board: esp12e
-  early_pin_init: false
 
 globals:
   - id: g_external_wake
@@ -78,10 +66,6 @@ globals:
     initial_value: "false"
     restore_value: no
 
-packages:
-  - !include ../packages/api-ota.mini.yaml   
-  - !include ../packages/light.led.yaml   
-
 wifi:
   id: n_main
   ssid: !secret wifi_ssid
@@ -90,11 +74,16 @@ wifi:
   fast_connect: true
   reboot_timeout: 0s          # a reboot would lose the wake reason
   # A static IP saves 1-2 s of battery per wake. Uncomment and adapt:
-  # manual_ip:
-  #   static_ip: ${static_ip}
-  #   gateway: 192.168.0.1
-  #   subnet: 255.255.255.0
-  #   dns1: 192.168.1.1
+  use_address: ${ip_old}
+  manual_ip:
+    # Set this to the IP of the ESP
+    static_ip: ${ip_0}
+    # Set this to the IP address of the router. Often ends with .1
+    gateway: 192.168.0.1
+    # The subnet of the network. 255.255.255.0 works for most home networks.
+    subnet: 255.255.255.0    
+    dns1: 1.1.1.1        # Cloudflare DNS 
+    dns2: 9.9.9.9        # Cloudflare DNS 
 
 # Every wake is a short boot: safe mode would mistake that for a boot loop,
 # never assert DONE and drain the battery.
@@ -144,10 +133,15 @@ sensor:
     update_interval: never
 
 script:
-  - id: cmd_main_cycle
+  - id: !extend cmd_on_esphome_boot
     then:
-      # start with 1 Hz blinking
-      - script.execute: cmd_blink_one_hz
+      - lambda: |-
+          id(g_external_wake) = wake_pin_low_early;
+          // Diagnostic: compare the early read with the pin state now
+          ESP_LOGI("wake", "early: %s at %u us, now (%u us): %s",
+                    wake_pin_low_early ? "LOW" : "HIGH",
+                    (unsigned) wake_pin_read_us, (unsigned) micros(),
+                    digitalRead(16) == LOW ? "LOW" : "HIGH");
       - component.update: s_battery
       - delay: 50ms
       - if:
@@ -185,6 +179,19 @@ script:
                 condition:
                   mqtt.connected:
                 timeout: 4s
+            # réveil par le contact (ni heartbeat ni low_battery) : porte ouverte,
+            # publié dès que MQTT est prêt, avant le JSON et l'appel HTTP
+            - if:
+                condition:
+                  and:
+                    - mqtt.connected:
+                    - lambda: return id(g_external_wake);
+                then:
+                  - mqtt.publish:
+                      topic: trigboard/${host_name}/door_state
+                      payload: "open"
+                      qos: 1
+                      retain: true
             - component.update: s_rssi
             - lambda: |-
                 const bool low = id(s_battery).state < ${battery_low_volts};
@@ -199,7 +206,7 @@ script:
                 snprintf(buf, sizeof(buf),
                          "{\"app\":\"myHomLab\", \"fm\":\"${host_name}\",\"cmd\":\"%s\",\"battery\":%.2f,"
                          "\"battery_low\":%s,\"wifi\":{\"rssi\":%.0f,\"ip\":\"%s\",\"mac\":\"%s\"},"
-                         "\"versions\":{\"app\":\"${config_version}\"}}",
+                         "\"versions\":{\"app\":\"${app_version}\",\"board\":\"${board_cfg_version}\"}}",
                          event, id(s_battery).state, low ? "true" : "false",
                          id(s_rssi).state, ip, mac);
                 id(g_payload) = buf;
@@ -210,19 +217,20 @@ script:
                 then:
 #                 - script.execute: cmd_register_discovery
 #                 - script.wait: cmd_register_discovery
+                  # 
                   - mqtt.publish:
                       topic: trigboard/${host_name}/maintenance
                       payload: "OFF"
                       retain: true
-                  # - mqtt.publish:
-                  #     topic: trigboard/${host_name}/event
-                  #     payload: !lambda return id(g_payload);
-                  #     qos: 1
-                  # - mqtt.publish:
-                  #     topic: trigboard/${host_name}/last
-                  #     payload: !lambda return id(g_payload);
-                  #     qos: 1
-                  #     retain: true
+                  - mqtt.publish:
+                      topic: trigboard/${host_name}/event
+                      payload: !lambda return id(g_payload);
+                      qos: 1
+                  - mqtt.publish:
+                      topic: trigboard/${host_name}/last
+                      payload: !lambda return id(g_payload);
+                      qos: 1
+                      retain: true
 
             - http_request.post:
                 url: !secret webe_api
@@ -252,7 +260,7 @@ script:
           then:
             - script.execute: cmd_maintenance
           else:
-            - output.turn_off: o_led
+            - script.execute: cmd_status_led_off
             # Power normally disappears during this loop
             - repeat:
                 count: 10

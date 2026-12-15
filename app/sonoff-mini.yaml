@@ -21,7 +21,7 @@ substitutions:
   host_name: "${device_type}-${device_lc}"
   pwr_mode: NONE
   pwr_val: 18dB
-  config_version: "2.2.342.0-mini"
+  app_version: "2.2.342.0-mini"
 
 packages:
   - !include ../packages/esphome.esp8266.yaml

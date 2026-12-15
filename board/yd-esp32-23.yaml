@@ -44,6 +44,8 @@ substitutions:
   # USB
   usb_native: true
   usb_uart: "FT232R"
+  # Board file version tracking
+  board_cfg_version: "1.2026.345.0"
 
 #
 # https://www.aliexpress.com/item/1005009554059578.html

@@ -16,5 +16,7 @@ substitutions:
   led_red_pin: GPIO15
   led_ww_pin: GPIO14
   led_cw_pin: GPIO4
+  # Board file version tracking
+  board_cfg_version: "1.2026.345.0"
 
 # to flash, short J3  

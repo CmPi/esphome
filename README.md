@@ -126,6 +126,7 @@ Host names are built from `device_type` and `device_lc` and must stay within
 | `board/sonoff-pow.yaml` | Sonoff POW R1: as above, LED GPIO15, HLW8012 power chip (GPIO5/14/13) |
 | `board/sonoff-th.yaml` | Sonoff TH: as S20, plus sensor jack (1-Wire on GPIO14) |
 | `board/h801.yaml` | H801 LED strip controller: ESP8266, 1 MB flash, PWM outputs for red GPIO15, green GPIO13, blue GPIO12, warm white GPIO14, cold white GPIO4 |
+| 'board/trigboard\_v7.yaml' | Trigboard V7: ESP8266 (ESP-12E), 4 MB flash, status LED on inverted GPIO0, wake input GPIO16, power-off (DONE) output GPIO15 |
 
 ### Apps
 
@@ -358,7 +359,7 @@ Request: `{app, cmd:"batch", fm, file, format, lines, token}`.
 - New hardware: add a `board/` file. New behaviour: add an `app/` file.
   New measurement: add a `sensors/` file that only calls
   `cmd_on_sensor_value`.
-- Versions: `config_version` is `<version>.<year>.<day of the year>`, with
+- Versions: `app_version` is `<version>.<year>.<day of the year>`, with
   1 January as day 1 (in PHP: `date('z') + 1`).
 - Never commit `secrets.yaml`: keep secrets local.
 - Open an issue or submit a PR describing the device and your changes.

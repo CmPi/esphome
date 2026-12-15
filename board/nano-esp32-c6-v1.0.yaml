@@ -8,3 +8,5 @@
 substitutions:
   # Processor variant
   soc_type: "ESP32C6"
+  # Board file version tracking
+  board_cfg_version: "1.2026.345.0"

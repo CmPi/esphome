@@ -7,8 +7,7 @@
 
 substitutions:
   reed_sense: "true"   # "false" : pas d'entree reed, l'etat apres 120 s est toujours "unknown"
-                       # "true"  : 2e contact reed cable entre reed_gpio et GND (ferme = porte fermee)
-  reed_gpio: 13        # un transistor sur GPIO13 permet de savoir si le contact est toujours ouvert ou a été refermé
+                       # "true"  : 2e contact reed cable ou transistor on state_pin
   reed_duration: 120s  # après 120s, on abandonne et on s'éteint sans connaitre l'état de la porte
 
 binary_sensor:
@@ -36,27 +35,36 @@ script:
                   lambda: "return id(g_external_wake);"
                 then:
                   # c'est un réveil par ouverture du contact sec
-                  - output.turn_on: o_led
+                  - script.execute: cmd_status_led_on
                   - mqtt.publish:
                       topic: trigboard/${host_name}/door_state
                       payload: "open"
                       qos: 1
                       retain: true
-                  - output.turn_off: o_led
-                  - wait_until:
+                  - script.execute: cmd_status_led_off
+                  - script.stop: cmd_awake_limit
+                  - if:
                       condition:
-                        binary_sensor.is_off: bs_state
-                      timeout: ${reed_duration}
-                  - output.turn_on: o_led
+                        lambda: "return ${reed_sense};"
+                      then:
+                        - wait_until:
+                            condition:
+                              binary_sensor.is_off: bs_state
+                            timeout: ${reed_duration}
+                      else:
+                        # sans 2e reed : inutile d'attendre, on laisse juste voir "open"
+                        - delay: 5s
+                  - script.execute: cmd_awake_limit
+                  - script.execute: cmd_status_led_on
                   - mqtt.publish:
                       topic: trigboard/${host_name}/door_state
                       payload: !lambda |-
-                        return id(bs_state).state
-                          ? std::string("unknown")
-                          : std::string("closed");
+                        return (${reed_sense} && !id(bs_state).state)
+                          ? std::string("closed")
+                          : std::string("unknown");
                       qos: 1
                       retain: true
-                  - output.turn_off: o_led
+                  - script.execute: cmd_status_led_off
                   - delay: 300ms
                 else:
                   # c'est un réveil périodique : corrige l'état si la porte est refermée
