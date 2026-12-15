@@ -9,7 +9,7 @@ substitutions:
   device_fn: "POW-02 Kettle"
   device_lc: "5e10fe"
   host16: 253
-  use_host16: 26
+  old_host16: 26
     
 packages:
   - !include board/sonoff-pow.yaml
