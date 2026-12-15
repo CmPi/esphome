@@ -10,7 +10,7 @@ substitutions:
   device_lc: "4b417a"
   wifi_mac: "cc:50:e3:4b:41:7a"
   heartbeat: 1
-  battery_offset: "0.0"
+  battery_offset: "-0.03"
   # wifi      
   host16: 233
   old_host16: 62
