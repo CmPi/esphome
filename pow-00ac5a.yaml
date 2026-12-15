@@ -9,7 +9,7 @@ substitutions:
   device_fn: "POW-01 PC"
   device_lc: 00ac5a
   host16: 252
-  use_host16: 25
+  old_host16: 25
     
 packages:
   - !include board/sonoff-pow.yaml            
