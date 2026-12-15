@@ -12,7 +12,6 @@ substitutions:
   host16: 242
   old_host16: 32
 
-    
 packages:
   - !include board/h801.yaml
   - !include app/rgb-ww-cw.yaml
