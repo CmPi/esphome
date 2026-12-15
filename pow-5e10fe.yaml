@@ -7,7 +7,7 @@
 
 substitutions:
   device_fn: "POW-02 Kettle"
-  device_lc: 5e10fe
+  device_lc: "5e10fe"
   host16: 26
     
 packages:
