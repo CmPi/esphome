@@ -10,7 +10,7 @@ substitutions:
   device_lc: "f818b0"
   # If static IP is used, set the following values:
   host16: 230
-  old_host16: 150
+  old_host16: 230
 
 
 packages:
