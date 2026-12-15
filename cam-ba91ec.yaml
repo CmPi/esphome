@@ -8,12 +8,12 @@
 substitutions:
   device_sn: "rmalo"
   device_lc: "ba91ec"
-  #
-  cam_vertical_flip: false
-  cam_horizontal_flip: false  
   # If static IP is used, set the following values:
   host16: 236
   old_host16: 234
+  #
+  cam_vertical_flip: false
+  cam_horizontal_flip: false  
 
 packages:
   - !include board/esp32-cam.yaml
