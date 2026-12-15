@@ -9,7 +9,8 @@ substitutions:
   device_sn: "3"
   device_lc: "6c17c8"
   # If static IP is used, set the following values:
-  host16: 152
+  host16: 219
+  old_host16: 152
 
 packages:
   # one board required (flash size, RGB led pins)
