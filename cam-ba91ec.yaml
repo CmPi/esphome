@@ -10,7 +10,7 @@ substitutions:
   device_lc: "ba91ec"
   # If static IP is used, set the following values:
   host16: 236
-  old_host16: 234
+  old_host16: 236
   #
   cam_vertical_flip: false
   cam_horizontal_flip: false  
