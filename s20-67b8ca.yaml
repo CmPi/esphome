@@ -8,7 +8,7 @@
 substitutions:
   device_fn: "Black light"
   device_lc: 67b8ca
-  host16: 31
+  host16: 248
   old_host16: 31
 
 packages:
