@@ -10,7 +10,7 @@ substitutions:
   device_lc: "1aac90"
   # If static IP is used, set the following values:
   host16: 242
-  old_host16: 32
+  old_host16: 242
 
 packages:
   - !include board/h801.yaml
