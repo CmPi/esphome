@@ -9,7 +9,7 @@ substitutions:
   device_fn: "POW-03 TV"
   device_lc: b4472f
   host16: 254
-  use_host16: 27
+  old_host16: 27
 
 packages:
   - !include board/sonoff-pow.yaml            
