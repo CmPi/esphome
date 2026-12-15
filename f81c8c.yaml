@@ -13,7 +13,7 @@ substitutions:
   i2c_sda: GPIO23
   # If static IP is used, set the following values:
   host16: 231
-  old_host16: 151
+  old_host16: 231
 
 packages:
   # one board required (defines flash size, SD card, Green led and I²C socket pins)
