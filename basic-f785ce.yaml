@@ -8,8 +8,8 @@
 substitutions:
   device_fn: "Eventail"
   device_lc: "f785ce"
-  host16: 23
-  room: "Bureau"
+  host16: 244
+  old_host16: 23
 
 packages:
   - !include board/sonoff-basic-r1.yaml            
