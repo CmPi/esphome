@@ -12,8 +12,8 @@ substitutions:
   cam_vertical_flip: false
   cam_horizontal_flip: false  
   # If static IP is used, set the following values:
-  host16: 234
-  old_host16: 162
+  host16: 236
+  old_host16: 234
 
 packages:
   - !include board/esp32-cam.yaml
