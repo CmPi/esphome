@@ -1,0 +1,40 @@
+#
+# @file f81c8c.yaml
+# @brief Specific Device Configuration
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-01
+#
+
+substitutions:
+  device_sn: "BLE and CO2"
+  device_lc: "f81c8c"
+  # I2C (SCD40)
+  i2c_scl: GPIO22
+  i2c_sda: GPIO23
+  # If static IP is used, set the following values:
+  host16: 231
+  old_host16: 231
+
+packages:
+  # one board required (defines flash size, SD card, Green led and I²C socket pins)
+  - !include board/ttgo-t8-v1.7.1.yaml        
+  # one app required   
+  - !include app/logger.yaml            
+  # as many as needed additional featured packages
+  - !include sensors/ble.presence.yaml    
+  - !include packages/i2c.yaml
+  - !include sensors/i2c.scd4x.yaml
+
+#
+# ESPConnect (v1.1.25) report
+#
+# Processor: ESP32-D0WDQ6 -  (revision 1)
+# Revision: ECO1 (r1)
+# MAC: 7c:9e:bd:f8:1c:8c
+# Flash: 16MB (Winbond (W25Q series) (0xEF))
+# USB: Silicon Labs - CP2102(n) (0xEA60) - COM23
+#
+# SD Card: YES
+# Battery: YES
+# External Antenna: YES
+# buttons: 2
