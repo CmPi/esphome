@@ -12,9 +12,6 @@ substitutions:
   host16: 230
   old_host16: 230
 
-
-
-
 packages:
   # one board required (defines flash size, SD card, Green led and I²C socket pins)
   - !include board/ttgo-t8-v1.7.1.yaml        
