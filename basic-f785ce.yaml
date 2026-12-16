@@ -10,6 +10,7 @@ substitutions:
   device_lc: "f785ce"
   host16: 244
   old_host16: 23
+  soc_type: "ESP8266"
 
 packages:
   - !include board/sonoff-basic-r1.yaml            
