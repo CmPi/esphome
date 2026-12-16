@@ -9,7 +9,7 @@ substitutions:
   device_fn: "Mosquitoes Repeller"
   device_lc: "44068f"
   host16: 247
-  old_host16: 36
+  old_host16: 247
     
 packages:
   - !include board/sonoff-s20.yaml            
