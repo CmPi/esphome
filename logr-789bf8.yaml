@@ -192,7 +192,7 @@ light:
               duration: 2s
 
 script:
-  - id: !extend cmd_report_uptime
+  - id: !extend cmd_report_states
     mode: queued
     then:
       - delay: 10s
