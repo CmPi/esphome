@@ -9,7 +9,7 @@ substitutions:
   device_lc: f972a7
   wifi_mac: "5C:CF:7F:F9:72:A7"
   host16: 251
-  old_host16: 28
+  old_host16: 251
   soc_type: "ESP8266"
 
 packages:
