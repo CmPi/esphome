@@ -14,7 +14,7 @@ substitutions:
 
 packages:
   - !include board/witty.yaml
-  - !include app/logger.yaml
+  - !include app/logger.witty.yaml
 
 # PLATFORMS
 
