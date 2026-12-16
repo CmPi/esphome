@@ -25,6 +25,10 @@ packages:
   - !include sensors/i2c.max30205.yaml
   - !include sensors/i2c.gy30.yaml
 
+esphome:
+  build_flags:
+    - -DUSE_BACKLIGHT    
+
 #
 # ESPConnect (v1.1.25) report
 #
