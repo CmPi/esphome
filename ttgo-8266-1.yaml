@@ -15,6 +15,7 @@ substitutions:
   old_host16: 159
 
 packages:
+  - !include board/ttgo8266.yaml
   - !include models/ttgo8266.yaml
 
 one_wire:
