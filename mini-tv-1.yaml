@@ -11,7 +11,8 @@ substitutions:
   soc_type: "ESP32C3"
   detected_flash_size: 16MB
   # If static IP is used, set the following values:
-  host16: 158
+  host16: 223
+  old_host16: 158
 
 packages:
   - !include board/mini-tv.yaml
