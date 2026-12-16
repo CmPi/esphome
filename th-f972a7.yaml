@@ -10,6 +10,7 @@ substitutions:
   wifi_mac: "5C:CF:7F:F9:72:A7"
   host16: 251
   old_host16: 28
+  soc_type: "ESP8266"
 
 packages:
  - !include board/sonoff-th.yaml            
