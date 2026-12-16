@@ -10,7 +10,6 @@ substitutions:
   device_lc: "91c19c"
   soc_type: "ESP8266"
   detected_flash_size: 4MB
-  room: "bureau"
   # If static IP is used, set the following values:
   host16: 159
 
