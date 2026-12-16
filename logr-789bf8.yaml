@@ -12,9 +12,13 @@ substitutions:
   host16: 225
   old_host16: 225
 
+
+
+
 packages:
+  # one board required (defines flash size, leds...)
   - !include board/witty.yaml
-  - !include app/logger.witty.yaml
+  - !include app/logger-nosd.yaml
 
 # PLATFORMS
 
