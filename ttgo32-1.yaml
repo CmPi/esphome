@@ -13,7 +13,9 @@ substitutions:
   i2c_sda: GPIO21
   i2c_scl: GPIO22    
   # If static IP is used, set the following values:
-  host16: 157
+  host16: 222
+  old_host16: 157
+
  
 packages:
   - !include board/ttgo-t-display-v1.1-4mb.yaml
