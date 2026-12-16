@@ -9,7 +9,7 @@ substitutions:
   device_fn: "Out of order"
   device_lc: "118364"
   host16: 20
-  room: "Salon"
+  soc_type: "ESP8266"
     
 packages:
   - !include board/sonoff-basic-r1.yaml            
