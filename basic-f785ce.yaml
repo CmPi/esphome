@@ -16,7 +16,6 @@ packages:
   - !include board/sonoff-basic-r1.yaml            
   - !include app/sonoff-switch.yaml           
 
-
 # - !include models/sonoff-basic-r1.yaml            
 # - !include models/sonoff-minimal.yaml            
 
