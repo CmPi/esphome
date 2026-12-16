@@ -5,7 +5,7 @@
 #
 
 substitutions:
-  device_fn: "TH-01"
+  device_fn: "TH-01 Relay & 1 wire probe"
   device_lc: f972a7
   wifi_mac: "5C:CF:7F:F9:72:A7"
   host16: 251
