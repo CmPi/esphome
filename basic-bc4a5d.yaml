@@ -9,7 +9,7 @@ substitutions:
   device_fn: "Right Bed Table"
   device_lc: "bc4a5d"
   host16: 21
-  room: "chambre"
+  soc_type: "ESP8266"
     
 packages:
   - !include board/sonoff-basic-r1.yaml            
