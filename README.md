@@ -16,7 +16,7 @@ production.
    ```
 
 2. Create `secrets.yaml` with your Wi-Fi credentials and other secrets
-   (`webe_api`, `webe_usrm`, `webe_key`, and `hotspot_ssid` /
+   (`webe_api`, `webe_usrm`, `webe_usrk`, and `hotspot_ssid` /
    `hotspot_password` for portable devices). This file is not tracked.
 
 3. Validate, compile or flash a device:
@@ -271,8 +271,6 @@ Base packages define empty scripts that other packages extend with
 | `cmd_on_esphome_update`     | `esphome.dio.yaml`  | firmware version changed       |
 | `cmd_on_wifi_connect`       | `wifi-mdns.yaml`    | Wi-Fi connected                |
 | `cmd_on_wifi_disconnect`    | `wifi-mdns.yaml`    | Wi-Fi lost                     |
-| `cmd_on_api_connected`      | `api-ota.yaml`      | Home Assistant connected       |
-| `cmd_on_api_disconnected`   | `api-ota.yaml`      | Home Assistant gone            |
 | `cmd_on_ota_begin` / `_end` | `api-ota.yaml`      | OTA update                     |
 | `cmd_on_sensor_publish`     | `core.yaml`        | a sensor value passed the gate |
 | `cmd_on_status`             | `core.yaml`        | device status changed (below)  |

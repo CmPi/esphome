@@ -35,14 +35,6 @@ binary_sensor:
     on_state:
       script.execute: { id: cmd_on_sensor_value, name: !secret bs_2, value: !lambda "return x ? 1.0f : 0.0f;" }
   - platform: ble_presence
-    id: ble_3
-    irk: !secret bi_3
-    name: !secret bn_3
-    timeout: 5min
-    on_state:
-      script.execute: { id: cmd_on_sensor_value, name: !secret bs_3, value: !lambda "return x ? 1.0f : 0.0f;" }
-
-  - platform: ble_presence
     id: ble_4
     ibeacon_uuid: !secret bb_4
     name: !secret bn_4
@@ -65,7 +57,6 @@ interval:
           const P list[] = {
             { id(ble_1), "ble1" },
             { id(ble_2), "ble2" },
-            { id(ble_3), "ble3" },
             { id(ble_4), "ble4" },
             { id(ble_5), "ble5" },
           };

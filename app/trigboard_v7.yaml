@@ -15,7 +15,7 @@ substitutions:
   heartbeat: 1                # 0|1 - 1 = also report on every hourly timer wake
   battery_low_volts: "3.4"
   maintenance_time: "5min"
-  app_version: "2.2026.348.2"
+  app_version: "2.2026.350.19"
   device_type: "mhl-tb7"
   # wifi 
   host_name: "${device_type}-${device_lc}"  
@@ -237,7 +237,7 @@ script:
                 request_headers:
                   Content-Type: application/json
                   X-usrm: !secret webe_usrm
-                  X-usrk: !secret webe_key
+                  X-usrk: !secret webe_usrk
                 body: !lambda return id(g_payload);
                 capture_response: false
                 on_response:

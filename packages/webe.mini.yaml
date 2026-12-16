@@ -41,10 +41,10 @@ script:
             lambda: 'return !id(g_started);'
           then:
             - lambda: 'id(g_started) = true;'
-            - script.execute: { id: cmd_report_device, cmd: "start", usrm: !secret webe_usrm, usrk: !secret webe_key }
+            - script.execute: { id: cmd_report_device, cmd: "start", usrm: !secret webe_usrm, usrk: !secret webe_usrk }
           else:
-            - script.execute: { id: cmd_report_device, cmd: "connect", usrm: !secret webe_usrm, usrk: !secret webe_key }
-  # called with different cmd values (alive, push, connect, start...)
+            - script.execute: { id: cmd_report_device, cmd: "connect", usrm: !secret webe_usrm, usrk: !secret webe_usrk }
+  # called with different cmd values (heartbeat, push, connect, start...)
   - id: cmd_report_device
     mode: queued
     parameters:
@@ -107,7 +107,7 @@ script:
           then:          # guard: only retry if we actually had a token
             - text.set: { id: t_webe_token, value: "" }
             # server force a token refresh
-            - script.execute: { id: cmd_report_device, cmd: "push", usrm: !secret webe_usrm, usrk: !secret webe_key }
+            - script.execute: { id: cmd_report_device, cmd: "push", usrm: !secret webe_usrm, usrk: !secret webe_usrk }
           else:
             - if:
                 condition:
@@ -128,4 +128,4 @@ interval:
       - if:
           condition: wifi.connected
           then:
-            - script.execute: { id: cmd_report_device, cmd: "alive", usrm: !secret webe_usrm, usrk: !secret webe_key }
+            - script.execute: { id: cmd_report_device, cmd: "heartbeat", usrm: !secret webe_usrm, usrk: !secret webe_usrk }

@@ -9,12 +9,6 @@ api:
   encryption:
     key: !secret api_key
   reboot_timeout: 180min
-  on_client_connected: 
-    then:
-      - script.execute: cmd_on_api_connected
-  on_client_disconnected: 
-    then:
-      - script.execute: cmd_on_api_disconnected
 
 ota:
   - platform: esphome
@@ -39,11 +33,5 @@ script:
     then:
       - lambda: ""
   - id: cmd_on_ota_end
-    then:
-      - lambda: ""
-  - id: cmd_on_api_connected
-    then:
-      - lambda: ""
-  - id: cmd_on_api_disconnected
     then:
       - lambda: ""

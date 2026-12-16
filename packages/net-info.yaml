@@ -20,11 +20,11 @@ sensor:
           }
           return x;
     on_value:
-      if:
-        condition:
-          wifi.connected
-        then:  
-          - script.execute: cmd_report_rssi
+      - script.execute:
+          id: cmd_report_state
+          domain: "sensor"
+          name: "s_rssi"
+          value: !lambda 'return id(s_rssi).state;'
 
 text_sensor:
   # SSID
@@ -38,13 +38,3 @@ text_sensor:
     ip_address:
       name: "IP"
       id: ip  
-
-script:
-  - id: cmd_report_rssi
-    mode: queued
-    then:
-      - script.execute:
-          id: cmd_report_state
-          domain: "sensor"
-          name: "s_rssi"
-          value: !lambda 'return id(s_rssi).state;'

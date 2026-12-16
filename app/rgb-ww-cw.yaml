@@ -5,7 +5,7 @@
 # @date creation 2026-01-02
 # @date update 2026-12-11 select instead of buttons, both whites, light effects
 #
-# Needs from the board file: led_red_pin, led_green_pin, led_blue_pin,
+# Needs from the board file: rgb_led_red_pin, rgb_led_green_pin, rgb_led_blue_pin,
 #                            led_ww_pin, led_cw_pin, suggested_board
 # Needs from the device file: device_sn, device_lc, host16
 #
@@ -27,7 +27,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  app_version: "2.2026.345.1"
+  app_version: "2.2026.350.19"
   # fades: scripts and select use on/off, Home Assistant light card uses default
   fade_on: 5s
   fade_on_ms: "5000"   # same value, for the select
@@ -36,19 +36,18 @@ substitutions:
   # white channels
   ww_temperature: 2700 K
   cw_temperature: 6500 K
-  # secret values
-  webe_api: !secret webe_api
-  webe_usrm: !secret webe_usrm
-  webe_key: !secret webe_key
 
 packages:
   - !include ../packages/esphome.esp8266.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml
+# - !include ../packages/status.none.yaml
   - !include ../packages/status.lamp.yaml
-  # - !include ../packages/core-off.yaml          # first: defines the hooks
+# - !include ../packages/core-off.yaml          # first: defines the hooks
+  - !include ../packages/net-info.yaml
   - !include ../packages/min-info.yaml
-  - !include ../packages/webe.yaml
+  - !include ../packages/webe.esp8266.yaml
+# - !include ../packages/webe.off.yaml
 
 globals:
   # light state to come back to after a notification
@@ -66,15 +65,15 @@ globals:
 output:
   - platform: esp8266_pwm
     id: pwm_r
-    pin: ${led_red_pin}
+    pin: ${rgb_led_red_pin}
     frequency: 1000 Hz
   - platform: esp8266_pwm
     id: pwm_g
-    pin: ${led_green_pin}
+    pin: ${rgb_led_green_pin}
     frequency: 1000 Hz
   - platform: esp8266_pwm
     id: pwm_b
-    pin: ${led_blue_pin}
+    pin: ${rgb_led_blue_pin}
     frequency: 1000 Hz
   - platform: esp8266_pwm
     id: pwm_ww

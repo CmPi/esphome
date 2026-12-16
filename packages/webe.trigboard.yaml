@@ -10,7 +10,7 @@ substitutions:
   webe_app: "myHomLab"
   webe_api: !secret webe_api
   webe_usrm: !secret webe_usrm
-  webe_key: !secret webe_key
+  webe_usrk: !secret webe_usrk
   
 esp8266:
   restore_from_flash: true      # without this the token is lost at power off
@@ -41,7 +41,7 @@ text:
     initial_value: ""
 
 script:
-  # Call this one: script.execute + script.wait. cmd is "state" or "alive".
+  # Call this one: script.execute + script.wait. cmd is "state" or "heartbeat".
   - id: webe_report
     parameters:
       cmd: string
@@ -50,18 +50,18 @@ script:
           condition:
             lambda: "return id(t_webe_token).state.empty();"
           then:          # first wake: log in and get a token
-            - script.execute: { id: webe_post, cmd: "start", usrm: !secret webe_usrm, usrk: !secret webe_key }
+            - script.execute: { id: webe_post, cmd: "start", usrm: !secret webe_usrm, usrk: !secret webe_usrk }
             - script.wait: webe_post
-      - script.execute: { id: webe_post, cmd: !lambda "return cmd;", usrm: !secret webe_usrm, usrk: !secret webe_key }
+      - script.execute: { id: webe_post, cmd: !lambda "return cmd;", usrm: !secret webe_usrm, usrk: !secret webe_usrk }
       - script.wait: webe_post
       - if:
           condition:
             lambda: "return id(g_webe_status) == 401 || id(g_webe_status) == 403;"
           then:          # token refused: get a new one and send again, once
             - text.set: { id: t_webe_token, value: "" }
-            - script.execute: { id: webe_post, cmd: "start", usrm: !secret webe_usrm, usrk: !secret webe_key }
+            - script.execute: { id: webe_post, cmd: "start", usrm: !secret webe_usrm, usrk: !secret webe_usrk }
             - script.wait: webe_post
-            - script.execute: { id: webe_post, cmd: !lambda "return cmd;", usrm: !secret webe_usrm, usrk: !secret webe_key }
+            - script.execute: { id: webe_post, cmd: !lambda "return cmd;", usrm: !secret webe_usrm, usrk: !secret webe_usrk }
             - script.wait: webe_post
 
   - id: webe_post

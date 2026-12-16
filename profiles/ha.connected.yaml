@@ -1,2 +1,2 @@
 api:
-  reboot_timeout: 72h
+  reboot_timeout: 96h

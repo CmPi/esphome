@@ -13,9 +13,17 @@ substitutions:
   hardware: "Board YD-ESP32-23 (2022-v1.3)"
   suggested_board: esp12e
   # MCU
-  soc_type: "esp8266"
+  soc_type: "ESP8266"
   detected_flash_size: 4MB
+  ld_size: 4m
 
-  status_led_pin: GPIO02  # used by status_led package
+  status_led_pin: # used by status_led package
+    number: GPIO2
+    inverted: true
+  status_led_color: blue
+  # LED rgb  
+  rgb_led_red_pin: GPIO15  
+  rgb_led_green_pin: GPIO12  
+  rgb_led_blue_pin: GPIO13  
   # Board file version tracking
-  board_cfg_version: "1.2026.345.0"
+  board_cfg_version: "1.2026.350.0"

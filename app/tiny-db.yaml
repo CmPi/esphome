@@ -30,10 +30,6 @@ substitutions:
   np_artist_h: "16"
   # progress bar height
   np_bar_h: "4"
-  # secrets
-  webe_api: !secret webe_api
-  webe_usrm: !secret webe_usrm    
-  webe_key: !secret webe_key
 
 esphome:
   build_flags:

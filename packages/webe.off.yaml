@@ -10,10 +10,13 @@ script:
   - id: declare_device
     then:
       - lambda: ""
-  - id: declare_config
-    then:
-      - lambda: ""
   - id: report_uptime
+    then:
+    - lambda: ""
+  - id: cmd_report_states
+    then:
+    - lambda: ""
+  - id: cmd_report_state
     then:
     - lambda: ""
   - id: process_json

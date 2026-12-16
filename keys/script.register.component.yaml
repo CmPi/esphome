@@ -17,5 +17,5 @@ http_request.post:
     root["accuracy_decimals"] = id(${sSensorId}).get_accuracy_decimals();
     root["app"] = "ESPHome";
     root["usrm"] = "${webe_usrm}";
-    root["key"] = "${webe_key}";
+    root["key"] = "${webe_usrk}";
   capture_response: false

@@ -31,7 +31,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  app_version: "2.2026.349.2" 
+  app_version: "2.2026.350.19" 
 
 packages:
   - !include ../packages/core.yaml              # first: defines the hooks
@@ -41,8 +41,8 @@ packages:
   - !include ../packages/api-ota.yaml
   - !include ../packages/min-info.yaml
   - !include ../packages/status.led.yaml
-  - !include ../packages/webe.yaml
-  - !include ../profiles/ha.connected.yaml
+  - !include ../packages/webe.esp8266.yaml
+#  - !include ../profiles/ha.connected.yaml
   
 globals:
   # false = a remote "off" is refused (set by relay.no-off-if-running.yaml)
@@ -72,6 +72,7 @@ switch:
     name: "Relay"
     optimistic: false
     restore_mode: ALWAYS_OFF
+    disabled_by_default: false
     turn_on_action:
       - script.execute: cmd_turn_on_action_requested
     turn_off_action:

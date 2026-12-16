@@ -1,6 +1,6 @@
 # device uptime
 - platform: uptime
-  id: ontime
+  id: s_ontime
   name: "uptime"  
   icon: "mdi:timer"
   update_interval: 3600s    

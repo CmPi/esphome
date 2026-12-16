@@ -20,8 +20,6 @@ esphome:
     - -ffunction-sections
     - -fdata-sections
     - -Wl,--gc-sections      
-  platformio_options:
-    board_build.ldscript: eagle.flash.1m.ld
   on_boot:
     priority: -100
     then:

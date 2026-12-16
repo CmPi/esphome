@@ -20,9 +20,3 @@ script:
   - id: cmd_on_ota_end
     then:
       - lambda: ""
-  - id: cmd_on_api_connected
-    then:
-      - lambda: ""
-  - id: cmd_on_api_disconnected
-    then:
-      - lambda: ""

@@ -15,11 +15,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  app_version: "1.1.340.0"
-  # secret values
-  webe_api: !secret webe_api
-  webe_usrm: !secret webe_usrm    
-  webe_key: !secret webe_key
+  app_version: "1.1.350.0"
 
 esp32:
   variant: ${soc_type} 

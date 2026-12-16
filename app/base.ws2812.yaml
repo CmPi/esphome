@@ -16,7 +16,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  app_version: "1.2026.349.0"
+  app_version: "1.2026.350.21"
 
 esp32:
   variant: ${soc_type} 
@@ -32,6 +32,4 @@ packages:
   - !include ../packages/status.ws2812.yaml  
   - !include ../packages/min-info.yaml
   - !include ../packages/webe.yaml  
-
-logger:
-  <<: !include ../keys/logger.debug.yaml 
+  - !include ../packages/logger.debug.yaml  

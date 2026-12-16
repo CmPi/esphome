@@ -33,7 +33,7 @@ wifi:
     - ssid: !secret wifi1_ssid
       password: !secret wifi1_password
     - ssid: !secret wifi2_ssid
-      password: !secret wifi2_password      
+      password: !secret wifi2_password
   manual_ip:
     # Set this to the IP of the ESP
     static_ip: ${ip_0}
@@ -41,14 +41,14 @@ wifi:
     gateway: 192.168.0.1
     # The subnet of the network. 255.255.255.0 works for most home networks.
     subnet: 255.255.255.0    
-    dns1: 1.1.1.1        # Cloudflare DNS 
-    dns2: 9.9.9.9        # Cloudflare DNS 
+    dns1: 1.1.1.1       
+    dns2: 8.8.8.8        
   on_connect:
     then:
-      - script.execute: cmd_on_wifi_connect    
+      - script.execute: cmd_on_wifi_connect
   on_disconnect:
     then:
-      - script.execute: cmd_on_wifi_disconnect  
+      - script.execute: cmd_on_wifi_disconnect
 
 script:
   # default script to run on WiFi connect
@@ -62,4 +62,4 @@ script:
           id(g_wifi_disconnect_count)++;
 
 mdns:
-  disabled: false
+  disabled: true

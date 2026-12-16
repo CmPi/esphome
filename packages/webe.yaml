@@ -3,10 +3,20 @@
 # @brief Functions required to report data to a website
 # @author CmPi <github.com/CmPi>
 #
+# Offline-friendly: ESPHome's http_request is synchronous (it blocks the main loop
+# until the answer or the timeout), so the package
+#   - uses a short request timeout,
+#   - never sends while wifi is down,
+#   - backs off exponentially after a failed request (DNS error, server down, timeout),
+#     so an unreachable server costs at most one short block every few minutes.
+#
 
 substitutions:
   webe_app: "myHomLab"
+  # secret values
   webe_api: !secret webe_api
+  webe_usrm: !secret webe_usrm
+  webe_usrk: !secret webe_usrk
 
 globals:
   - id: g_started
@@ -18,16 +28,26 @@ globals:
     restore_value: true
     max_restore_data_length: 32
     initial_value: '""'
+  # back-off state (see cmd_send / cmd_net_failed)
+  - id: g_net_fail
+    type: int
+    restore_value: false
+    initial_value: '0'
+  - id: g_next_try
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
 
 http_request:
   id: req
   useragent: "${webe_app}"
   verify_ssl: false
-  # ESP-IDF specific options:
-  # buffer_size_rx: 256  # Reduce from 512
-  # buffer_size_tx: 256  # Reduce from 512  
+  timeout: 3s          # default is 5s; this is the longest the loop can be blocked
 
 button:
+  - platform: restart
+    name: "Reboot"
+    id: b_reboot
   - platform: template
     name: "Forget access token"
     entity_category: config
@@ -40,17 +60,10 @@ button:
       # device pulls a new one from the server (credentials are sent as token is empty)
       - script.execute: { id: cmd_report_device, cmd: "pull" }
 
-sensor:
-  - id: !extend ontime
-    on_value:
-      if:
-        condition:
-          wifi.connected
-        then:  
-          - script.execute: cmd_report_uptime
-
 script:
   # complete default cmd_on_wifi_connect script (defined in packages/wifi.yaml)
+  # g_started is set on the first successful server answer (see cmd_process_json),
+  # so "start" (with versions) is repeated until it really got through
   - id: !extend cmd_on_wifi_connect
     then:
       - delay: 1s
@@ -58,53 +71,82 @@ script:
           condition:
             lambda: 'return !id(g_started);'
           then:
-            - lambda: 'id(g_started) = true;'
             - script.execute: { id: cmd_report_device, cmd: "start" }
           else:
             - script.execute: { id: cmd_report_device, cmd: "connect" }
 
   # single place where requests leave the device
+  # - skipped when wifi is down or while backing off after a failure
   # - no token  : credentials in headers
   # - has token : no credential headers (token travels in the JSON body)
   - id: cmd_send
     mode: queued
+    max_runs: 4              # never pile up requests
     parameters:
       payload: string
     then:
       - if:
           condition:
-            lambda: 'return id(g_webe_token).empty();'
+            and:
+              - wifi.connected
+              - lambda: 'return (int32_t)(millis() - id(g_next_try)) >= 0;'
           then:
-            - http_request.post:
-                url: "${webe_api}"
-                request_headers:
-                  Content-Type: application/json
-                  X-usrm: !secret webe_usrm
-                  X-usrk: !secret webe_key
-                body: !lambda 'return payload;'
-                capture_response: true
-                on_response:
-                  then:
-                    # any call to webe_api may carry a payload that the device may process
-                    - script.execute:
-                        id: cmd_process_json
-                        status: !lambda 'return response->status_code;'
-                        body: !lambda 'return body;'
+            - if:
+                condition:
+                  lambda: 'return id(g_webe_token).empty();'
+                then:
+                  - http_request.post:
+                      url: "${webe_api}"
+                      request_headers:
+                        Content-Type: application/json
+                        X-Usrm: !secret webe_usrm
+                        X-Usrk: !secret webe_usrk
+                      body: !lambda 'return payload;'
+                      capture_response: true
+                      on_response:
+                        then:
+                          # any call to webe_api may carry a payload that the device may process
+                          - script.execute:
+                              id: cmd_process_json
+                              status: !lambda 'return response->status_code;'
+                              body: !lambda 'return body;'
+                      on_error:
+                        then:
+                          - script.execute: cmd_net_failed
+                else:
+                  - http_request.post:
+                      url: "${webe_api}"
+                      request_headers:
+                        Content-Type: application/json
+                        X-Token: !lambda 'return id(g_webe_token).c_str();'
+                      body: !lambda 'return payload;'
+                      capture_response: true
+                      on_response:
+                        then:
+                          - script.execute:
+                              id: cmd_process_json
+                              status: !lambda 'return response->status_code;'
+                              body: !lambda 'return body;'
+                      on_error:
+                        then:
+                          - script.execute: cmd_net_failed
           else:
-            - http_request.post:
-                url: "${webe_api}"
-                request_headers:
-                  Content-Type: application/json
-                body: !lambda 'return payload;'
-                capture_response: true
-                on_response:
-                  then:
-                    - script.execute:
-                        id: cmd_process_json
-                        status: !lambda 'return response->status_code;'
-                        body: !lambda 'return body;'
+            - logger.log:
+                level: DEBUG
+                format: "webe: wifi down or back-off active, request skipped"
 
-  # called with different cmd values (alive, pull, push, connect, start...)
+  # request failed (no DNS, server down, timeout...): back off 30s, 60s, ... max 15min
+  - id: cmd_net_failed
+    mode: single
+    then:
+      - lambda: |-
+          if (id(g_net_fail) < 6) id(g_net_fail)++;
+          uint32_t wait_ms = 30000UL << (id(g_net_fail) - 1);
+          if (wait_ms > 900000UL) wait_ms = 900000UL;
+          id(g_next_try) = millis() + wait_ms;
+          // ESP_LOGW("webe", "request failed (#%d), next try in %u s", (int) id(g_net_fail), (unsigned) (wait_ms / 1000));
+
+  # called with different cmd values (heartbeat, pull, push, connect, start...)
   - id: cmd_report_device
     mode: queued
     parameters:
@@ -126,6 +168,7 @@ script:
               esphome::get_mac_address_pretty_into_buffer(mac_buf);
               root["wifi"]["mac"] = std::string(mac_buf);
               root["wifi"]["ip"] = "0.0.0.0";
+              root["wifi"]["fails"] = id(g_wifi_disconnect_count);
               if (id(n_main).is_connected()) {
                 auto ips = id(n_main).get_ip_addresses();
                 char ip_buf[40];
@@ -139,13 +182,20 @@ script:
                 root["versions"]["app"] = "${app_version}";
                 root["versions"]["board"] = "${board_cfg_version}";
               }
+              /*
               if (!id(g_webe_token).empty()) {
                 root["token"] = id(g_webe_token);
+              } else {
+                root["usrm"] = "${webe_usrm}";
+                root["usrk"] = "${webe_usrk}";
               }
+              */
             });
+
   # generic script to report any state
   - id: cmd_report_state
     mode: queued
+    max_runs: 4
     parameters:
       domain: string
       name: string
@@ -154,8 +204,12 @@ script:
       - if:
           condition:
             and:
+              # wifi required
               - wifi.connected
+              # only token authorized for state reports
               - lambda: 'return !id(g_webe_token).empty();'
+              # a successful start before any state report
+              - lambda: 'return id(g_started);'
           then:
             - script.execute:
                 id: cmd_send
@@ -174,22 +228,18 @@ script:
                 level: DEBUG
                 format: "Access token empty, state report skipped"
 
-  # report to webe_api
-  - id: cmd_report_uptime
-    mode: queued
-    then:
-      - script.execute:
-          id: cmd_report_state
-          domain: "sensor"
-          name: "ontime"
-          value: !lambda 'return id(ontime).state;'
   # process the json - may be extended
   - id: cmd_process_json
-    mode: single     
+    mode: single
     parameters:
       status: int
       body: string
     then:
+      # the server answered: network is fine, reset back-off, "start" got through
+      - lambda: |-
+          id(g_net_fail) = 0;
+          id(g_next_try) = millis();
+          id(g_started) = true;
       - if:
           condition:
             lambda: 'return (status == 401 || status == 403) && !id(g_webe_token).empty();'
@@ -218,4 +268,13 @@ interval:
       - if:
           condition: wifi.connected
           then:
-            - script.execute: { id: cmd_report_device, cmd: "alive" }
+            # until "start" succeeded, retry it (versions) instead of a plain "heartbeat"
+            - if:
+                condition:
+                  lambda: 'return !id(g_started);'
+                then:
+                  - script.execute: { id: cmd_report_device, cmd: "start" }
+                else:
+                  - script.execute: { id: cmd_report_device, cmd: "heartbeat" }
+
+

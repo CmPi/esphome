@@ -11,9 +11,9 @@ substitutions:
   # developpment environment 
   suggested_board: esp01_1m
   # LED Output
-  led_blue_pin: GPIO12
-  led_green_pin: GPIO13
-  led_red_pin: GPIO15
+  rgb_led_blue_pin: GPIO12
+  rgb_led_green_pin: GPIO13
+  rgb_led_red_pin: GPIO15
   led_ww_pin: GPIO14
   led_cw_pin: GPIO4
   # Board file version tracking

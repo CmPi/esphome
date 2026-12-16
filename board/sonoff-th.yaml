@@ -28,3 +28,4 @@ substitutions:
   one_wire_pin: GPIO14
   # Board file version tracking
   board_cfg_version: "1.2026.345.0"
+  ld_size: 1m
