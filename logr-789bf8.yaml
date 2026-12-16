@@ -68,11 +68,6 @@ text_sensor:
 # LED RGB (GPIO 15 pour RGB, GPIO 12, 13, 14 pour R, G, B)
 
 output:
-  - platform: gpio
-    id: !extend o_led
-    pin:
-      number: GPIO2
-      inverted: true
   - platform: esp8266_pwm
     id: output_red
     pin: GPIO15
