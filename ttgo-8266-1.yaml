@@ -15,7 +15,7 @@ substitutions:
 
 packages:
   - !include board/ttgo8266.yaml
-  - !include models/ttgo8266.yaml
+  - !include app/ttgo8266.yaml
 
 one_wire:
   - platform: gpio
