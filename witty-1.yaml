@@ -10,7 +10,7 @@ substitutions:
   device_lc: "789bf8"
   soc_type: "ESP8266"
   host16: 225
-  old_host16: 46
+  old_host16: 225 # 46
 
 packages:
   - !include board/witty.yaml
