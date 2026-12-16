@@ -12,9 +12,6 @@ substitutions:
   host16: 225
   old_host16: 225
 
-
-
-
 packages:
   # one board required (defines flash size, leds...)
   - !include board/witty.yaml
@@ -74,15 +71,15 @@ text_sensor:
 output:
   - platform: esp8266_pwm
     id: output_red
-    pin: GPIO15
+    pin: ${rgb_led_red_pin}
     frequency: 1000 Hz
   - platform: esp8266_pwm
     id: o_green
-    pin: GPIO12
+    pin: ${rgb_led_green_pin}
     frequency: 1000 Hz
   - platform: esp8266_pwm
     id: output_blue
-    pin: GPIO13
+    pin: ${rgb_led_blue_pin}
     frequency: 1000 Hz
     
 switch:
