@@ -16,7 +16,6 @@ substitutions:
   host16: 222
   old_host16: 157
 
- 
 packages:
   - !include board/ttgo-t-display-v1.1-4mb.yaml
   - !include app/tiny-db.yaml
