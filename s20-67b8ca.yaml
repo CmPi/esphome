@@ -9,7 +9,7 @@ substitutions:
   device_fn: "Black light"
   device_lc: 67b8ca
   host16: 248
-  old_host16: 31
+  old_host16: 248
 
 packages:
   - !include board/sonoff-s20.yaml            
