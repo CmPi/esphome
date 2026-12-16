@@ -11,6 +11,7 @@ substitutions:
   # If static IP is used, set the following values:
   host16: 243
   old_host16: 243
+  soc_type: "ESP8266"
     
 packages:
   - !include board/h801.yaml
