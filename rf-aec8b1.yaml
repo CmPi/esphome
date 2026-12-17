@@ -14,5 +14,5 @@ substitutions:
   old_host16: 13
 
 packages:
-  - !include board/sonoff-rf.yaml            
-  - !include app/sonoff-switch.yaml       
+  - !include board/sonoff-rf.yaml
+  - !include app/sonoff-switch.yaml
