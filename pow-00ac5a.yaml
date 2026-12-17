@@ -11,11 +11,11 @@ substitutions:
   # If static IP is used, set the following values:
   host16: 252
   old_host16: 252
-    
-packages:
-  - !include board/sonoff-pow.yaml            
-  - !include app/sonoff-switch.yaml           
-  - !include sensors/hlw8012.yaml           
-  - !include packages/relay.no-off-if-running.yaml           
 
-# MAC: EC:FA:BC:00:AC:5A  
+packages:
+  - !include board/sonoff-pow.yaml
+  - !include app/sonoff-switch.yaml
+  - !include sensors/hlw8012.yaml
+  - !include packages/relay.no-off-if-running.yaml
+
+# MAC: EC:FA:BC:00:AC:5A
