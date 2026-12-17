@@ -7,7 +7,7 @@
 
 substitutions:
   device_fn: "TTGO-32-SENSORS (TFT)"
-  device_lc: "0cc2c8"
+  device_lc: 0cc2c8
   rotation: 270
   # i²C
   i2c_sda: GPIO21
