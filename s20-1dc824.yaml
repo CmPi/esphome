@@ -8,6 +8,8 @@
 substitutions:
   device_fn: "Out of order"
   device_lc: 1dc824
+  # wifi      
+
   host16: 30
     
 packages:
