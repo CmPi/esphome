@@ -18,10 +18,6 @@ packages:
   - !include app/tiny-db.yaml
   - !include packages/display.backlight.yaml
 
-esphome:
-  build_flags:
-    - -DUSE_BACKLIGHT
-
 #
 # ESPConnect (v1.1.25) report
 #
