@@ -12,6 +12,6 @@ substitutions:
   old_host16: 254
 
 packages:
-  - !include board/sonoff-pow.yaml            
-  - !include app/sonoff-switch.yaml            
-  - !include sensors/hlw8012.yaml           
+  - !include board/sonoff-pow.yaml
+  - !include app/sonoff-switch.yaml
+  - !include sensors/hlw8012.yaml
