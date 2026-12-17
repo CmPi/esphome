@@ -20,7 +20,7 @@ packages:
 
 esphome:
   build_flags:
-    - -DUSE_BACKLIGHT    
+    - -DUSE_BACKLIGHT
 
 #
 # ESPConnect (v1.1.25) report
