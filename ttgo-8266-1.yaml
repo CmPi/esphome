@@ -26,15 +26,15 @@ sensor:
     platform: dallas_temp
     address: 0xc3000801e355ed10
     name: "Temperature"
-    device_class: temperature    
+    device_class: temperature
     icon: "mdi:thermometer"
     on_value:
       if:
         condition:
           wifi.connected
-        then:  
-          - delay: 5s  
-          - script.execute: report_ds18b20  
+        then:
+          - delay: 5s
+          - script.execute: report_ds18b20
 
 #
 # ESPConnect (v1.1.25) report
@@ -48,7 +48,7 @@ sensor:
 #
 # Peripherals:
 #  - Screen: SSD1306 128x32
-#     I2C: 
+#     I2C:
 #      - SDA: GPIO21
 #      - SCL: GPIO22
 
