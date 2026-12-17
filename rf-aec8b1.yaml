@@ -11,7 +11,7 @@ substitutions:
   soc_type: "ESP8266"
   # If static IP is used, set the following values:
   host16: 245
-  old_host16: 13
+  old_host16: 245 # 13
 
 packages:
   - !include board/sonoff-rf.yaml
