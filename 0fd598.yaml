@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_lc: "0fd598"
+  device_lc: 0fd598
   # If static IP is used, set the following values:
   host16: 169
 
