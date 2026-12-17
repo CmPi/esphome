@@ -8,6 +8,7 @@
 substitutions:
   device_fn: "Black light"
   device_lc: 67b8ca
+  # wifi      
   host16: 248
   old_host16: 248
 
