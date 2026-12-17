@@ -33,7 +33,7 @@ substitutions:
 
 esphome:
   build_flags:
-    - -DUSE_BACKLIGHT    
+    - -DUSE_BACKLIGHT
   includes:
     - src/met.cpp
     - src/met.h

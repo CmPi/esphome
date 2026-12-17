@@ -1,6 +1,9 @@
-
-
-
+#
+# @file packages/logger.debug.yaml
+# @brief DEBUG level logs
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-17
+#
 
 logger:
   # Diagnostic detail useful when developing or troubleshooting a component; this is the default level

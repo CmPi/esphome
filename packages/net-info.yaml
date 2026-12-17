@@ -23,7 +23,7 @@ sensor:
       - script.execute:
           id: cmd_report_state
           domain: "sensor"
-          name: "s_rssi"
+          name: "rssi"
           value: !lambda 'return id(s_rssi).state;'
 
 text_sensor:

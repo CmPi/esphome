@@ -1,0 +1,13 @@
+#
+# @file board/ttgo8266
+# @brief 
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-17
+#
+
+substitutions:
+  # Processor variant
+  soc_type: "ESP8266"
+  detected_flash_size: 4MB
+  # Board file version tracking
+  board_cfg_version: "1.2026.351.0"
