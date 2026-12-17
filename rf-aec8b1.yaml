@@ -8,10 +8,10 @@
 substitutions:
   device_fn: "Left Bed Table"
   device_lc: "aec8b1"
+  soc_type: "ESP8266"
   # If static IP is used, set the following values:
   host16: 245
   old_host16: 13
-
 
 packages:
   - !include board/sonoff-rf.yaml            
