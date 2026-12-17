@@ -11,7 +11,7 @@ substitutions:
   rotation: 270
   # i²C
   i2c_sda: GPIO21
-  i2c_scl: GPIO22    
+  i2c_scl: GPIO22
   # If static IP is used, set the following values:
   host16: 222
   old_host16: 157
@@ -19,7 +19,7 @@ substitutions:
 packages:
   - !include board/ttgo-t-display-v1.1-4mb.yaml
   - !include app/tiny-db.yaml
-  
+
   - !include packages/display.backlight.yaml
   - !include packages/i2c.yaml
   - !include sensors/i2c.max30205.yaml
@@ -35,5 +35,5 @@ packages:
 # PSRAM: none
 # USB: Silicon Labs - CP2102(n) (0xEA60)
 # Crystal is 40MHz
-# MAC: 3C:61:05:0C:C2:C8 
+# MAC: 3C:61:05:0C:C2:C8
 #
