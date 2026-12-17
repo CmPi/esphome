@@ -8,12 +8,12 @@
 substitutions:
   device_fn: "Out of order"
   device_lc: 1dc824
-  # wifi      
+  # wifi
 
   host16: 30
-    
+
 packages:
-  - !include board/sonoff-s20.yaml            
+  - !include board/sonoff-s20.yaml
   - !include app/sonoff-switch.yaml
 
 # 2 stages updates:
