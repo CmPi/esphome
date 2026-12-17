@@ -6,8 +6,11 @@
 substitutions:
   device_fn: "Left Bed Table"
   device_lc: "aec8b1"
-  host16: 13
     
+  host16: 245
+  old_host16: 13
+
+
 packages:
   - !include board/sonoff-rf.yaml            
   - !include app/sonoff-switch.yaml       
