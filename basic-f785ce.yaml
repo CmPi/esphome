@@ -8,9 +8,10 @@
 substitutions:
   device_fn: "Eventail"
   device_lc: "f785ce"
+  soc_type: "ESP8266"
+  # wifi      
   host16: 244
   old_host16: 244
-  soc_type: "ESP8266"
 
 packages:
   - !include board/sonoff-basic-r1.yaml            
