@@ -1,0 +1,10 @@
+#
+# @file packages/logger.error.yaml
+# @brief error level logs
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-17
+#
+
+logger:
+  level: ERROR
+  baud_rate: 0

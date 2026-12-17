@@ -80,7 +80,6 @@ script:
             root["cmd"] = cmd;
             root["fm"] = App.get_name();
             root["parent"] = "esphome";
-            root["soc"] = "${soc_type}";
             root["kind"] = "${soc_type}";
             root["type"] = "${device_type}";
             root["name"] = App.get_friendly_name();

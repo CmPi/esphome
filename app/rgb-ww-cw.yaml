@@ -18,7 +18,6 @@
 #
 # Version: <version>.<year>.<day of the year>.<version of the day>
 
-
 substitutions:
   device_fn: "${device_sn} RGB led lamp"
   device_type: "mhl-h801"
@@ -27,7 +26,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  app_version: "2.2026.350.19"
+  app_version: "2.2026.351.1"
   # fades: scripts and select use on/off, Home Assistant light card uses default
   fade_on: 5s
   fade_on_ms: "5000"   # same value, for the select
@@ -38,16 +37,14 @@ substitutions:
   cw_temperature: 6500 K
 
 packages:
+  - !include ../packages/core.off.yaml      
   - !include ../packages/esphome.esp8266.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml
-# - !include ../packages/status.none.yaml
-  - !include ../packages/status.lamp.yaml
-# - !include ../packages/core-off.yaml          # first: defines the hooks
-  - !include ../packages/net-info.yaml
   - !include ../packages/min-info.yaml
+  - !include ../packages/status.lamp.yaml
   - !include ../packages/webe.esp8266.yaml
-# - !include ../packages/webe.off.yaml
+  - !include ../packages/logger.none.yaml
 
 globals:
   # light state to come back to after a notification
@@ -267,5 +264,3 @@ script:
           if (!id(mode_select).has_state() || id(mode_select).current_option() != mode)
             id(mode_select).publish_state(mode);
 
-logger:
-  <<: !include ../keys/logger.none.yaml

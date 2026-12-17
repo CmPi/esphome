@@ -8,7 +8,13 @@
 #
 # Keys: power (W), energy (kWh since boot), volt (V), amp (A)
 #
+# "Running" (bs_running): the appliance draws more than running_threshold_w.
+# This is the only definition; other packages use bs_running.
+#
 
+substitutions:
+  # Above this power (W), the appliance counts as running
+  running_threshold_w: "7"
 sensor:
   - platform: hlw8012
     sel_pin: ${hlw_sel_pin}
@@ -20,10 +26,6 @@ sensor:
       name: "Current"
       on_value:
         script.execute: { id: cmd_on_sensor_value, name: "amp", value: !lambda "return x;" }
-    # voltage:
-    #   name: "Voltage"
-    #   on_value:
-    #     script.execute: { id: cmd_on_sensor_value, name: "volt", value: !lambda "return x;" }
     power:
       name: "Power"
       id: s_power
@@ -40,7 +42,7 @@ sensor:
         script.execute: { id: cmd_on_sensor_value, name: "energy", value: !lambda "return x;" }
 
 binary_sensor:
-  - id: running
+  - id: bs_running
     platform: template
     name: "Running"
     filters:
@@ -48,8 +50,18 @@ binary_sensor:
     lambda: |-
       if (isnan(id(s_power).state)) {
         return {};
-      } else if (id(s_power).state > 4) {
+      } else if (id(s_power).state > ${running_threshold_w}) {
         return true;
       } else {
         return false;
       }
+
+script:
+  - id: !extend cmd_report_states
+    then:
+      - delay: 10s
+      - script.execute:
+          id: cmd_report_state
+          domain: "sensor"
+          name: "power"
+          value: !lambda 'return id(s_power).state;'

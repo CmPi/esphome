@@ -31,18 +31,17 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  app_version: "2.2026.350.19" 
+  app_version: "2.2026.351.1" 
 
 packages:
-  - !include ../packages/core.yaml              # first: defines the hooks
-# - !include ../packages/core-off.yaml          # first: defines the hooks
+  - !include ../packages/core.off.yaml
   - !include ../packages/esphome.esp8266.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml
   - !include ../packages/min-info.yaml
   - !include ../packages/status.led.yaml
   - !include ../packages/webe.esp8266.yaml
-#  - !include ../profiles/ha.connected.yaml
+  - !include ../packages/logger.error.yaml
   
 globals:
   # false = a remote "off" is refused (set by relay.no-off-if-running.yaml)
@@ -144,5 +143,3 @@ script:
           level: DEBUG
           format: "Relay off"
 
-logger:
-  <<: !include ../keys/logger.error.yaml

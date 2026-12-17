@@ -1,19 +1,15 @@
 #
 # @file packages/relay.no-off-if-running.yaml
 # @brief While enabled, refuses to turn the relay off remotely as long as
-#        the appliance still draws power (desktop PC, charging device…).
+#        the appliance is running (desktop PC, charging device…).
 # @author CmPi <github.com/CmPi>
 #
 # Needs: app/sonoff-switch.yaml (g_off_allowed)
-#        sensors/hlw8012.yaml (s_power)
+#        sensors/hlw8012.yaml (bs_running, running_threshold_w)
 #
 # Only remote requests are refused (Home Assistant, automations, auto-off).
 # The physical button always works.
 #
-
-substitutions:
-  # Above this power (W), the appliance counts as running
-  running_threshold_w: "10"
 
 switch:
   - platform: template
@@ -27,18 +23,14 @@ switch:
     on_turn_off:
       - script.execute: update_off_allowed
 
+# Recompute as soon as "Running" changes
+binary_sensor:
+  - id: !extend bs_running
+    on_state:
+      - script.execute: update_off_allowed
+
 script:
   - id: update_off_allowed
     then:
-      - lambda: |-
-          // No power reading yet (NaN): do not block
-          const float p = id(s_power).state;
-          const bool running = !std::isnan(p) && p > ${running_threshold_w};
-          id(g_off_allowed) = !(id(protection).state && running);
-
-# s_power updates every 30 s (hlw8012 update_interval); checking every
-# second is cheap and keeps the flag current without touching the sensor.
-interval:
-  - interval: 1s
-    then:
-      - script.execute: update_off_allowed
+      # No power reading yet: bs_running is off, so nothing is blocked
+      - lambda: 'id(g_off_allowed) = !(id(protection).state && id(bs_running).state);'

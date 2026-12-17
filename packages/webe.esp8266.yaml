@@ -115,7 +115,6 @@ script:
                           root["cmd"] = cmd;
                           root["fm"] = App.get_name();
                           root["parent"] = "esphome";    // needed by myHomLab Dashboard
-                          root["soc"] = "${soc_type}";   // deprecated
                           root["kind"] = "${soc_type}";
                           root["type"] = "${device_type}";
                           root["name"] = App.get_friendly_name();

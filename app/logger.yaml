@@ -15,19 +15,19 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  app_version: "1.2026.350.19"
+  app_version: "1.2026.351.0"
   is_esp8266_family: "${ 'true' if soc_type == 'ESP8266' or soc_type == 'ESP8285' else 'false' }"
   pf_suffix: ${ '.esp8266' if is_esp8266_family == 'true' else '.esp32' }
   pf_suffix_only_if_esp32: "${ '' if is_esp8266_family == 'true' else '.esp32' }"               # the suffix only if esp32
   pf_suffix_only_if_esp8266: "${ '.esp8266' if is_esp8266_family == 'true' else '' }"           # the suffix only if esp8266
 
 packages:
-  - !include logger${pf_suffix}.yaml
+  - !include ../packages/core.off.yaml  
+  - !include ../app/logger${pf_suffix}.yaml
   - !include ../packages/esphome${pf_suffix_only_if_esp8266}.dio.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/psram${pf_suffix_only_if_esp8266}.yaml
   - !include ../packages/api-ota.yaml    
-  - !include ../packages/core-off.yaml  
   - !include ../packages/status.led.yaml   
   - !include ../packages/min-info.yaml
   - !include ../packages/net-info.yaml

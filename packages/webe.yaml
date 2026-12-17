@@ -160,7 +160,6 @@ script:
               root["cmd"] = cmd;
               root["fm"] = App.get_name();
               root["parent"] = "esphome";    // needed by myHomLab Dashboard
-              root["soc"] = "${soc_type}";   // deprecated
               root["kind"] = "${soc_type}";
               root["type"] = "${device_type}";
               root["name"] = App.get_friendly_name();
@@ -263,6 +262,18 @@ script:
                       });
 
 interval:
+  # send states every 15 minutes
+  - interval: 15min
+    then:
+      - if:
+          condition:
+            and:
+              - wifi.connected
+              - lambda: 'return !id(g_webe_token).empty();'
+              - lambda: 'return id(g_started);'
+          then:
+            - script.execute: cmd_report_states
+  # send a full device state every 3h            
   - interval: 3h
     then:
       - if:

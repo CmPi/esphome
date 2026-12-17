@@ -18,6 +18,6 @@ sensor:
     name: "Temperature"
     icon: "mdi:thermometer"
     update_interval: 120s
-    id: temp
+    id: s_temp
     on_value:
       script.execute: { id: cmd_on_sensor_value, name: "temp", value: !lambda "return x;" }
