@@ -6,7 +6,6 @@
 #
 # Version: <version>.<year>.<day of the year>.<version of the day>
 
-
 substitutions:
   device_fn: "Logger (${device_sn})"
   device_type: "mhl-logr"
@@ -15,7 +14,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  app_version: "1.2026.351.0"
+  app_version: "1.2026.352.0"
   is_esp8266_family: "${ 'true' if soc_type == 'ESP8266' or soc_type == 'ESP8285' else 'false' }"
   pf_suffix: ${ '.esp8266' if is_esp8266_family == 'true' else '.esp32' }
   pf_suffix_only_if_esp32: "${ '' if is_esp8266_family == 'true' else '.esp32' }"               # the suffix only if esp32
@@ -33,6 +32,4 @@ packages:
   - !include ../packages/net-info.yaml
   - !include ../packages/sd${pf_suffix_only_if_esp8266}.yaml
   - !include ../packages/webe${pf_suffix_only_if_esp8266}.yaml
-#  - !include ../packages/webe.off.yaml  
-#  - !include ../packages/webe.json.yaml  
   - !include ../packages/logger.debug.yaml  

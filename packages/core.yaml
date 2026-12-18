@@ -119,6 +119,9 @@ script:
           level: INFO
           format: "Status: %s"
           args: [ 'state.c_str()' ]
+  - id: cmd_report_states
+    then:
+      - lambda: ""
 
 interval:
   - interval: 1s

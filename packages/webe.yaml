@@ -13,10 +13,6 @@
 
 substitutions:
   webe_app: "myHomLab"
-  # secret values
-  webe_api: !secret webe_api
-  webe_usrm: !secret webe_usrm
-  webe_usrk: !secret webe_usrk
 
 globals:
   - id: g_started
@@ -96,7 +92,7 @@ script:
                   lambda: 'return id(g_webe_token).empty();'
                 then:
                   - http_request.post:
-                      url: "${webe_api}"
+                      url: !secret webe_api
                       request_headers:
                         Content-Type: application/json
                         X-Usrm: !secret webe_usrm
@@ -115,7 +111,7 @@ script:
                           - script.execute: cmd_net_failed
                 else:
                   - http_request.post:
-                      url: "${webe_api}"
+                      url: !secret webe_api
                       request_headers:
                         Content-Type: application/json
                         X-Token: !lambda 'return id(g_webe_token).c_str();'
@@ -144,7 +140,6 @@ script:
           uint32_t wait_ms = 30000UL << (id(g_net_fail) - 1);
           if (wait_ms > 900000UL) wait_ms = 900000UL;
           id(g_next_try) = millis() + wait_ms;
-          // ESP_LOGW("webe", "request failed (#%d), next try in %u s", (int) id(g_net_fail), (unsigned) (wait_ms / 1000));
 
   # called with different cmd values (heartbeat, pull, push, connect, start...)
   - id: cmd_report_device
@@ -159,10 +154,6 @@ script:
               root["app"] = "${webe_app}";
               root["cmd"] = cmd;
               root["fm"] = App.get_name();
-              root["parent"] = "esphome";    // needed by myHomLab Dashboard
-              root["kind"] = "${soc_type}";
-              root["type"] = "${device_type}";
-              root["name"] = App.get_friendly_name();
               char mac_buf[18];
               esphome::get_mac_address_pretty_into_buffer(mac_buf);
               root["wifi"]["mac"] = std::string(mac_buf);
@@ -178,17 +169,13 @@ script:
                 root["wifi"]["ssid"] = std::string(ssid_buf);
               }
               if (cmd == "start") {
+                root["parent"] = "esphome";
+                root["kind"] = "${soc_type}";
+                root["type"] = "${device_type}";
+                root["name"] = App.get_friendly_name();
                 root["versions"]["app"] = "${app_version}";
                 root["versions"]["board"] = "${board_cfg_version}";
               }
-              /*
-              if (!id(g_webe_token).empty()) {
-                root["token"] = id(g_webe_token);
-              } else {
-                root["usrm"] = "${webe_usrm}";
-                root["usrk"] = "${webe_usrk}";
-              }
-              */
             });
 
   # generic script to report any state
@@ -222,10 +209,6 @@ script:
                     root["value"] = value;
                     root["token"] = id(g_webe_token);
                   });
-          else:
-            - logger.log:
-                level: DEBUG
-                format: "Access token empty, state report skipped"
 
   # process the json - may be extended
   - id: cmd_process_json
@@ -265,6 +248,7 @@ interval:
   # send states every 15 minutes
   - interval: 15min
     then:
+      - delay: !lambda 'return (random_uint32() % 301) * 1000;'
       - if:
           condition:
             and:

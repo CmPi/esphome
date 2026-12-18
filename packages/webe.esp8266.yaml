@@ -248,7 +248,7 @@ script:
                 level: DEBUG
                 format: "webe: state report skipped"
 
-  - id: cmd_report_states
+  - id: !extend cmd_report_states
     then:
       - lambda: ""
       - delay: 10s

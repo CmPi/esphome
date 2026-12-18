@@ -63,4 +63,7 @@ script:
       state: string
     then:
       - lambda: ""
+  - id: cmd_report_states
+    then:
+      - lambda: ""
 

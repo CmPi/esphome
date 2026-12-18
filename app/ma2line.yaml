@@ -35,6 +35,7 @@ packages:
   # sendspin hub
   - !include ../packages/sendspin.yaml
   - !include ../packages/webe.yaml  
+  - !include ../packages/logger.debug.yaml  
 
 audio_file:
   - id: startup_sound
@@ -89,7 +90,3 @@ media_player:
     on_idle:
       - script.execute: { id: rgb_set, state: true, r: 1.0, g: 0.0, b: 0.0, br: 0.2, effect: "Pulse" }
 
-# Enable logging
-
-logger:
-  <<: !include ../keys/logger.debug.yaml   

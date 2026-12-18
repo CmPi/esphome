@@ -1,6 +1,6 @@
 #
-# @file models/mini-tv.yaml
-# @brief Device configuration for Mini TV
+# @file app/mini-db.yaml
+# @brief Device configuration for mini (m) dashboard
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-02
 # @date update 2026-10-17 added sendspin support
@@ -11,13 +11,13 @@
 #         x.x.X Day of the year (DOY)
 
 substitutions:
-  device_type: "mini-tv"
+  device_type: "mhl-m-db"
   # wifi
-  host_name: "mhl-${device_lc}"
+  host_name: "${device_type}-${device_lc}"
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  app_version: "2.2026.345.0"
+  app_version: "2.2026.352.0"
 
 esp32:
   board: esp32-c3-devkitm-1
@@ -56,6 +56,7 @@ packages:
   - !include ../packages/sendspin-image-online.yaml    # cover downloaded over HTTP
 # - !include ../packages/sendspin-image-off.yaml       # local picture
 # - !include ../packages/sendspin-image.yaml           # sendspin cover art (needs more RAM)
+  - !include ../packages/logger.debug.yaml  
 
 # --- SPI BUS -----------------------------------------------------
 
@@ -118,7 +119,4 @@ binary_sensor:
       mode: INPUT_PULLUP
       inverted: true
 
-# Enable logging
 
-logger:
-  <<: !include ../keys/logger.warn.yaml    # restore when done  

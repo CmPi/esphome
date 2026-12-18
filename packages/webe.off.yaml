@@ -13,7 +13,7 @@ script:
   - id: report_uptime
     then:
     - lambda: ""
-  - id: cmd_report_states
+  - id: !extend cmd_report_states
     then:
     - lambda: ""
   - id: cmd_report_state

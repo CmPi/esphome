@@ -15,7 +15,7 @@ substitutions:
   pwr_val: 19dB
   detected_flash_size: 4MB
   # version
-  app_version: "1.2026.350.19"
+  app_version: "1.2026.351.0"
   device_slug: camera_${device_sn}_esp32_cam_photo
 
 esp32:
@@ -26,12 +26,14 @@ esp32:
   flash_size: ${detected_flash_size}
 
 packages:
+  - !include ../packages/core.off.yaml  
   - !include ../packages/esphome.dio.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml   
   - !include ../packages/i2c.yaml
   - !include ../packages/min-info.yaml  
   - !include ../packages/webe.yaml  
+  - !include ../packages/logger.error.yaml  
 
 psram:
   mode: quad
@@ -188,6 +190,3 @@ script:
                   entity_id: camera.${device_slug}   # check the real entity id in HA
                 data_template:
                   filename: "/config/www/snapshots/cam_${device_sn}_{{ now().strftime('%Y%m%d_%H%M%S') }}.jpg"
-
-logger:
-  <<: !include ../keys/logger.debug.yaml 
