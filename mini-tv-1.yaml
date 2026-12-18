@@ -14,7 +14,7 @@ substitutions:
 
 packages:
   - !include board/mini-tv.yaml
-  - !include app/mini-tv.yaml
+  - !include app/mini-db.yaml
 
 esp32:
   framework:
