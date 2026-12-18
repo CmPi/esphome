@@ -11,12 +11,12 @@ substitutions:
   rotation: 90
   # If static IP is used, set the following values:
   host16: 221
-  old_host16: 156
+  old_host16: 221
 
 packages:
   - !include board/ttgo-t-display-v1.1-16mb.yaml
   - !include app/micro-db.yaml
-  
+
   - !include packages/display.backlight.yaml
 
 #
