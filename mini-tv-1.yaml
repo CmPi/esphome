@@ -10,7 +10,7 @@ substitutions:
   device_lc: "5b6ca0"
   # If static IP is used, set the following values:
   host16: 223
-  old_host16: 158
+  old_host16: 223 # 158
 
 packages:
   - !include board/mini-tv.yaml
