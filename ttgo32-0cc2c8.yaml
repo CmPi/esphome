@@ -18,7 +18,7 @@ substitutions:
 
 packages:
   - !include board/ttgo-t-display-v1.1-4mb.yaml
-  - !include app/tiny-db.yaml
+  - !include app/micro-db.yaml
 
   - !include packages/display.backlight.yaml
   - !include packages/i2c.yaml
