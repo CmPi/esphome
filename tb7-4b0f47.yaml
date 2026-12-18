@@ -7,23 +7,23 @@
 
 substitutions:
   device_sn: "1"
-  device_lc: "4b0f47"
+  device_lc: "4b0f47"                  # last 6 hex digits of the MAC
   wifi_mac: "cc:50:e3:4b:0f:47"
-  heartbeat: 1
-  battery_offset: "0.0"  
+  heartbeat: 1                         # 0|1 - also report on every hourly timer wake
+  battery_offset: "0.0"                # per-board ADC calibration, in volts
   # required by trigboard.2n7000.yaml
-  state_pin: 
+  state_pin:
     number: 13
     mode:
       input: true
       pullup: true
-  # wifi      
-  host16: 232
-  old_host16: 232
+  # wifi
+  host16: 232                          # last byte of the new static IP
+  old_host16: 232                      # last byte of the IP the firmware has now (OTA target)
 
 packages:
-  - !include board/trigboard_v7.yaml  
-  - !include app/trigboard_v7.yaml            
+  - !include board/trigboard_v7.yaml
+  - !include app/trigboard_v7.yaml
   - !include packages/trigboard.2n7000.yaml # add open/close detection
 
 #
@@ -31,6 +31,6 @@ packages:
 # Features: Wi-Fi, 160MHz
 # MAC: CC:50:E3:4B:0F:47
 # Flash: 4MB
-# 
+#
 
 # https://www.kevindarrah.com/wiki/index.php/TrigBoardStillOn
