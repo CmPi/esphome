@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_fn: "ESP32-TV"
+  device_fn: "ESP32-TV (TFT)"
   device_lc: "5b6ca0"
   # If static IP is used, set the following values:
   host16: 223
