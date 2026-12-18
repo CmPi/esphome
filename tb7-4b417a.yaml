@@ -11,6 +11,12 @@ substitutions:
   wifi_mac: "cc:50:e3:4b:41:7a"
   heartbeat: 1
   battery_offset: "-0.03"
+  # required by trigboard.2n7000.yaml
+  state_pin: 
+    number: 13
+    mode:
+      input: true
+      pullup: true
   # wifi      
   host16: 233
   old_host16: 233
@@ -18,6 +24,7 @@ substitutions:
 packages:
   - !include board/trigboard_v7.yaml  
   - !include app/trigboard_v7.yaml            
+  - !include packages/trigboard.2n7000.yaml # add open/close detection
 
 #
 # Processor: ESP8266EX
@@ -25,3 +32,5 @@ packages:
 # MAC: CC:50:E3:4B:41:7A
 # Flash: 4MB
 #
+
+# https://www.kevindarrah.com/wiki/index.php/TrigBoardStillOn
