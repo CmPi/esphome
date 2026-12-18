@@ -24,7 +24,7 @@ substitutions:
 packages:
   - !include board/trigboard_v7.yaml  
   - !include app/trigboard_v7.yaml            
-  - !include packages/trigboard.2n7000.yaml # with ope/close detection
+  - !include packages/trigboard.2n7000.yaml # add open/close detection
 
 #
 # Processor: ESP8266EX
