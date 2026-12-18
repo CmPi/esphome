@@ -7,23 +7,23 @@
 
 substitutions:
   device_sn: "2"
-  device_lc: "4b417a"
+  device_lc: "4b417a"                  # last 6 hex digits of the MAC
   wifi_mac: "cc:50:e3:4b:41:7a"
-  heartbeat: 1
-  battery_offset: "-0.03"
+  heartbeat: 1                         # 0|1 - also report on every hourly timer wake
+  battery_offset: "-0.03"              # per-board ADC calibration, in volts
   # required by trigboard.2n7000.yaml
-  state_pin: 
+  state_pin:
     number: 13
     mode:
       input: true
       pullup: true
-  # wifi      
-  host16: 233
-  old_host16: 233
+  # wifi
+  host16: 233                          # last byte of the new static IP
+  old_host16: 233                      # last byte of the IP the firmware has now (OTA target)
 
 packages:
-  - !include board/trigboard_v7.yaml  
-  - !include app/trigboard_v7.yaml            
+  - !include board/trigboard_v7.yaml
+  - !include app/trigboard_v7.yaml
   - !include packages/trigboard.2n7000.yaml # add open/close detection
 
 #
