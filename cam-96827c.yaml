@@ -9,6 +9,7 @@ substitutions:
   device_sn: "broke"
   device_lc: "96827c"
   #
+  cam_model: ""
   cam_vertical_flip: true
   cam_horizontal_flip: false  
   # If static IP is used, set the following values:
