@@ -11,7 +11,7 @@ substitutions:
   #
   cam_model: "DCX-OV2640-V1"
   cam_vertical_flip: true
-  cam_horizontal_flip: false  
+  cam_horizontal_flip: true  
   # If static IP is used, set the following values:
   host16: 235
   old_host16: 235
