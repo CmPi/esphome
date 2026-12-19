@@ -12,6 +12,7 @@ substitutions:
   host16: 236
   old_host16: 236
   #
+  cam_model: "OV2640 - 75MM."
   cam_vertical_flip: false
   cam_horizontal_flip: false  
 
