@@ -9,7 +9,7 @@ substitutions:
   device_sn: "jbond"
   device_lc: "8a310c"
   #
-  cam_model: OV2640
+  cam_model: "OV2640"
   cam_vertical_flip: false
   cam_horizontal_flip: false  
   # If static IP is used, set the following values:
