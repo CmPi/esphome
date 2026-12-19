@@ -9,7 +9,7 @@ substitutions:
   device_sn: "mhari"
   device_lc: "38fae8"
   #
-  cam_model: ""
+  cam_model: "OV2640"
   cam_vertical_flip: false
   cam_horizontal_flip: false  
   # If static IP is used, set the following values:
