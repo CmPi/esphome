@@ -15,8 +15,12 @@ substitutions:
   pwr_val: 19dB
   detected_flash_size: 4MB
   # version
-  app_version: "1.2026.351.0"
+  app_version: "1.2026.352.6"
   device_slug: camera_${device_sn}_esp32_cam_photo
+  # zoom / pan: flip the direction of the pan buttons if they feel inverted
+  # (by default they follow the image flip settings of the device)
+  pan_invert_x: ${cam_horizontal_flip}
+  pan_invert_y: ${cam_vertical_flip}
 
 esp32:
   board: ${board}
@@ -65,8 +69,10 @@ esp32_camera:
   # Qualité et résolution
   max_framerate: 15 fps
   idle_framerate: 0.1 fps
-  resolution: 1600x1200
-  jpeg_quality: 20  # 10 = qualité max, 63 = qualité min    
+  resolution: ${cam_resolution}
+  jpeg_quality: 18  # 10 = qualité max, 63 = qualité min    
+  agc_gain_ceiling: 4x
+  capture_delay: 2s
   # Rotation 180°
   vertical_flip: ${cam_vertical_flip}
   horizontal_mirror: ${cam_horizontal_flip}
@@ -83,6 +89,99 @@ light:
     restore_mode: ALWAYS_OFF
 
 button:
+  # Zoom / pan. ESPHome buttons cannot be greyed out, so the four move buttons
+  # simply do nothing at 1x; use the "Zoom" sensor to hide them in Home Assistant.
+  - platform: template
+    name: "Zoom in"
+    icon: mdi:magnify-plus
+    on_press:
+      - script.execute: {id: cam_window, dz: 1, dx: 0, dy: 0}
+  - platform: template
+    name: "Zoom out"
+    icon: mdi:magnify-minus
+    on_press:
+      - script.execute: {id: cam_window, dz: -1, dx: 0, dy: 0}
+  - platform: template
+    name: "Move up"
+    icon: mdi:arrow-up-bold
+    on_press:
+      - script.execute: {id: cam_window, dz: 0, dx: 0, dy: -1}
+  - platform: template
+    name: "Move down"
+    icon: mdi:arrow-down-bold
+    on_press:
+      - script.execute: {id: cam_window, dz: 0, dx: 0, dy: 1}
+  - platform: template
+    name: "Move left"
+    icon: mdi:arrow-left-bold
+    on_press:
+      - script.execute: {id: cam_window, dz: 0, dx: -1, dy: 0}
+  - platform: template
+    name: "Move right"
+    icon: mdi:arrow-right-bold
+    on_press:
+      - script.execute: {id: cam_window, dz: 0, dx: 1, dy: 0}
+
+  - platform: template
+    name: "Reset view"
+    icon: mdi:fit-to-screen-outline
+    on_press:
+      - script.execute: {id: cam_goto, z: 0, cx: 0, cy: 0, view: "Full view"}
+  - platform: template
+    name: "Save position 1"
+    icon: mdi:content-save-outline
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(pos1_z) = id(zoom_idx);
+          id(pos1_cx) = id(win_cx);
+          id(pos1_cy) = id(win_cy);
+  - platform: template
+    name: "Go to position 1"
+    icon: mdi:numeric-1-box-outline
+    on_press:
+      - if:
+          condition:
+            lambda: return id(pos1_z) >= 0;
+          then:
+            - script.execute: {id: cam_goto, z: !lambda "return id(pos1_z);", cx: !lambda "return id(pos1_cx);", cy: !lambda "return id(pos1_cy);", view: "Position 1"}
+  - platform: template
+    name: "Save position 2"
+    icon: mdi:content-save-outline
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(pos2_z) = id(zoom_idx);
+          id(pos2_cx) = id(win_cx);
+          id(pos2_cy) = id(win_cy);
+  - platform: template
+    name: "Go to position 2"
+    icon: mdi:numeric-2-box-outline
+    on_press:
+      - if:
+          condition:
+            lambda: return id(pos2_z) >= 0;
+          then:
+            - script.execute: {id: cam_goto, z: !lambda "return id(pos2_z);", cx: !lambda "return id(pos2_cx);", cy: !lambda "return id(pos2_cy);", view: "Position 2"}
+  - platform: template
+    name: "Save position 3"
+    icon: mdi:content-save-outline
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(pos3_z) = id(zoom_idx);
+          id(pos3_cx) = id(win_cx);
+          id(pos3_cy) = id(win_cy);
+  - platform: template
+    name: "Go to position 3"
+    icon: mdi:numeric-3-box-outline
+    on_press:
+      - if:
+          condition:
+            lambda: return id(pos3_z) >= 0;
+          then:
+            - script.execute: {id: cam_goto, z: !lambda "return id(pos3_z);", cx: !lambda "return id(pos3_cx);", cy: !lambda "return id(pos3_cy);", view: "Position 3"}
+
   - platform: template
     name: Prendre photo
     on_press:
@@ -129,8 +228,167 @@ globals:
   - id: g_last_shot
     type: uint32_t
     initial_value: '0'
+  # --- zoom / pan state (window is expressed in `resolution` pixels) ---
+  - id: zoom_idx          # index in the zoom table of script cam_window (0 = no zoom)
+    type: int
+    initial_value: '0'
+  - id: win_cx            # window centre
+    type: int
+    initial_value: '${cam_width} / 2'
+  - id: win_cy
+    type: int
+    initial_value: '${cam_height} / 2'
+  - id: win_x             # window top-left corner and size, as sent to the camera
+    type: int
+    initial_value: '0'
+  - id: win_y
+    type: int
+    initial_value: '0'
+  - id: win_w
+    type: int
+    initial_value: '${cam_width}'
+  - id: win_h
+    type: int
+    initial_value: '${cam_height}'
+  - id: zoom_target       # scratch value for the Zoom level number
+    type: int
+    initial_value: '0'
+  - id: win_pct          # current zoom in %, as published to the Zoom level number
+    type: int
+    initial_value: '100'
+
+  # saved position 1 (-1 = empty). restore_value keeps them in flash, so they
+  # survive reboots and OTA updates (not a full flash erase)
+  - id: pos1_z
+    type: int
+    restore_value: true
+    initial_value: '-1'
+  - id: pos1_cx
+    type: int
+    restore_value: true
+    initial_value: '0'
+  - id: pos1_cy
+    type: int
+    restore_value: true
+    initial_value: '0'
+  # saved position 2 (-1 = empty). restore_value keeps them in flash, so they
+  # survive reboots and OTA updates (not a full flash erase)
+  - id: pos2_z
+    type: int
+    restore_value: true
+    initial_value: '-1'
+  - id: pos2_cx
+    type: int
+    restore_value: true
+    initial_value: '0'
+  - id: pos2_cy
+    type: int
+    restore_value: true
+    initial_value: '0'
+  # saved position 3 (-1 = empty). restore_value keeps them in flash, so they
+  # survive reboots and OTA updates (not a full flash erase)
+  - id: pos3_z
+    type: int
+    restore_value: true
+    initial_value: '-1'
+  - id: pos3_cx
+    type: int
+    restore_value: true
+    initial_value: '0'
+  - id: pos3_cy
+    type: int
+    restore_value: true
+    initial_value: '0'
+
+sensor:
+  - platform: template
+    id: zoom_factor
+    name: "Zoom"
+    icon: mdi:magnify-plus-outline
+    unit_of_measurement: "x"
+    accuracy_decimals: 1
+    lambda: return 1.0f;   # real value is published by cam_window
+    update_interval: never
+
+number:
+  # Zoom as a settable entity (scenes / automations). Snaps to 100, 150, 200, 300 or 400 %.
+  - platform: template
+    id: zoom_level
+    name: "Zoom level"
+    icon: mdi:magnify
+    mode: slider
+    unit_of_measurement: "%"
+    min_value: 100
+    max_value: 400
+    step: 50
+    initial_value: 100
+    optimistic: false
+    set_action:
+      - lambda: |-
+          static const int zoom_pct[] = {100, 150, 200, 300, 400};
+          int best = 0;
+          for (int i = 1; i < 5; i++) {
+            if (abs(zoom_pct[i] - (int) x) < abs(zoom_pct[best] - (int) x)) best = i;
+          }
+          id(zoom_target) = best - id(zoom_idx);
+      - script.execute: {id: cam_window, dz: !lambda "return id(zoom_target);", dx: 0, dy: 0}
+      - lambda: id(zoom_level).publish_state(id(win_pct));
+
+  # JPEG quality: LOWER = better picture / bigger file (10 = best, 63 = smallest).
+  # Kept in flash; the value in esp32_camera: jpeg_quality is only the first-boot default.
+  - platform: template
+    id: jpeg_quality
+    name: "JPEG quality"
+    icon: mdi:image-filter-hdr
+    mode: slider
+    min_value: 10
+    max_value: 63
+    step: 1
+    initial_value: 15
+    restore_value: true
+    optimistic: true
+    set_action:
+      - lambda: |-
+          id(${device_slug}).set_jpeg_quality((int) x);
+          id(${device_slug}).update_camera_parameters();
 
 select:
+  # Saved view: picking Position n jumps to the position stored with "Save position n".
+  # Shows Custom after a manual zoom / move, Full view at 1x. Picking Custom does nothing.
+  - platform: template
+    id: saved_view
+    name: "Saved view"
+    icon: mdi:camera-marker-outline
+    options:
+      - Custom
+      - Full view
+      - Position 1
+      - Position 2
+      - Position 3
+    initial_option: Full view
+    optimistic: true
+    restore_value: false
+    set_action:
+      - if:
+          condition:
+            lambda: return x == "Full view";
+          then:
+            - script.execute: {id: cam_goto, z: 0, cx: 0, cy: 0, view: "Full view"}
+      - if:
+          condition:
+            lambda: return x == "Position 1" && id(pos1_z) >= 0;
+          then:
+            - script.execute: {id: cam_goto, z: !lambda "return id(pos1_z);", cx: !lambda "return id(pos1_cx);", cy: !lambda "return id(pos1_cy);", view: "Position 1"}
+      - if:
+          condition:
+            lambda: return x == "Position 2" && id(pos2_z) >= 0;
+          then:
+            - script.execute: {id: cam_goto, z: !lambda "return id(pos2_z);", cx: !lambda "return id(pos2_cx);", cy: !lambda "return id(pos2_cy);", view: "Position 2"}
+      - if:
+          condition:
+            lambda: return x == "Position 3" && id(pos3_z) >= 0;
+          then:
+            - script.execute: {id: cam_goto, z: !lambda "return id(pos3_z);", cx: !lambda "return id(pos3_cx);", cy: !lambda "return id(pos3_cy);", view: "Position 3"}
   - platform: template
     id: shoot_frequency
     name: Shoot frequency
@@ -150,12 +408,33 @@ select:
 #   entity_category: config
 
 switch:
+  # Night mode: higher gain ceiling, extended auto-exposure (AEC2), brighter target.
+  - platform: template
+    id: night_mode
+    name: "Night mode"
+    icon: mdi:weather-night
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    turn_on_action:
+      - lambda: |-
+          id(${device_slug}).set_agc_gain_ceiling(esphome::esp32_camera::ESP32_GAINCEILING_128X);
+          id(${device_slug}).set_aec2(true);
+          id(${device_slug}).set_ae_level(1);
+          id(${device_slug}).set_brightness(1);
+          id(${device_slug}).update_camera_parameters();
+    turn_off_action:
+      - lambda: |-
+          id(${device_slug}).set_agc_gain_ceiling(esphome::esp32_camera::ESP32_GAINCEILING_4X);
+          id(${device_slug}).set_aec2(false);
+          id(${device_slug}).set_ae_level(0);
+          id(${device_slug}).set_brightness(0);
+          id(${device_slug}).update_camera_parameters();
   - platform: template
     id: auto_shoot
     name: Auto shoot
     icon: mdi:camera-timer
     optimistic: true
-    restore_mode: ALWAYS_OFF
+    restore_mode: ALWAYS_ON
     turn_on_action:
       - lambda: id(g_last_shot) = millis();   # restart the countdown when enabled
     
@@ -177,6 +456,97 @@ interval:
             - script.execute: take_snapshot
 
 script:
+  # ---- Digital zoom / pan using the sensor read-out window ------------------
+  # cam_window: relative move.  dz: -1 zoom out / +1 zoom in (clamped, -9 = reset)
+  #             dx, dy: -1/0/+1 pan by 1/4 of the window.  Pan is ignored at 1x.
+  - id: cam_window
+    mode: queued
+    parameters:
+      dz: int
+      dx: int
+      dy: int
+    then:
+      - lambda: |-
+          static const int zoom_pct[] = {100, 150, 200, 300, 400};
+          static const int zoom_max = sizeof(zoom_pct) / sizeof(zoom_pct[0]) - 1;
+          int z = id(zoom_idx) + dz;
+          if (z < 0) z = 0;
+          if (z > zoom_max) z = zoom_max;
+          if (z == id(zoom_idx) && (z == 0 || (dx == 0 && dy == 0))) return;  // nothing to do
+          const int w = ((${cam_width} * 100) / zoom_pct[z]) & ~15;
+          const int h = ((${cam_height} * 100) / zoom_pct[z]) & ~7;
+          if (z > 0) {
+            // substitutions may arrive as True/False (YAML booleans) or true/false
+            auto is_true = [](const char *s) { return s[0] == 'T' || s[0] == 't'; };
+            if (is_true("${pan_invert_x}")) dx = -dx;
+            if (is_true("${pan_invert_y}")) dy = -dy;
+            id(win_cx) += dx * (w / 4);
+            id(win_cy) += dy * (h / 4);
+          }
+          id(zoom_idx) = z;
+      - script.execute: cam_apply
+      - lambda: |-
+          id(saved_view).publish_state(id(zoom_idx) == 0 ? "Full view" : "Custom");
+
+  # cam_goto: absolute view (used by "Reset view" and the saved positions)
+  - id: cam_goto
+    mode: queued
+    parameters:
+      z: int
+      cx: int
+      cy: int
+      view: string    # label published to the Saved view select
+    then:
+      - lambda: |-
+          id(zoom_idx) = z;
+          id(win_cx) = cx;
+          id(win_cy) = cy;
+      - script.execute: cam_apply
+      - lambda: id(saved_view).publish_state(view);
+
+  # cam_apply: turn zoom_idx / win_cx / win_cy into a window and send it to the camera
+  - id: cam_apply
+    mode: restart
+    then:
+      - lambda: |-
+          static const int zoom_pct[] = {100, 150, 200, 300, 400};
+          static const int zoom_max = sizeof(zoom_pct) / sizeof(zoom_pct[0]) - 1;
+          int z = id(zoom_idx);
+          if (z < 0) z = 0;
+          if (z > zoom_max) z = zoom_max;
+          // window size, rounded down to the 16x8 blocks the OV2640 works with
+          const int w = ((${cam_width} * 100) / zoom_pct[z]) & ~15;
+          const int h = ((${cam_height} * 100) / zoom_pct[z]) & ~7;
+          int cx = (z == 0) ? ${cam_width} / 2 : id(win_cx);
+          int cy = (z == 0) ? ${cam_height} / 2 : id(win_cy);
+          // keep the window inside the sensor
+          if (cx < w / 2) cx = w / 2;
+          if (cx > ${cam_width} - w / 2) cx = ${cam_width} - w / 2;
+          if (cy < h / 2) cy = h / 2;
+          if (cy > ${cam_height} - h / 2) cy = ${cam_height} - h / 2;
+          id(zoom_idx) = z;
+          id(win_cx) = cx;
+          id(win_cy) = cy;
+          id(win_w) = w;
+          id(win_h) = h;
+          id(win_x) = (cx - w / 2) & ~15;
+          id(win_y) = (cy - h / 2) & ~7;
+          id(zoom_factor).publish_state(zoom_pct[z] / 100.0f);
+          id(win_pct) = zoom_pct[z];
+          id(zoom_level).publish_state(zoom_pct[z]);
+      - if:
+          condition:
+            lambda: return id(zoom_idx) == 0;
+          then:
+            - esp32_camera.reset_window: ${device_slug}
+          else:
+            - esp32_camera.set_window:
+                id: ${device_slug}
+                offset_x: !lambda return id(win_x);
+                offset_y: !lambda return id(win_y);
+                width: !lambda return id(win_w);
+                height: !lambda return id(win_h);
+
   - id: take_snapshot
     mode: single
     then:

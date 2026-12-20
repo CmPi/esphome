@@ -9,13 +9,24 @@
 #
 # App version: <major version>.<year>.<day of the year>.<version of the day>
 #
+# Wake sequence (see cmd_on_esphome_boot):
+#   1. early_wake.h samples the wake pin (GPIO16) before anything else runs:
+#      LOW = contact pulse (external wake), HIGH = hourly timer wake.
+#   2. Battery is read while Wi-Fi is still off.
+#   3. Report only if: contact wake, or heartbeat = 1, or battery < battery_low_volts.
+#      Otherwise power off immediately (cheapest possible timer wake).
+#   4. report: Wi-Fi -> MQTT (LAN, fast) -> HTTP POST to webe (internet).
+#   5. cmd_power_off pulses DONE (GPIO15) to cut the power.
+# Event name: trigger (contact) > low_battery > heartbeat (timer).
+# Safety nets: cmd_awake_limit (60 s) and the DONE retry loop.
+#
 
 substitutions:
   device_fn: "Trigboard ${device_sn}"
   heartbeat: 1                # 0|1 - 1 = also report on every hourly timer wake
   battery_low_volts: "3.4"
-  maintenance_time: "5min"
-  app_version: "2.2026.350.19"
+  maintenance_time: "3min"
+  app_version: "2.2026.352.0"
   device_type: "mhl-tb7"
   # wifi 
   host_name: "${device_type}-${device_lc}"  
@@ -35,7 +46,7 @@ packages:
   - !include ../packages/api-ota.mini.yaml   
   - !include ../packages/status.none.yaml   
 
-# specifc overrides or complements
+# specific overrides or complements
 
 esphome:
   platformio_options:
@@ -53,6 +64,8 @@ http_request:
   useragent: "${webe_app}"
 
 globals:
+  # true when the board was woken by the contact (wake pin LOW at boot),
+  # false when woken by the hourly timer. Set once in cmd_on_esphome_boot.
   - id: g_external_wake
     type: bool
     initial_value: "false"
@@ -73,7 +86,10 @@ wifi:
   enable_on_boot: false       # stays off on timer wakes with nothing to report
   fast_connect: true
   reboot_timeout: 0s          # a reboot would lose the wake reason
-  # A static IP saves 1-2 s of battery per wake. Uncomment and adapt:
+  # A static IP saves 1-2 s of battery per wake.
+  # use_address is where OTA/logs connect to: the address the firmware currently
+  # has (old_host16). static_ip is the address it will have after this flash
+  # (host16). Keep both equal unless the IP is being changed.
   use_address: ${ip_old}
   manual_ip:
     # Set this to the IP of the ESP
@@ -83,7 +99,7 @@ wifi:
     # The subnet of the network. 255.255.255.0 works for most home networks.
     subnet: 255.255.255.0    
     dns1: 1.1.1.1        # Cloudflare DNS 
-    dns2: 9.9.9.9        # Cloudflare DNS 
+    dns2: 9.9.9.9        # Quad9 DNS 
 
 # Every wake is a short boot: safe mode would mistake that for a boot loop,
 # never assert DONE and drain the battery.
@@ -137,11 +153,14 @@ script:
     then:
       - lambda: |-
           id(g_external_wake) = wake_pin_low_early;
+          // GPIO16 = ${awake_pin}. The pin is hard-coded here and in cmd_power_off.
           // Diagnostic: compare the early read with the pin state now
           ESP_LOGI("wake", "early: %s at %u us, now (%u us): %s",
                     wake_pin_low_early ? "LOW" : "HIGH",
                     (unsigned) wake_pin_read_us, (unsigned) micros(),
                     digitalRead(16) == LOW ? "LOW" : "HIGH");
+      # Read the battery now, while Wi-Fi is still off (radio activity
+      # disturbs the ESP8266 ADC), and let the value settle.
       - component.update: s_battery
       - delay: 50ms
       - if:
@@ -157,6 +176,8 @@ script:
       - script.execute: cmd_power_off
 
   # Safety net: never drain the battery if the network or server hangs.
+  # Note: packages/trigboard.2n7000.yaml stops it during the reed wait and
+  # restarts it afterwards.
   - id: cmd_awake_limit
     then:
       - delay: 60s
@@ -170,7 +191,9 @@ script:
       - wait_until:
           condition:
             wifi.connected:
-          timeout: 15s # 12s couold be ok
+          timeout: 15s # 12s could be enough
+      # No Wi-Fi after the timeout: nothing is sent, the event is lost
+      # (no retry) and the board powers off.
       - if:
           condition:
             wifi.connected:
@@ -179,8 +202,10 @@ script:
                 condition:
                   mqtt.connected:
                 timeout: 4s
-            # réveil par le contact (ni heartbeat ni low_battery) : porte ouverte,
-            # publié dès que MQTT est prêt, avant le JSON et l'appel HTTP
+            # Contact wake (not a timer wake): the door was opened.
+            # Published as soon as MQTT is ready, before the JSON and the HTTP call.
+            # Note: with packages/trigboard.2n7000.yaml, cmd_door_report publishes
+            # "open" again (retained, same payload): harmless but redundant.
             - if:
                 condition:
                   and:
@@ -202,6 +227,8 @@ script:
                 wifi::global_wifi_component->wifi_sta_ip_addresses()[0].str_to(ip);
                 char mac[MAC_ADDRESS_PRETTY_BUFFER_SIZE];
                 get_mac_address_pretty_into_buffer(mac);
+                // ~250 bytes typical. If it ever overflows, snprintf truncates and
+                // the JSON becomes invalid. rssi prints "nan" if not available.
                 char buf[320];
                 snprintf(buf, sizeof(buf),
                          "{\"app\":\"myHomLab\", \"fm\":\"${host_name}\",\"cmd\":\"%s\",\"battery\":%.2f,"
@@ -215,6 +242,8 @@ script:
                 condition:
                   mqtt.connected:
                 then:
+                  # Discovery is retained on the broker: it is sent only in
+                  # maintenance mode (cmd_maintenance), not on every wake.
 #                 - script.execute: cmd_register_discovery
 #                 - script.wait: cmd_register_discovery
                   # 
@@ -343,6 +372,9 @@ script:
   - id: cmd_maintenance
     then:
       - script.stop: cmd_awake_limit
+      # NOTE: wifi.enable returns immediately, so this slow blink is replaced by
+      # cmd_blink_two_hz a few lines below almost at once. Check the intended
+      # pattern (e.g. slow while Wi-Fi connects, fast once in maintenance).
       - script.execute: cmd_blink_half_hz
       - logger.log: "Maintenance mode: OTA available"
       - wifi.enable:

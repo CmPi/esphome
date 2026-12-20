@@ -1,0 +1,30 @@
+#
+# @file packages/aht2x.yaml
+# @brief AHT2x temperature + humidity sensor (I2C, address 0x38)
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-20
+# @note  Shares the camera I2C bus (i2c0). Optional: add it to a device with
+#          packages:
+#            - !include packages/aht2x.yaml
+#        Override the substitutions below in the device file if needed.
+#
+
+substitutions:
+  aht_update_interval: 60s
+  # Correction (°C) if the board runs warm next to the ESP32-CAM. Calibrate against a reference thermometer.
+  aht_temp_offset: "0.0"
+
+sensor:
+  - platform: aht10
+    id: aht_sensor
+    i2c_id: i2c0
+    variant: AHT20          # AHT20 / AHT21 / AHT30 chips use this variant
+    update_interval: ${aht_update_interval}
+    temperature:
+      id: aht_temperature   # also used by packages/ens160.yaml for compensation
+      name: "Temperature"
+      filters:
+        - offset: ${aht_temp_offset}
+    humidity:
+      id: aht_humidity
+      name: "Humidity"

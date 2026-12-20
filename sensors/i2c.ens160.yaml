@@ -1,0 +1,34 @@
+#
+# @file sensors/ens160.yaml
+# @brief ENS160 air quality sensor: eCO2, TVOC and AQI (I2C)
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-20
+# @note  Shares the camera I2C bus (i2c0). Optional: add it to a device with
+#          packages:
+#            - !include packages/ens160.yaml
+#        It uses the temperature / humidity of packages/aht2x.yaml for compensation,
+#        so include both files. For ENS160 on its own, delete the "compensation:" block.
+#
+
+substitutions:
+  ens160_address: "0x53"    # 0x53 (ADDR high, ESPHome default) or 0x52 (ADDR low)
+  ens160_update_interval: 60s
+
+sensor:
+  - platform: ens160_i2c
+    id: s_ens160
+    i2c_id: i2c0
+    address: ${ens160_address}
+    update_interval: ${ens160_update_interval}
+    eco2:
+      id: s_eco2
+      name: "eCO2"
+    tvoc:
+      id: s_tvoc
+      name: "TVOC"
+    aqi:
+      id: s_aqi
+      name: "Air quality index"
+    compensation:
+      temperature: aht_temperature
+      humidity: aht_humidity

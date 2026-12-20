@@ -16,8 +16,10 @@ production.
    ```
 
 2. Create `secrets.yaml` with your Wi-Fi credentials and other secrets
-   (`webe_api`, `webe_usrm`, `webe_usrk`, and `hotspot_ssid` /
-   `hotspot_password` for portable devices). This file is not tracked.
+   (`wifi_ssid`, `wifi_password`, `webe_api`, `webe_usrm`, `webe_usrk`,
+   `hotspot_ssid` / `hotspot_password` for portable devices, and
+   `mqtt_broker`, `mqtt_username`, `mqtt_password` for the Trigboard).
+   This file is not tracked.
 
 3. Validate, compile or flash a device:
 
@@ -67,7 +69,9 @@ adds what only this unit has:
 
 - **Identity:** `device_sn` (short name, shown in Home Assistant),
   `device_lc` (last 6 hex digits of the MAC address), `host16` (last part
-  of the static IP).
+  of the static IP). Some apps also take `old_host16`, the last part of the
+  IP the firmware has *now*, used as the OTA target while the IP is changed
+  (Trigboard: keep it equal to `host16` otherwise).
 - **Wiring:** pins of parts added to this unit and not on the board, e.g.
   `i2c_scl` / `i2c_sda` for an external sensor.
 - **Settings:** app options that vary per unit, e.g. `cam_vertical_flip`
@@ -126,7 +130,7 @@ Host names are built from `device_type` and `device_lc` and must stay within
 | `board/sonoff-pow.yaml` | Sonoff POW R1: as above, LED GPIO15, HLW8012 power chip (GPIO5/14/13) |
 | `board/sonoff-th.yaml` | Sonoff TH: as S20, plus sensor jack (1-Wire on GPIO14) |
 | `board/h801.yaml` | H801 LED strip controller: ESP8266, 1 MB flash, PWM outputs for red GPIO15, green GPIO13, blue GPIO12, warm white GPIO14, cold white GPIO4 |
-| 'board/trigboard\_v7.yaml' | Trigboard V7: ESP8266 (ESP-12E), 4 MB flash, status LED on inverted GPIO0, wake input GPIO16, power-off (DONE) output GPIO15 |
+| `board/trigboard_v7.yaml` | Trigboard V7: ESP8266 (ESP-12E), 4 MB flash, status LED on inverted GPIO0, wake input GPIO16, power-off (DONE) output GPIO15 |
 
 ### Apps
 
@@ -138,6 +142,7 @@ Host names are built from `device_type` and `device_lc` and must stay within
 | `app/sonoff-switch.yaml` | Relay switch: relay, button, status LED; hook `cmd_on_relay_off` |
 | `app/sonoff-mini.yaml` | Wi-Fi + OTA only, for two-stage updates of 1 MB ESP8266 boards |
 | `app/rgb-ww-cw.yaml` | RGB + warm white + cold white lamp (see [Lamp](#lamp)) |
+| `app/trigboard_v7.yaml` | Battery door/contact reporter: MQTT + HTTP report on each wake, then power-off (see [Trigboard V7](#trigboard-v7)) |
 
 ### Sensors
 
@@ -156,6 +161,7 @@ Host names are built from `device_type` and `device_lc` and must stay within
 | `packages/relay.off-timer.yaml` | Auto-off countdown: buttons, `start_auto_off` / `cancel_auto_off` actions, "Remaining" | `app/sonoff-switch.yaml` |
 | `packages/relay.no-off-if-running.yaml` | "Too early switch-off protection": refuses a remote "off" while power > 10 W (`running_threshold_w`). The physical button always works. | `app/sonoff-switch.yaml`, `sensors/hlw8012.yaml` |
 | `packages/relay.auto-off-once-no-more-running.yaml` | "Auto-off when finished": once the appliance was seen running, turns the relay off after it stays at or below `running_threshold_w` for `finished_delay_s` (120 s) | `app/sonoff-switch.yaml`, `sensors/hlw8012.yaml` |
+| `packages/trigboard.2n7000.yaml` | `door_state` (`open` / `closed` / `unknown`): waits for the door to close after a contact wake, adds the Home Assistant sensor. Substitutions `state_pin` (required), `reed_sense` (`true`), `reed_duration` (120 s) | `app/trigboard_v7.yaml`, included after it |
 | `packages/status.lamp.yaml` | Wi-Fi status shown in blue on the lamp itself, only if the lamp is off: `wifi_status_brightness` (0.5) | `app/rgb-ww-cw.yaml` (brings it) |
 
 ### Lamp
@@ -184,6 +190,69 @@ Home Assistant gets:
 - **Wi-Fi status** (`status.lamp.yaml`): fast blue pulse while connecting
   after boot, slow blue pulse when Wi-Fi is lost, off once connected. The
   light state in Home Assistant is not changed.
+
+### Trigboard V7
+
+`app/trigboard_v7.yaml` with `board/trigboard_v7.yaml` (ESP-12E, 4 MB) and,
+optionally, `packages/trigboard.2n7000.yaml`. Examples: `tb7-4b0f47.yaml`,
+`tb7-4b417a.yaml`. Hardware: [TrigBoard](https://www.kevindarrah.com/wiki/index.php/TrigBoardStillOn).
+
+**Power model.** The board is unpowered between events. A contact pulse or
+the hourly TPL5111 timer powers it up; driving DONE (GPIO15) HIGH cuts the
+power again. ESPHome `deep_sleep` is not used, `safe_mode` is disabled (a
+short boot on every wake would look like a boot loop) and `reboot_timeout`
+is `0s` everywhere.
+
+**Wake sequence.**
+
+1. `src/early_wake.h` reads the wake pin (GPIO16) before anything else:
+   LOW = contact (external wake), HIGH = timer wake.
+2. The battery is read with Wi-Fi still off.
+3. It reports if the wake is a contact, or `heartbeat` is `1`, or the
+   battery is below `battery_low_volts` (3.4 V). Otherwise it powers off.
+4. `report`: Wi-Fi (15 s max), MQTT (4 s max), then an HTTP POST to
+   `webe_api`. If Wi-Fi is not up the event is lost (no retry).
+5. `cmd_power_off` pulses DONE. A 60 s watchdog (`cmd_awake_limit`) forces
+   it if the network or server hangs.
+
+The event is `trigger` (contact), else `low_battery`, else `heartbeat`.
+
+**Payload** (MQTT and HTTP):
+
+```json
+{"app":"myHomLab","fm":"mhl-tb7-4b417a","cmd":"trigger","battery":3.95,
+ "battery_low":false,"wifi":{"rssi":-60,"ip":"192.168.0.233","mac":"CC:50:E3:4B:41:7A"},
+ "versions":{"app":"2.2026.352.0","board":"1.2026.349.0"}}
+```
+
+**MQTT topics** (prefix `trigboard/<host_name>/`):
+
+| Topic | Retained | Content |
+|-------|----------|---------|
+| `event` | no | Payload above, once per report |
+| `last` | yes | Last payload (Home Assistant sensors read it) |
+| `door_state` | yes | `open`, `closed`, `unknown` (needs the 2N7000 package for `closed`) |
+| `maintenance` | yes | `ON` while in maintenance mode, else `OFF` |
+| `stay_awake` | yes | Publish `ON` to request maintenance on the next wake; the board resets it to `OFF` |
+
+There is no birth/will message: the board is offline almost all the time.
+
+**Door state** (`trigboard.2n7000.yaml`). A contact wake publishes `open`,
+then waits up to `reed_duration` for `state_pin` to go LOW (door closed) and
+publishes `closed`, or `unknown` on timeout. On a timer wake it only corrects
+the retained value to `closed` if the pin is LOW. With `reed_sense: "false"`
+the state after 5 s is always `unknown`. `state_pin` must be defined in the
+device file in both cases.
+
+**Maintenance mode** (OTA). Either publish `ON` to `stay_awake` before the
+next wake, or hold the wake button during power-off. The board stays up for
+`maintenance_time` (3 min) with Wi-Fi on, sends the Home Assistant discovery
+messages (retained, so only sent here) and accepts an OTA update. Flashing
+goes through `old_host16`: change `host16` and `old_host16` in two steps
+when the IP changes.
+
+Per-board settings: `battery_offset` (ADC calibration, volts), `heartbeat`,
+`state_pin`, `host16` / `old_host16`.
 
 ### Two-stage updates (1 MB ESP8266)
 
@@ -302,8 +371,8 @@ The status packages react to the device status, not to raw Wi-Fi events.
 
 Devices without an SD card never show `time_wait`, `logging` or `noclock`.
 
-The lamp does not use `core.yaml`: `status.lamp.yaml` follows the boot and
-Wi-Fi hooks directly.
+The lamp and the Trigboard do not use `core.yaml`: `status.lamp.yaml` follows
+the boot and Wi-Fi hooks directly, and the Trigboard uses `status.none.yaml`.
 
 Outdoors: boot on the hotspot. When the LED stops blinking (screen:
 "online, ready"), the clock is set and the device can be left alone.
@@ -358,7 +427,9 @@ Request: `{app, cmd:"batch", fm, file, format, lines, token}`.
   New measurement: add a `sensors/` file that only calls
   `cmd_on_sensor_value`.
 - Versions: `app_version` is `<version>.<year>.<day of the year>`, with
-  1 January as day 1 (in PHP: `date('z') + 1`).
+  1 January as day 1 (in PHP: `date('z') + 1`). The Trigboard app and board
+  files add a fourth part, the revision of the day:
+  `<version>.<year>.<day>.<n>` (`app_version`, `board_cfg_version`).
 - Never commit `secrets.yaml`: keep secrets local.
 - Open an issue or submit a PR describing the device and your changes.
 

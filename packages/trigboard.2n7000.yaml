@@ -1,14 +1,35 @@
 #
-# door_state.yaml - ajoute door_state (open / closed / unknown) au trigBoard muni optionnellement d'un 2N7000
-# Package additionnel : ne modifie pas les scripts existants, il les complete.
+# @file packages/trigboard.2n7000.yaml
+# @brief Adds door_state (open / closed / unknown) to a Trigboard fitted with
+#        an optional 2N7000 (or a second reed contact)
 #
-# Utilise : substitutions host_name et device_fn, scripts report,
-#           cmd_register_discovery et cmd_awake_limit
+# Additional package: it does not replace the existing scripts, it extends them
+# (report and cmd_register_discovery).
+#
+# Uses: substitutions host_name, device_fn, state_pin, diy_manufacturer,
+#       diy_model; scripts report, cmd_register_discovery, cmd_awake_limit,
+#       cmd_status_led_on / cmd_status_led_off.
+# Must be included AFTER app/trigboard_v7.yaml (a script must exist to be extended).
+#
+# Principle: the contact wakes the board when the door OPENS. The board then
+# waits on state_pin until the door is closed again, so it can publish "closed".
+# Polarity (as coded): state_pin LOW = door closed, HIGH = door open.
+#
 
 substitutions:
-  reed_sense: "true"   # "false" : pas d'entree reed, l'etat apres 120 s est toujours "unknown"
-                       # "true"  : 2e contact reed cable ou transistor on state_pin
-  reed_duration: 120s  # après 120s, on abandonne et on s'éteint sans connaitre l'état de la porte
+  # "false": no second reed / transistor, the state after the wait is always "unknown".
+  # "true" : second reed contact wired, or 2N7000 transistor on state_pin.
+  # Note: state_pin must be defined in the device file in both cases, the
+  # binary sensor below is always declared.
+  reed_sense: "true"
+  # Maximum time spent waiting for the door to close. After that we give up
+  # and power off without knowing the door state. The board stays powered
+  # (Wi-Fi + MQTT on) during this wait, so it costs battery.
+  reed_duration: 120s
+  # Debounce of state_pin, both edges. A door that bounces or is pushed shut
+  # slowly can chatter for well over 50 ms; "closed" is only accepted once the
+  # pin has been LOW for this long. Raise it if "closed" is reported too early.
+  reed_debounce: 300ms
 
 binary_sensor:
   - id: bs_state
@@ -16,10 +37,12 @@ binary_sensor:
     internal: true
     pin: ${state_pin}
     filters:
-      - delayed_on: 50ms
-      - delayed_off: 50ms
+      # debounce both edges (see reed_debounce)
+      - delayed_on: ${reed_debounce}
+      - delayed_off: ${reed_debounce}
 
 script:
+  # Run the door report at the end of the normal report
   - id: !extend report
     then:
       - script.execute: cmd_door_report
@@ -34,14 +57,17 @@ script:
                 condition:
                   lambda: "return id(g_external_wake);"
                 then:
-                  # c'est un réveil par ouverture du contact sec
+                  # Woken by the dry contact opening
                   - script.execute: cmd_status_led_on
+                  # Already published by report (redundant but harmless), repeated here
+                  # so the LED flash matches the publish
                   - mqtt.publish:
                       topic: trigboard/${host_name}/door_state
                       payload: "open"
                       qos: 1
                       retain: true
                   - script.execute: cmd_status_led_off
+                  # No 60 s limit while waiting for the door: reed_duration is the limit
                   - script.stop: cmd_awake_limit
                   - if:
                       condition:
@@ -52,8 +78,9 @@ script:
                               binary_sensor.is_off: bs_state
                             timeout: ${reed_duration}
                       else:
-                        # sans 2e reed : inutile d'attendre, on laisse juste voir "open"
+                        # No second reed: no point in waiting, just let "open" be seen
                         - delay: 5s
+                  # Restart the safety net for the rest of the sequence
                   - script.execute: cmd_awake_limit
                   - script.execute: cmd_status_led_on
                   - mqtt.publish:
@@ -65,9 +92,11 @@ script:
                       qos: 1
                       retain: true
                   - script.execute: cmd_status_led_off
+                  # let the retained message leave before power-off
                   - delay: 300ms
                 else:
-                  # c'est un réveil périodique : corrige l'état si la porte est refermée
+                  # Periodic wake: fix the retained state if the door has been closed since
+                  # (an open door is not reported here: the contact wake already did)
                   - if:
                       condition:
                         lambda: |-
@@ -78,6 +107,7 @@ script:
                             payload: "closed"
                             qos: 1
                             retain: true
+  # Home Assistant discovery for the door_state sensor (sent in maintenance mode)
   - id: !extend cmd_register_discovery
     then:
       - delay: 200ms

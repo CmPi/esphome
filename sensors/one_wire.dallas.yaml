@@ -17,6 +17,7 @@ sensor:
   - platform: dallas_temp
     name: "Temperature"
     icon: "mdi:thermometer"
+    unit_of_measurement: "°C"
     update_interval: 120s
     id: s_temp
     on_value:

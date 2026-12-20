@@ -9,10 +9,15 @@ substitutions:
   # Processor variant
   soc_type: "ESP32S3"
   board: esp32cam
+  # cam settings
+  cam_resolution: 1600x1200
+  # numeric copy of cam_resolution (needed by the zoom/window maths, keep in sync)
+  cam_width: "1600"
+  cam_height: "1200"
   # i2c
   i2c_sda: GPIO26
   i2c_scl: GPIO27  
   # developpment environment 
   suggested_board: esp32-cam
   # Board file version tracking
-  board_cfg_version: "1.2026.345.0"
+  board_cfg_version: "1.2026.352.0"

@@ -6,7 +6,8 @@
 #
 
 sensor:
-  - platform: scd4x
+  - id: s_scd4x 
+    platform: scd4x
     address: 0x62
     co2:
       name: "${device_fn} CO2"
@@ -15,9 +16,18 @@ sensor:
     temperature:
       name: "${device_fn} Temperature"
       on_value:
-        script.execute: { id: cmd_on_sensor_value, name: "temp", value: !lambda "return x;" }      
+        script.execute: { id: cmd_on_sensor_value, name: "temp", value: !lambda "return x;" }
+      unit_of_measurement: "°C"
     humidity:
       name: "${device_fn} Humidity"
       on_value:
-        script.execute: { id: cmd_on_sensor_value, name: "hygro", value: !lambda "return x;" }      
+        script.execute: { id: cmd_on_sensor_value, name: "hygro", value: !lambda "return x;" }
     update_interval: 60s
+
+api:
+  actions:
+    - action: set_ambient_pressure
+      variables:
+        pressure_mbar: int
+      then:
+        - lambda: "id(s_scd4x)->set_ambient_pressure_compensation(pressure_mbar);"
