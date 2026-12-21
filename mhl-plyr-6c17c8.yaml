@@ -41,7 +41,44 @@ esphome:
   on_boot:
     priority: -100
     then:
+      - rtttl.play: boot:d=8,o=5,b=160:c,g
       - component.update: d_main
+
+
+
+# Package : DAC PCM5102 sur ESP32-S3 (I2S)
+i2s_audio:
+  - id: i2s_bus
+    i2s_bclk_pin: GPIO4    # BCK
+    i2s_lrclk_pin: GPIO6   # LRCK
+
+speaker:
+  - platform: i2s_audio
+    id: dac_speaker
+    i2s_audio_id: i2s_bus
+    dac_type: external
+    i2s_dout_pin: GPIO5    # DIN
+    channel: stereo
+
+rtttl:
+  id: melody
+  speaker: dac_speaker
+
+# XSMT : haut = son, bas = mute (le pont H3L doit être retiré)
+switch:
+  - platform: gpio
+    id: dac_unmute
+    name: "DAC unmute"
+    pin: GPIO7
+    restore_mode: ALWAYS_ON
+
+button:
+  - platform: template
+    name: "Play test melody"
+    on_press:
+      - rtttl.play: "scale:d=4,o=5,b=140:c,d,e,f,g,a,b,c6"
+
+
 
 #
 # ESPConnect (v1.1.25) report
@@ -65,13 +102,13 @@ esphome:
 #
 
 #
-# Scren 1,28 TF
+# Scren 1,28 TF              PCM1502A
 #
-# BLK   Purple
-# CS    Grey
-# DC    Yellow
-# RES   White 
-# SDA   Blue
+# BLK   Purple               XSMT Yellow
+# CS    Grey                 BCK  Blue
+# DC    Yellow               DIN  White
+# RES   White                LRCK Green
+# SDA   Blue                 
 # SCL   Green
 # VCC   Red
 # GND   Black
@@ -80,10 +117,10 @@ esphome:
 #        3V3
 #        3V3
 #        RST
-#          4
-#          5
-#          6
-#          7
+#          4 Blue
+#          5 White
+#          6 Green
+#          7 Yellow
 #         15
 #         16
 #         17
