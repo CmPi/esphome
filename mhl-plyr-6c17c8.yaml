@@ -1,0 +1,92 @@
+#
+# @file 6c17c8.yaml
+# @brief Specific Device Configuration
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-01
+#
+
+substitutions:
+  device_sn: "3"
+  device_lc: "6c17c8"
+  # If static IP is used, set the following values:
+  host16: 219
+  old_host16: 219 # 152
+  # specific to this board
+  spi_clk_pin: GPIO14
+  spi_mosi_pin: GPIO13
+  
+
+packages:
+  # one board required (flash size, RGB led pins)
+  - !include board/yd-esp32-23.yaml  
+  # one app required   
+  - !include app/base.ws2812.yaml 
+  - !include packages/core.off.yaml 
+
+  - !include packages/psram.yaml 
+  - !include packages/spi.yaml 
+  - !include packages/spi.gc9a01.yaml 
+
+
+esphome:
+  on_boot:
+    priority: -100
+    then:
+      - component.update: round_display
+
+#
+# ESPConnect (v1.1.25) report
+#
+# Board: YD-ESP32-23 2022-V1.3 V2356
+# Processor: ESP32-S3 (QFN56) (revision v0.2)
+# Revision: v0.2
+# MAC: 3c:dc:75:6c:17:c8
+# Flash: 16MB (Atmel / Adesto / Dialog (0x68))
+# USB1 (left): 
+# USB2 (right): FTDI - FT232R (0x6001) - COM12 - Used for flashing
+# PSRAM: 8MB (AP Memory 3.3 V)
+#
+# SD Card: NO
+# Battery: NO
+# External Antenna: YES
+# RGB LED: YES
+# buttons: 2
+#
+# https://www.aliexpress.com/item/1005009554059578.html
+#
+
+#
+# Scren 1,28 TF
+#
+# BLK   Purple
+# CS    Grey
+# DC    Yellow
+# RES   White 
+# SDA   Blue
+# SCL   Green
+# VCC   Red
+# GND   Black
+#
+
+#        3V3
+#        3V3
+#        RST
+#          4
+#          5
+#          6
+#          7
+#         15
+#         16
+#         17
+#         18
+#          8
+#          3
+#         16
+#          9  Purple
+#         10  Grey
+#         11  Yellow
+#         12  White
+#         13  Blue
+#         14  Green
+#         5V  
+#        GND  Black
