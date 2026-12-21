@@ -46,7 +46,7 @@ esphome:
   on_boot:
     priority: -100
     then:
-      - component.update: round_display
+      - component.update: d_main
 
 #
 # ESPConnect (v1.1.25) report
