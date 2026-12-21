@@ -23,6 +23,7 @@ substitutions:
   # addded display
   bw_only: false
   bl_supported: 'false'
+  disp_bl_pin: GPIO9
   real_width: '240'
   real_height: '240'    
   cover_size: '120'
