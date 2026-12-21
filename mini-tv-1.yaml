@@ -16,6 +16,9 @@ packages:
   - !include board/mini-tv.yaml
   - !include app/mini-db.yaml
 
+  - !include ../packages/spi.st7735.yaml
+
+
 esp32:
   framework:
     type: esp-idf
