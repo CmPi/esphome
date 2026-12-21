@@ -29,13 +29,8 @@ packages:
   # one board required (flash size, RGB led pins)
   - !include board/yd-esp32-23.yaml  
   # one app required   
-# - !include app/base.ws2812.yaml 
   - !include app/mini-db.yaml 
-
-
-
-#  - !include packages/core.off.yaml 
-
+  # specifics for this board
   - !include packages/psram.octal.80.yaml 
   - !include packages/spi.yaml 
   - !include packages/spi.gc9a01.yaml 
