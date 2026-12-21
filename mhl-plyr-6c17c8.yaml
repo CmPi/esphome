@@ -15,7 +15,6 @@ substitutions:
   spi_clk_pin: GPIO14
   spi_mosi_pin: GPIO13
   
-
 packages:
   # one board required (flash size, RGB led pins)
   - !include board/yd-esp32-23.yaml  
