@@ -33,7 +33,7 @@ substitutions:
   i2s_lrclk_pin: GPIO6
   # Audio OUT
   i2s_out_pin: GPIO5
-
+  hw_mute_pin: GPIO7
 
 packages:
   # one board required (flash size, RGB led pins)
@@ -50,13 +50,6 @@ packages:
   - !include packages/status.rtttl.yaml      # some sounds to report on status 
   - !include packages/sendspin.player.yaml   # 
 
-# XSMT : haut = son, bas = mute (le pont H3L doit être retiré)
-switch:
-  - platform: gpio
-    id: dac_unmute
-    name: "DAC unmute"
-    pin: GPIO7
-    restore_mode: ALWAYS_ON
 
 #
 # ESPConnect (v1.1.25) report
