@@ -47,8 +47,8 @@ packages:
 # Package : DAC PCM5102 sur ESP32-S3 (I2S)
 i2s_audio:
   - id: i2s_bus
-    i2s_bclk_pin: GPIO4    # BCK
-    i2s_lrclk_pin: GPIO6   # LRCK
+    i2s_bclk_pin: ${i2s_bclk_pin}
+    i2s_lrclk_pin: ${i2s_lrclk_pin}
 
 speaker:
   - platform: i2s_audio
