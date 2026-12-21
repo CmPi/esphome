@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_fn: "Music player (TFT)"
+  device_fn: "Music player - Bedroom (TFT)"
   device_sn: "3"
   device_lc: "6c17c8"
   # If static IP is used, set the following values:
