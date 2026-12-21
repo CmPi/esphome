@@ -23,7 +23,7 @@ packages:
 
   - !include packages/psram.yaml 
   - !include packages/spi.yaml 
-  - !include packages/spi.gc9a01yaml 
+  - !include packages/spi.gc9a01.yaml 
 
 
 esphome:
