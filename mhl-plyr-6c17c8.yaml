@@ -39,14 +39,7 @@ packages:
   - !include packages/status.ws2812.yaml     # RGB led to report on status
   - !include packages/status.rtttl.yaml      # some sounds to report on status 
 
-script:
-  - id: !extend cmd_on_esphome_boot
-    then:
-      - rtttl.play: boot:d=8,o=5,b=160:c,g
-      - component.update: d_main
-  - id: !extend cmd_on_wifi_connect
-    then:
-      - rtttl.play: wifi_ok:d=8,o=5,b=180:e,g,c6
+
 
 # Package : DAC PCM5102 sur ESP32-S3 (I2S)
 i2s_audio:
@@ -62,9 +55,7 @@ speaker:
     i2s_dout_pin: GPIO5    # DIN
     channel: stereo
 
-rtttl:
-  id: melody
-  speaker: dac_speaker
+
 
 # XSMT : haut = son, bas = mute (le pont H3L doit être retiré)
 switch:
@@ -74,11 +65,7 @@ switch:
     pin: GPIO7
     restore_mode: ALWAYS_ON
 
-button:
-  - platform: template
-    name: "Play test melody"
-    on_press:
-      - rtttl.play: "scale:d=4,o=5,b=140:c,d,e,f,g,a,b,c6"
+
 
 
 
