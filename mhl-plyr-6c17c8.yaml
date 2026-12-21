@@ -26,7 +26,8 @@ substitutions:
   real_width: '240'
   real_height: '240'    
   cover_size: '120'
-  rotation: 180                      
+  disp_rotation: 180           
+  disp_invert_colors: true           
   
 packages:
   # one board required (flash size, RGB led pins)
