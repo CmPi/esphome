@@ -15,7 +15,7 @@ substitutions:
   # buttons
   # pages and menus
   bs_select_gpio: GPIO47
-  bs_next_gpio: GPIO48  
+  bs_next_gpio: GPIO45 
   # specific to this board
   spi_clk_pin: GPIO14
   spi_mosi_pin: GPIO13
