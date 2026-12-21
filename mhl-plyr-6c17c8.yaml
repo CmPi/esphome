@@ -17,7 +17,7 @@ substitutions:
   bs_select_pin: GPIO15
   bs_next_pin: GPIO16
   bs_previous: GPIO17
-  # specific to this board
+  # SPI bus - specific to this board
   spi_clk_pin: GPIO14
   spi_mosi_pin: GPIO13
   # addded display
@@ -28,7 +28,10 @@ substitutions:
   cover_size: '120'
   disp_rotation: 180           
   disp_invert_colors: true           
-  
+  # I2S bus
+  i2s_bclk_pin: GPIO4
+  i2s_lrclk_pin: GPIO6
+
 packages:
   # one board required (flash size, RGB led pins)
   - !include board/yd-esp32-23.yaml  
