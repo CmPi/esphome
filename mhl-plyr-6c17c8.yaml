@@ -48,6 +48,7 @@ packages:
   - !include packages/spi.gc9a01.yaml 
   - !include packages/status.ws2812.yaml     # RGB led to report on status
   - !include packages/status.rtttl.yaml      # some sounds to report on status 
+  - !include packages/sendspin.player.yaml   # 
 
 # XSMT : haut = son, bas = mute (le pont H3L doit être retiré)
 switch:
