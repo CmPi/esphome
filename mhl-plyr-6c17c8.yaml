@@ -24,6 +24,7 @@ substitutions:
   bl_supported: 'false'
   real_width: '240'
   real_height: '240'    
+  cover_size: '120'                      
   
 packages:
   # one board required (flash size, RGB led pins)
