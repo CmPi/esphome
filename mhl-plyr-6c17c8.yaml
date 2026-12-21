@@ -61,10 +61,6 @@ switch:
     pin: GPIO7
     restore_mode: ALWAYS_ON
 
-
-
-
-
 #
 # ESPConnect (v1.1.25) report
 #
