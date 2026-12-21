@@ -42,6 +42,9 @@ script:
     then:
       - rtttl.play: boot:d=8,o=5,b=160:c,g
       - component.update: d_main
+  - id: !extend cmd_on_wifi_connect
+     then:
+      - rtttl.play: wifi_ok:d=8,o=5,b=180:e,g,c6
 
 # Package : DAC PCM5102 sur ESP32-S3 (I2S)
 i2s_audio:
