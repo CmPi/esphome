@@ -34,7 +34,7 @@ packages:
 
 
 
-  - !include packages/core.off.yaml 
+#  - !include packages/core.off.yaml 
 
   - !include packages/psram.octal.80.yaml 
   - !include packages/spi.yaml 
