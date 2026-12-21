@@ -36,7 +36,8 @@ packages:
   - !include packages/psram.octal.80.yaml 
   - !include packages/spi.yaml 
   - !include packages/spi.gc9a01.yaml 
-  - !include packages/status.ws2812.yaml
+  - !include packages/status.ws2812.yaml     # RGB led to report on status
+  - !include packages/status.rtttl.yaml      # some sounds to report on status 
 
 script:
   - id: !extend cmd_on_esphome_boot
