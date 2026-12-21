@@ -23,6 +23,11 @@ packages:
 
   - !include packages/psram.yaml 
 
+esphome:
+  on_boot:
+    priority: -100
+    then:
+      - component.update: round_display
 
 #
 # ESPConnect (v1.1.25) report
