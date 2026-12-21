@@ -27,7 +27,6 @@ packages:
   - !include packages/spi.yaml 
   - !include packages/spi.gc9a01.yaml 
 
-
 esphome:
   on_boot:
     priority: -100
