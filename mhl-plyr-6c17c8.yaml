@@ -36,7 +36,6 @@ packages:
   - !include packages/spi.gc9a01.yaml 
   - !include packages/status.ws2812.yaml
 
-
 esphome:
   on_boot:
     priority: -100
