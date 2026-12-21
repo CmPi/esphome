@@ -17,6 +17,7 @@ packages:
   - !include app/mini-db.yaml
 
   - !include packages/spi.st7735.yaml
+  - !include packages/status.led.yaml
 
 
 esp32:
