@@ -14,7 +14,7 @@ substitutions:
   old_host16: 219 # 152
   # buttons
   # pages and menus
-  bs_select_gpio: GPIO47
+  bs_select_pin: GPIO47
   bs_next_gpio: GPIO45 
   # specific to this board
   spi_clk_pin: GPIO14
