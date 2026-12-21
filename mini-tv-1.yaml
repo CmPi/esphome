@@ -19,7 +19,6 @@ packages:
   - !include packages/spi.st7735.yaml
   - !include packages/status.led.yaml
 
-
 esp32:
   framework:
     type: esp-idf
