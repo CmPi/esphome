@@ -19,7 +19,7 @@ substitutions:
   # specific to this board
   spi_clk_pin: GPIO14
   spi_mosi_pin: GPIO13
-  # display
+  # addded display
   bw_only: false
   bl_supported: 'false'
   real_width: '240'
