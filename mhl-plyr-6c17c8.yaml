@@ -30,6 +30,8 @@ packages:
   - !include packages/psram.yaml 
   - !include packages/spi.yaml 
   - !include packages/spi.gc9a01.yaml 
+  - !include packages/status.ws2812.yaml
+
 
 esphome:
   on_boot:
