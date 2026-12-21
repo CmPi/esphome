@@ -22,6 +22,9 @@ packages:
   - !include packages/core.off.yaml 
 
   - !include packages/psram.yaml 
+  - !include packages/spiyaml 
+  - !include packages/spi.gc9a01yaml 
+
 
 esphome:
   on_boot:
