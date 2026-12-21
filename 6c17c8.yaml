@@ -12,6 +12,8 @@ substitutions:
   host16: 219
   old_host16: 219 # 152
   # specific to this board
+  spi_clk_pin: GPIO14
+  spi_mosi_pin: GPIO13
   
 
 packages:
