@@ -1,0 +1,11 @@
+#
+# @file packages/spi.yaml
+# @brief SPI bus 
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-21
+#
+
+spi:
+  - id: display_spi
+    clk_pin: ${spi_clk_pin}
+    mosi_pin: ${spi_mosi_pin}

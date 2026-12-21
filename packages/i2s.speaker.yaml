@@ -1,0 +1,18 @@
+#
+# @file packages/i2s.speaker.yaml
+# @brief DAC on a I²S bus 
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-21
+#
+# requires - packages/i2s.yaml
+#          - definition of i2s_out_pin
+
+
+speaker:
+  - platform: i2s_audio
+    id: dac_speaker
+    i2s_audio_id: i2s_bus
+    i2s_dout_pin: ${i2s_out_pin}
+    dac_type: external
+    sample_rate: 48000
+    channel: stereo

@@ -5,6 +5,7 @@
 # @date creation 2026-01-03
 # @date update 2026-10-10 added scripts for blinking effects
 # @date update 2026-12-08 hidden from Home Assistant, no log line per blink
+# @date update 2026-12-21 clear active effect before transitions, on_cmd_work_* hooks
 #
 # substitutions to be defined before including this package:
 #  - ws2812_led_gpio: GPIO pin number for the WS2812 data line
@@ -113,9 +114,9 @@ script:
       - repeat:
           count: 3
           then:
-            - script.execute: { id: rgb_apply, state: true, r: 1.0, g: 1.0, b: 1.0, br: 0.6, effect: "" }
+            - script.execute: { id: rgb_apply, state: true,  r: 1.0, g: 1.0, b: 1.0, br: 0.6, effect: "", transition_ms: 0 }
             - delay: 200ms
-            - script.execute: { id: rgb_apply, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "" }
+            - script.execute: { id: rgb_apply, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "", transition_ms: 0 }
             - delay: 300ms
       - lambda: |-
           const int blink = -1 - id(g_rgb_saved_blink);
@@ -127,7 +128,7 @@ script:
             default:
               id(rgb_apply).execute(id(g_rgb_saved_on),
                                     id(g_rgb_saved_r), id(g_rgb_saved_g), id(g_rgb_saved_b),
-                                    id(g_rgb_saved_br), id(g_rgb_saved_effect));
+                                    id(g_rgb_saved_br), id(g_rgb_saved_effect), 0);
           }
   # A new status during Identify wins: stop it without restoring.
   - id: rgb_identify_cancel
@@ -136,6 +137,7 @@ script:
       - lambda: 'if (id(g_rgb_saved_blink) < 0) id(g_rgb_saved_blink) = 0;'
 
   # Low level: change the LED silently. Does not stop blinking.
+  # Never combines a non-empty effect with transition_ms > 0.
   - id: rgb_apply
     mode: queued
     parameters:
@@ -145,15 +147,31 @@ script:
       b: float
       br: float
       effect: string
+      transition_ms: int
     then:
       - lambda: |-
+          const bool has_effect = state && !effect.empty() && effect != "None";
+          if (!has_effect && id(l_rgb).get_effect_name() != "None") {
+            auto stop_fx = id(l_rgb).turn_on();
+            stop_fx.set_effect("None");
+            stop_fx.set_transition_length(0);
+            stop_fx.set_publish(false);
+            stop_fx.set_save(false);
+            stop_fx.perform();
+          }
           auto call = state ? id(l_rgb).turn_on() : id(l_rgb).turn_off();
           if (state) {
             call.set_rgb(r, g, b);
             call.set_brightness(br);
-            call.set_effect(effect.empty() ? std::string("None") : effect);
+            if (has_effect) {
+              call.set_effect(effect);
+              call.set_transition_length(0);
+            } else {
+              call.set_transition_length(transition_ms);
+            }
+          } else {
+            call.set_transition_length(transition_ms);
           }
-          call.set_transition_length(0);
           call.set_publish(false);   // no log line, no state sent
           call.set_save(false);      // no flash write
           call.perform();
@@ -171,7 +189,7 @@ script:
       - script.stop: led_rgb_blink_green
       - script.stop: led_rgb_blink_red
       - script.stop: led_rgb_blink_white
-      - script.execute: { id: rgb_apply, state: !lambda 'return state;', r: !lambda 'return r;', g: !lambda 'return g;', b: !lambda 'return b;', br: !lambda 'return br;', effect: !lambda 'return effect;' }
+      - script.execute: { id: rgb_apply, state: !lambda 'return state;', r: !lambda 'return r;', g: !lambda 'return g;', b: !lambda 'return b;', br: !lambda 'return br;', effect: !lambda 'return effect;', transition_ms: 0 }
   - id: rgb_off
     then:
       - script.execute: { id: rgb_set, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "" }
@@ -185,9 +203,9 @@ script:
           condition:
             lambda: 'return true;'
           then:
-            - script.execute: { id: rgb_apply, state: true, r: 0.0, g: 0.4, b: 0.0, br: 1.0, effect: "" }
+            - script.execute: { id: rgb_apply, state: true,  r: 0.0, g: 0.4, b: 0.0, br: 1.0, effect: "", transition_ms: 0 }
             - delay: 0.5s
-            - script.execute: { id: rgb_apply, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "" }
+            - script.execute: { id: rgb_apply, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "", transition_ms: 0 }
             - delay: 4.5s
   - id: led_rgb_blink_red
     mode: restart
@@ -198,9 +216,9 @@ script:
           condition:
             lambda: 'return true;'
           then:
-            - script.execute: { id: rgb_apply, state: true, r: 0.4, g: 0.0, b: 0.0, br: 1.0, effect: "" }
+            - script.execute: { id: rgb_apply, state: true,  r: 0.4, g: 0.0, b: 0.0, br: 1.0, effect: "", transition_ms: 0 }
             - delay: 0.5s
-            - script.execute: { id: rgb_apply, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "" }
+            - script.execute: { id: rgb_apply, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "", transition_ms: 0 }
             - delay: 2.5s
   - id: led_rgb_blink_white
     mode: restart
@@ -211,9 +229,9 @@ script:
           condition:
             lambda: 'return true;'
           then:
-            - script.execute: { id: rgb_apply, state: true, r: 0.4, g: 0.4, b: 0.4, br: 1.0, effect: "" }
+            - script.execute: { id: rgb_apply, state: true,  r: 0.4, g: 0.4, b: 0.4, br: 1.0, effect: "", transition_ms: 0 }
             - delay: 0.5s
-            - script.execute: { id: rgb_apply, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "" }
+            - script.execute: { id: rgb_apply, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "", transition_ms: 0 }
             - delay: 9.5s
   - id: !extend cmd_on_esphome_boot
     then:
@@ -230,3 +248,44 @@ script:
   - id: !extend cmd_on_ota_end
     then:
       - script.execute: rgb_off
+  # Workload hooks (device-agnostic: player, relay, cover, logger).
+  - id: !extend cmd_on_work_start
+    then:
+      - script.stop: led_rgb_blink_green
+      - script.stop: led_rgb_blink_red
+      - script.stop: led_rgb_blink_white
+      - repeat:
+          count: 2
+          then:
+            - script.execute: { id: rgb_apply, state: true,  r: 0.0, g: 1.0, b: 0.0, br: 0.4, effect: "", transition_ms: 0 }
+            - delay: 120ms
+            - script.execute: { id: rgb_apply, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "", transition_ms: 0 }
+            - delay: 120ms
+      - script.execute: cmd_on_work_running
+  - id: !extend cmd_on_work_running
+    then:
+      # Discreet steady state while active.
+      - script.execute: { id: rgb_apply, state: true, r: 0.0, g: 0.2, b: 0.0, br: 0.05, effect: "", transition_ms: 0 }
+  - id: !extend cmd_on_work_pause
+    then:
+      - script.execute: { id: rgb_set, state: true, r: 1.0, g: 0.65, b: 0.0, br: 0.2, effect: "Pulse" }
+  - id: !extend cmd_on_work_idle
+    then:
+      - if:
+          condition:
+            lambda: 'return id(g_ota_pb)<0;'      
+          then:
+            - script.execute: rgb_off
+  - id: !extend cmd_on_work_stop
+    then:
+      - if:
+          condition:
+            # if no ota is ongoing (thus let cmd_on_ota_begin set its own color)
+            lambda: 'return id(g_ota_pb)<0;'      
+          then:
+            - script.stop: led_rgb_blink_green
+            - script.stop: led_rgb_blink_red
+            - script.stop: led_rgb_blink_white
+            - script.execute: { id: rgb_apply, state: true,  r: 1.0, g: 0.0, b: 0.0, br: 0.15, effect: "", transition_ms: 0 }
+            - delay: 150ms
+            - script.execute: { id: rgb_apply, state: false, r: 0.0, g: 0.0, b: 0.0, br: 0.0, effect: "", transition_ms: 1000 }

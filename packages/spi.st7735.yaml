@@ -1,0 +1,34 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+display:
+  - id: d_main
+    platform: mipi_spi
+    model: ST7735
+    rotation: 180
+    dimensions:
+      width: 128
+      height: 160
+      pad_width : 2
+    color_order: bgr
+    invert_colors: false
+    cs_pin: 
+      number: GPIO2
+      ignore_strapping_warning: true
+    dc_pin: GPIO0
+    reset_pin: GPIO5
+    spi_id: spi_bus
+    data_rate: 10MHz
+    update_interval: 1s
+    buffer_size: 12.5%

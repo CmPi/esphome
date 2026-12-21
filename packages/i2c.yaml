@@ -1,6 +1,6 @@
 #
-# @file sensors/i2c.scd4x.yaml
-# @brief i²c bus 
+# @file packages/i2c.yaml
+# @brief I²C bus 
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-12-07
 #

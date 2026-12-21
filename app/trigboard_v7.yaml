@@ -26,7 +26,7 @@ substitutions:
   heartbeat: 1                # 0|1 - 1 = also report on every hourly timer wake
   battery_low_volts: "3.4"
   maintenance_time: "3min"
-  app_version: "2.2026.352.0"
+  app_version: "2.2026.355.0"
   device_type: "mhl-tb7"
   # wifi 
   host_name: "${device_type}-${device_lc}"  

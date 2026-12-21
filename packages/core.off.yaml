@@ -66,4 +66,23 @@ script:
   - id: cmd_report_states
     then:
       - lambda: ""
+  
+  # Workload lifecycle hooks (device-agnostic).
+  # - start: begin active cycle (may trigger start/unmute sequence)  
+  # - pause: suspended mid-cycle, immediate resume expected
+  # - idle:  no active work right now, ready without teardown
+  # - stop:  explicit teardown/end of cycle (hardware mute packages !extend this)
 
+  # function to be understood as "main function of the device" (music player or simple relay or lamp)      
+  - id: cmd_on_work_start
+    then:
+      lambda: ""      
+  - id: cmd_on_work_pause
+    then:
+      lambda: ""      
+  - id: cmd_on_work_idle
+    then:
+      lambda: ""            
+  - id: cmd_on_work_stop
+    then:
+      lambda: ""                  

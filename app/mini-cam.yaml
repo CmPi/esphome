@@ -15,7 +15,7 @@ substitutions:
   pwr_val: 19dB
   detected_flash_size: 4MB
   # version
-  app_version: "1.2026.352.6"
+  app_version: "1.2026.355.0"
   device_slug: camera_${device_sn}_esp32_cam_photo
   # zoom / pan: flip the direction of the pan buttons if they feel inverted
   # (by default they follow the image flip settings of the device)

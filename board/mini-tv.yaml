@@ -17,10 +17,16 @@ substitutions:
   bl_supported: 'false'
   real_width: '128'
   real_height: '128'  
+  cover_size: '64'                      
   # the very bottom rows are not visible on this screen
   np_bar_margin: "2"
   # pages and menus
-  bs_select_gpio: GPIO09
-  bs_next_gpio: GPIO10
+  bs_select_pin: 
+    number: GPIO09
+    mode: INPUT_PULLUP
+    inverted: true
+    ignore_strapping_warning: true
+  bs_next_pin: GPIO10
   # Board file version tracking
-  board_cfg_version: "1.2026.345.0"
+  board_cfg_version: "1.2026.355.0"
+

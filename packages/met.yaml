@@ -26,9 +26,7 @@ binary_sensor:
   # button to go back to Home (and to switch the backlight off from Home)
   - id: bs_select
     platform: gpio
-    pin:
-      number: ${bs_select_gpio}
-      ignore_strapping_warning: true
+    pin: ${bs_select_pin}
     name: "SELECT"
     internal: true
     on_press:
@@ -55,7 +53,7 @@ binary_sensor:
   - id: bs_next
     platform: gpio
     pin:
-      number: ${bs_next_gpio}
+      number: ${bs_next_pin}
     name: "NEXT"
     internal: true
     on_press:

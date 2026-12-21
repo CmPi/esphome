@@ -5,6 +5,12 @@
 # @date creation 2026-10-17
 #
 
+globals:
+  - id: g_ota_pb
+    type: float
+    initial_value: '-1'
+    restore_value: false  
+
 api:
   encryption:
     key: !secret api_key
@@ -15,6 +21,9 @@ safe_mode:
 
 script:
   - id: cmd_on_ota_begin
+    then:
+      - lambda: ""
+  - id: cmd_on_ota_error
     then:
       - lambda: ""
   - id: cmd_on_ota_end

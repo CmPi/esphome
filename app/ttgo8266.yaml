@@ -25,7 +25,7 @@ substitutions:
   screen_reset: 4
   ssd1306_address: 0x3C
   # version
-  app_version: "0.4.004"
+  app_version: "0.2026.355.0"
   detected_flash_size: 4MB
 
 packages:

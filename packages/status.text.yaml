@@ -38,3 +38,18 @@ script:
           id: c_set_msg
           new_msg: "end of OTA"
       - lambda: 'id(g_status) = "";'   # back to the device status if OTA failed
+  - id: !extend cmd_on_work_pause
+    then:
+      - script.execute:
+          id: c_set_msg
+          new_msg: "paused"
+  - id: !extend cmd_on_work_idle
+    then:
+      - script.execute:
+          id: c_set_msg
+          new_msg: "idle"
+  - id: !extend cmd_on_work_stop
+    then:
+      - script.execute:
+          id: c_set_msg
+          new_msg: "stopped"

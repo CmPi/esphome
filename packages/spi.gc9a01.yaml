@@ -1,0 +1,45 @@
+#
+# @file packages/spi.gc9a01.yaml
+# @brief Specific Device Configuration
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-01
+#
+
+# Package: GC9A01 round display
+
+output:
+  - platform: ledc
+    id: backlight_pwm
+    pin: GPIO9        # BLK
+
+light:
+  - platform: monochromatic
+    name: "Display Backlight"
+    output: backlight_pwm
+    restore_mode: ALWAYS_ON
+
+display:
+  - platform: mipi_spi
+    id: d_main
+    model: GC9A01A
+    dimensions:
+      width: ${real_width}
+      height: ${real_height}
+    rotation: ${disp_rotation}  
+    cs_pin: GPIO10
+    dc_pin: GPIO11
+    reset_pin: GPIO12
+    data_rate: 40MHz
+    invert_colors: ${disp_invert_colors}   
+    update_interval: never
+    lambda: |-
+      it.fill(Color(0, 0, 0));
+      // Colour test bars
+      it.filled_rectangle(40, 60, 160, 30, Color(255, 0, 0));
+      it.filled_rectangle(40, 100, 160, 30, Color(0, 255, 0));
+      it.filled_rectangle(40, 140, 160, 30, Color(0, 0, 255));
+      // Edge ring and centre cross show the full round area is used
+      it.circle(120, 120, 119, Color(255, 255, 255));
+      it.circle(120, 120, 100, Color(255, 255, 0));
+      it.line(120, 0, 120, 239, Color(80, 80, 80));
+      it.line(0, 120, 239, 120, Color(80, 80, 80));

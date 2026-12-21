@@ -16,7 +16,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 19dB
   # version
-  app_version: "1.2026.350.19"
+  app_version: "1.2026.355.0"
 
 esp32:
   variant: ${soc_type} 
@@ -27,66 +27,47 @@ esp32:
 packages:
   - !include ../packages/core.yaml  
   - !include ../packages/esphome.dio.yaml
-  - !include ../packages/wifi-mdns.yaml
+  - !include ../packages/wifi-mdns.yaml         # wifi and mdns (required by sendspin)
   - !include ../packages/psram.octal.80.yaml
   - !include ../packages/api-ota.yaml    
-  - !include ../packages/status.ws2812.yaml   
   - !include ../packages/min-info.yaml
   # sendspin hub
+  - !include ../packages/i2s.yaml
+  - !include ../packages/i2s.speaker.yaml
   - !include ../packages/sendspin.yaml
+  - !include ../packages/sendspin.player.yaml   # 
   - !include ../packages/webe.yaml  
+  - !include ../packages/status.ws2812.yaml     # RGB led to report on status
+  - !include ../packages/status.rtttl.yaml      # some sounds to report on status 
   - !include ../packages/logger.debug.yaml  
 
 audio_file:
   - id: startup_sound
     file: "../sounds/startup.wav"  
 
-# Virtual button for testing the sound anytime (stops current stream first)
-button:
-  - platform: template
-    name: "Stop and test Startup sound"
-    id: test_chime_button
-    on_press:
-      - media_player.stop: music_player
-      - media_player.play_media:
-          id: music_player
-          media_url: "audio-file://startup_sound"
 
-i2s_audio:
-  - id: i2s_out
-    i2s_lrclk_pin: GPIO21
-    i2s_bclk_pin: GPIO5
 
-speaker:
-  - platform: i2s_audio
-    id: dac_speaker
-    i2s_audio_id: i2s_out
-    i2s_dout_pin: GPIO19
-    dac_type: external
-    sample_rate: 48000
-    channel: stereo
+# media_source:
+#   - platform: sendspin
+#     id: sendspin_source
+#   - platform: audio_file
+#     id: audio_file_source    
 
-media_source:
-  - platform: sendspin
-    id: sendspin_source
-  - platform: audio_file
-    id: audio_file_source    
-
-media_player:
-  - platform: speaker_source
-    id: music_player
-    name: "ESP32 Music Player"
-    media_pipeline:
-      speaker: dac_speaker
-      sources:
-        - sendspin_source
-    on_play:
-      - script.execute:
-          id: led_rgb_blink_green
-    # Status LED: use the silent scripts of status.ws2812.yaml, never
-    # light.turn_on on l_rgb (log line + flash write on every change).
-    on_pause:
-      - script.execute: { id: rgb_set, state: true, r: 1.0, g: 0.65, b: 0.0, br: 0.2, effect: "Pulse" }
-    on_idle:
-      - script.execute: { id: rgb_set, state: true, r: 1.0, g: 0.0, b: 0.0, br: 0.2, effect: "Pulse" }
+# media_player:
+#   - platform: speaker_source
+#     id: music_player
+#     name: "ESP32 Music Player"
+#     media_pipeline:
+#       speaker: dac_speaker
+#       sources:
+#         - sendspin_source
+#     on_play:
+#       - script.execute:
+#           id: led_rgb_blink_green
+#     # Status LED: use the silent scripts of status.ws2812.yaml, never
+#     # light.turn_on on l_rgb (log line + flash write on every change).
+#     on_pause:
+#       - script.execute: { id: rgb_set, state: true, r: 1.0, g: 0.65, b: 0.0, br: 0.2, effect: "Pulse" }
+#     on_idle:
+#       - script.execute: { id: rgb_set, state: true, r: 1.0, g: 0.0, b: 0.0, br: 0.2, effect: "Pulse" }
 

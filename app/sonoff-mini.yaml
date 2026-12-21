@@ -27,6 +27,4 @@ packages:
   - !include ../packages/esphome.esp8266.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml
-
-logger:
-  <<: !include ../keys/logger.error.yaml
+  - !include ../packages/logger.error.yaml

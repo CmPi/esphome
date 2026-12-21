@@ -1,0 +1,59 @@
+#
+# @file packages/hw.output.mute.yaml
+# @brief Generic hardware output mute control via a GPIO pin
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-21
+#
+# requires:
+#  - hw_mute_pin: GPIO pin controlling output unmute/mute
+#  - base hooks defined earlier (cmd_on_wrk_start / cmd_on_wrk_pause /
+#    cmd_on_wrk_idle / cmd_on_wrk_stop)
+#
+# Polarity: HIGH = output enabled (unmuted), LOW = muted (remove any
+# hardware bypass jumper if present; invert on the pin block if active-low).
+# Include this AFTER audio/RTTTL status packages if they play a stop cue,
+# otherwise muting on stop can cut off the tail of the sound.
+
+switch:
+  - platform: gpio
+    id: hw_output_unmute
+    name: "Output unmute"
+    pin: ${hw_mute_pin}
+    restore_mode: ALWAYS_ON
+
+script:
+  # Active cycle starting: unmute only if currently muted.
+  - id: !extend cmd_on_work_start
+    then:
+      - if:
+          condition:
+            switch.is_off: hw_output_unmute
+          then:
+            - switch.turn_on: hw_output_unmute
+
+  # Mid-cycle hold: mute only if currently unmuted.
+  - id: !extend cmd_on_work_pause
+    then:
+      - if:
+          condition:
+            switch.is_on: hw_output_unmute
+          then:
+            - switch.turn_off: hw_output_unmute
+
+  # Ready/parked: mute only if currently unmuted (absorbs repeated idle ticks).
+  - id: !extend cmd_on_work_idle
+    then:
+      - if:
+          condition:
+            switch.is_on: hw_output_unmute
+          then:
+            - switch.turn_off: hw_output_unmute
+
+  # Explicit teardown/stop: mute only if currently unmuted.
+  - id: !extend cmd_on_work_stop
+    then:
+      - if:
+          condition:
+            switch.is_on: hw_output_unmute
+          then:
+            - switch.turn_off: hw_output_unmute

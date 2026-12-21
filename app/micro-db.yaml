@@ -12,15 +12,10 @@ substitutions:
   host_name: "${device_type}-${device_lc}"
   pwr_mode: LIGHT
   pwr_val: 18dB
-  # display
-  bw_only: false
-  bl_supported: 'true'
-  real_width: '0'
-  real_height: '0'    
   # pages and menus
-  bs_select_gpio: GPIO00
-  bs_next_gpio: GPIO35
-  app_version: "2.2026.352.0"
+  bs_select_pin: GPIO00
+  bs_next_pin: GPIO35
+  app_version: "2.2026.355.0"
   # "Now playing" fonts: larger on the 240x135 screen
   np_title_font: "f_big_24"
   np_title_w: "12"

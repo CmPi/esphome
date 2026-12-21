@@ -1,0 +1,52 @@
+#
+# @file packages/sendspin-player.yaml
+# @brief Sendspin audio output through the I2S DAC (speaker dac_speaker)
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-21
+#
+# Same media_source / media_player pair as app/ma2line.yaml, as a package so
+# a device using app/mini-db.yaml (screen + sendspin info) can also play audio.
+# Not added to mini-db.yaml itself: the ESP32-C3 mini-tv uses it and has no DAC.
+#
+# requires - packages/i2s.yaml + packages/i2s.speaker.yaml (dac_speaker)
+#          - packages/sendspin.yaml (sendspin hub, already in app/mini-db.yaml)
+#          - packages/status.ws2812.yaml (scripts rgb_set, led_rgb_blink_green)
+#
+# Do not include together with app/ma2line.yaml (same ids).
+
+media_source:
+  - platform: sendspin
+    id: sendspin_source
+
+media_player:
+  - platform: speaker_source
+    id: music_player
+    name: "ESP32 Music Player"
+    media_pipeline:
+      speaker: dac_speaker
+      sources:
+        - sendspin_source
+    on_play:
+      - script.execute: cmd_on_work_start
+    on_pause:
+      - script.execute: cmd_on_work_pause
+    on_idle:
+      - script.execute: cmd_on_work_idle
+
+# Virtual button for testing the sound anytime (stops current stream first)
+button:
+  - platform: template
+    name: "Stop and test Startup sound"
+    id: test_chime_button
+    on_press:
+      - media_player.stop: music_player
+      - media_player.play_media:
+          id: music_player
+          media_url: "audio-file://startup_sound"
+
+script:
+  - id: !extend cmd_on_ota_begin
+    then:
+      - media_player.stop: music_player
+
+

@@ -8,10 +8,14 @@
 substitutions:
   # Processor variant
   soc_type: "ESP32"
-
   detected_flash_size: 16MB
   # Board file version tracking
   board_cfg_version: "1.2026.345.0"
+  # embedded display
+  bw_only: false
+  bl_supported: 'true'
+  real_width: '240'
+  real_height: '135'
 
 esp32:
   framework:

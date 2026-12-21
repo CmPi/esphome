@@ -26,7 +26,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  app_version: "2.2026.351.1"
+  app_version: "2.2026.355.0"
   # fades: scripts and select use on/off, Home Assistant light card uses default
   fade_on: 5s
   fade_on_ms: "5000"   # same value, for the select

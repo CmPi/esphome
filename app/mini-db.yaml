@@ -17,10 +17,10 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  app_version: "2.2026.352.0"
+  app_version: "2.2026.355.0"
 
 esp32:
-  board: esp32-c3-devkitm-1
+  board: ${suggested_board}
   variant: ${soc_type} 
   flash_size: ${detected_flash_size}
   framework:
@@ -33,11 +33,10 @@ esphome:
 
 packages:
   - !include ../packages/esphome.dio.yaml
-  - !include ../packages/wifi-mdns.yaml
+  - !include ../packages/wifi-mdns.yaml                # wifi and mdns (required by sendspin)
   - !include ../packages/api.yaml    
-  - !include ../packages/core.yaml              # first: defines the hooks
+  - !include ../packages/core.yaml                     # first: defines the hooks
   # status - a led and a display 
-  - !include ../packages/status.led.yaml
   - !include ../packages/status.text.yaml
   - !include ../packages/met.yaml
   - !include ../packages/display.yaml
@@ -73,29 +72,6 @@ spi:
   mosi_pin: GPIO4       # SDA
   # No MISO needed for ST7735
 
-# --- DISPLAY -----------------------------------------------------
-
-display:
-  - id: d_main
-    platform: mipi_spi
-    model: ST7735
-    rotation: 180
-    dimensions:
-      width: 128
-      height: 160
-      pad_width : 2
-    color_order: bgr
-    invert_colors: false
-    cs_pin: 
-      number: GPIO2
-      ignore_strapping_warning: true
-    dc_pin: GPIO0
-    reset_pin: GPIO5
-    spi_id: spi_bus
-    data_rate: 10MHz
-    update_interval: 1s
-    buffer_size: 12.5%
-
 # --- INTERVAL FOR BLINKING ---
 interval:
   - interval: 500ms
@@ -107,15 +83,11 @@ interval:
 binary_sensor:
   - id: !extend bs_select
     platform: gpio
-    pin:
-      number: ${bs_select_gpio}
-      mode: INPUT_PULLUP
-      inverted: true
-      ignore_strapping_warning: true
+    pin: ${bs_select_pin}
   - id: !extend bs_next
     platform: gpio
     pin:
-      number: ${bs_next_gpio}
+      number: ${bs_next_pin}
       mode: INPUT_PULLUP
       inverted: true
 

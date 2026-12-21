@@ -5,6 +5,12 @@
 # @date creation 2026-01-02
 #
 
+globals:
+  - id: g_ota_pb
+    type: float
+    initial_value: '-1'
+    restore_value: false  
+
 api:
   encryption:
     key: !secret api_key
@@ -19,19 +25,39 @@ ota:
 #      allow_plaintext_upload: true    
     on_begin:
       then:
+        - globals.set:
+            id: g_ota_pb
+            value: '0'
         - script.execute: cmd_on_ota_begin
+    on_progress:
+      then:
+        - globals.set:
+            id: g_ota_pb
+            value: !lambda 'return x;'
+    on_error:
+      then:
+        - globals.set:
+            id: g_ota_pb
+            value: '-1'
+        - script.execute: cmd_on_ota_error
     on_end:
       then:
+        - globals.set:
+            id: g_ota_pb
+            value: '-1'
         - script.execute: cmd_on_ota_end
-
-safe_mode:
-  disabled: false
-  storage: rtc
 
 script:
   - id: cmd_on_ota_begin
     then:
       - lambda: ""
+  - id: cmd_on_ota_error
+    then:
+      - lambda: ""
   - id: cmd_on_ota_end
     then:
       - lambda: ""
+
+safe_mode:
+  disabled: false
+  storage: rtc
