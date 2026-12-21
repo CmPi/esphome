@@ -39,6 +39,7 @@ packages:
   - !include app/mini-db.yaml 
   # specifics for this board
   - !include packages/psram.octal.80.yaml 
+  - !include packages/i2s.yaml 
   - !include packages/spi.yaml 
   - !include packages/spi.gc9a01.yaml 
   - !include packages/status.ws2812.yaml     # RGB led to report on status
@@ -46,14 +47,14 @@ packages:
 
 # Package : DAC PCM5102 sur ESP32-S3 (I2S)
 i2s_audio:
-  - id: i2s_bus
+  - id: i2s_out
     i2s_bclk_pin: ${i2s_bclk_pin}
     i2s_lrclk_pin: ${i2s_lrclk_pin}
 
 speaker:
   - platform: i2s_audio
     id: dac_speaker
-    i2s_audio_id: i2s_bus
+    i2s_audio_id: i2s_out
     dac_type: external
     i2s_dout_pin: GPIO5    # DIN
     channel: stereo
