@@ -11,6 +11,8 @@ substitutions:
   # If static IP is used, set the following values:
   host16: 219
   old_host16: 219 # 152
+  # specific to this board
+  
 
 packages:
   # one board required (flash size, RGB led pins)
