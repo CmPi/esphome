@@ -44,13 +44,12 @@ packages:
   - !include packages/psram.octal.80.yaml 
   - !include packages/i2s.yaml 
   - !include packages/i2s.speaker.yaml
-  - !include packages/hw.output.mute.yaml 
+  - !include packages/hw.output.mute.yaml    # mute/unmute acordingly with sendspin player notifications
   - !include packages/spi.yaml 
   - !include packages/spi.gc9a01.yaml 
   - !include packages/status.ws2812.yaml     # RGB led to report on status
   - !include packages/status.rtttl.yaml      # some sounds to report on status 
   - !include packages/sendspin.player.yaml   # 
-
 
 #
 # ESPConnect (v1.1.25) report
