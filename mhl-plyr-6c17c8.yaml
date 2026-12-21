@@ -19,6 +19,11 @@ substitutions:
   # specific to this board
   spi_clk_pin: GPIO14
   spi_mosi_pin: GPIO13
+  # display
+  bw_only: false
+  bl_supported: 'false'
+  real_width: '240'
+  real_height: '240'    
   
 packages:
   # one board required (flash size, RGB led pins)
