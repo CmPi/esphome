@@ -12,6 +12,10 @@ substitutions:
   # If static IP is used, set the following values:
   host16: 219
   old_host16: 219 # 152
+  # buttons
+  # pages and menus
+  bs_select_gpio: GPIO4
+  bs_next_gpio: GPIO48  
   # specific to this board
   spi_clk_pin: GPIO14
   spi_mosi_pin: GPIO13
