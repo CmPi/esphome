@@ -16,7 +16,7 @@ packages:
   - !include board/mini-tv.yaml
   - !include app/mini-db.yaml
 
-  - !include ../packages/spi.st7735.yaml
+  - !include packages/spi.st7735.yaml
 
 
 esp32:
