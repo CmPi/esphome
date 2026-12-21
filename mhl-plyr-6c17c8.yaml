@@ -45,12 +45,6 @@ packages:
   - !include packages/status.ws2812.yaml     # RGB led to report on status
   - !include packages/status.rtttl.yaml      # some sounds to report on status 
 
-# Package : DAC PCM5102 sur ESP32-S3 (I2S)
-i2s_audio:
-  - id: i2s_out
-    i2s_bclk_pin: ${i2s_bclk_pin}
-    i2s_lrclk_pin: ${i2s_lrclk_pin}
-
 speaker:
   - platform: i2s_audio
     id: dac_speaker
