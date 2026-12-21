@@ -17,6 +17,10 @@ packages:
   - !include board/yd-esp32-23.yaml  
   # one app required   
   - !include app/base.ws2812.yaml 
+  - !include packages/core.off.yaml 
+
+  - !include packages/psram.yaml 
+
 
 #
 # ESPConnect (v1.1.25) report
@@ -39,6 +43,18 @@ packages:
 # https://www.aliexpress.com/item/1005009554059578.html
 #
 
+#
+# Scren 1,28 TF
+#
+# BLK   Purple
+# CS    Grey
+# DC    Yellow
+# RES   White 
+# SDA   Blue
+# SCL   Green
+# VCC   Red
+# GND   Black
+#
 
 #        3V3
 #        3V3
@@ -54,9 +70,11 @@ packages:
 #          8
 #          3
 #         16
-#          9
-#         10
-#         11
-#         12
-#         13
-#         14
+#          9  Purple
+#         10  Grey
+#         11  Yellow
+#         12  White
+#         13  Blue
+#         14  Green
+#         5V  
+#        GND  Black
