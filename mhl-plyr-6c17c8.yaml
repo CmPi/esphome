@@ -42,7 +42,7 @@ packages:
   # one app required   
   - !include app/mini-db.yaml 
   # specifics for this board
-  - !include packages/psram.octal.80.yaml 
+  - !include packages/psram.octal.80.yaml    # this board had some
   - !include packages/i2s.yaml 
   - !include packages/i2s.speaker.yaml
   - !include packages/hw.output.mute.yaml    # mute/unmute acordingly with sendspin player notifications
