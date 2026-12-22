@@ -1,0 +1,38 @@
+
+
+
+
+
+
+
+
+
+# Processor: ESP32-S31
+# Revision: r0
+# MAC: 1c:29:04:d0:6b:50 (MAC)
+# Flash: 16MB
+# Fréquence CPU max : 320 MHz
+# Pontage USB : Espressif Systems (0x0020)
+# Caractéristiques: Wi-Fi 6, Bluetooth 5.4 LE0
+# Bluetooth Classic
+# IEEE 802.15.4 (Thread / Zigbee)
+# Dual-core 32-bit RISC-V high-performance CPU
+# Low-power RISC-V core
+# 320 MHz
+# Fréquence CPU max
+# 320 MHz
+#  Mémoire embarquée
+# Id de la Flash
+# 0x184068
+# Fabricant de Flash
+# Atmel / Adesto / Dialog (0x68)
+# Flash Device
+# 16 MB
+#  Sécurité
+# Encodage Flash
+# disabled
+# Encodage Flash - détails
+# Pontage USB
+# Espressif Systems (0x0020)
+# Vitesse de connexion
+# 921 600 bps
