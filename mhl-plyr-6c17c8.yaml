@@ -14,16 +14,16 @@ substitutions:
   old_host16: 219
   # buttons
   # pages and menus
-  bs_select_pin: GPIO15
+  bs_menu_select: GPIO15
   bs_next_pin: GPIO16
   bs_previous: GPIO17
   # SPI bus - specific to this board
   spi_clk_pin: GPIO14
   spi_mosi_pin: GPIO13
   # addded display
-  bw_only: false
-  disp_bl_supported: 'true'
-  disp_bl_pin: GPIO9
+  disp_bw_only: false          # Not a B&W but a color screen
+  disp_bl_supported: 'true'    # Backlight capacity
+  disp_bl_pin: GPIO9           # pin controlling the backlight
   real_width: '240'
   real_height: '240'    
   disp_rotation: 180           
