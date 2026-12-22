@@ -22,13 +22,13 @@ substitutions:
   spi_mosi_pin: GPIO13
   # addded display
   bw_only: false
-  bl_supported: 'false'
+  disp_bl_supported: 'true'
   disp_bl_pin: GPIO9
   real_width: '240'
   real_height: '240'    
-  cover_size: '120'
   disp_rotation: 180           
   disp_invert_colors: true           
+  cover_size: '120'
   # I2S bus
   i2s_bclk_pin: GPIO4
   i2s_lrclk_pin: GPIO6
