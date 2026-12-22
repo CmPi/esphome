@@ -17,7 +17,7 @@ packages:
   - !include board/ttgo-t-display-v1.1-16mb.yaml
   - !include packages/esphome.dio.yaml
   - !include packages/wifi-mdns.yaml
-  - !include packages/api.yaml
+  - !include packages/api-ota.yaml
   - !include packages/spi.yaml
   - !include packages/spi.st7789v.yaml
   - !include packages/display.splash.yaml
