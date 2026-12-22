@@ -28,6 +28,7 @@ packages:
 
 i2c:
   frequency: 100kHz
+  
 #
 # ESPConnect (v1.1.25) report
 #
