@@ -9,17 +9,17 @@ substitutions:
   device_fn: "TTGO-32-SENSORS (TFT)"
   device_lc: 0cc2c8
   rotation: 270
-  # i²C
-  i2c_sda: GPIO21
-  i2c_scl: GPIO22
   # If static IP is used, set the following values:
   host16: 222
   old_host16: 222
+  # i²C
+  i2c_sda: GPIO21
+  i2c_scl: GPIO22
 
 packages:
   - !include board/ttgo-t-display-v1.1-4mb.yaml
   - !include app/micro-db.yaml
-
+  - !include packages/spi.st7789v.yaml
   - !include packages/display.backlight.yaml
   - !include packages/i2c.yaml
   - !include sensors/i2c.max30205.yaml
