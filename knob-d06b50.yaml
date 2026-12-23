@@ -51,6 +51,11 @@ logger:
 captive_portal:
 safe_mode:
 
+wifi:
+  ap:
+    ssid: "Knob Essai secours"
+    password: !secret ota_password
+
 external_components:
   - source: github://nilsan/media-knob@6dd50bd90ac28ddb89675c5667bdea1d71295351
     components: [knob_pcnt]
