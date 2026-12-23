@@ -9,6 +9,10 @@ substitutions:
   device_fn: "Guiton Knob"
   device_sn: "Knob"
   device_lc: "d06b50"
+  # If static IP is used, set the following values:
+  host16: 218
+  old_host16: 218  
+
 
 packages:
   - !include packages/wifi-mdns-dhcp.yaml
