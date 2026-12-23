@@ -23,6 +23,7 @@ packages:
   - !include packages/esphome.esp32.yaml
   - !include packages/wifi-mdns-dhcp.yaml
   - !include packages/api-ota.yaml
+  - !include packages/i2c.yaml
   - !include packages/psram.octal.200.yaml
   - !include packages/display.clock.analog.yaml
 
@@ -72,9 +73,6 @@ external_components:
     components: [knob_pcnt]
 
 i2c:
-  id: i2c_bus
-  sda: GPIO11
-  scl: GPIO10
   frequency: 400kHz
 
 spi:
@@ -83,19 +81,14 @@ spi:
   clk_pin: GPIO12
   data_pins: [GPIO14, GPIO15, GPIO16, GPIO17]
 
-
-
-
 display:
   - platform: mipi_spi
     id: lcd
     spi_id: lcd_qspi
     model: ESP-VOCAT
     bus_mode: quad
-    cs_pin: GPIO13
-    reset_pin:
-      number: GPIO18
-      inverted: false
+    cs_pin: ${disp_cs_pin}
+    reset_pin: ${disp_rst_pin}
     data_rate: 40MHz
     invert_colors: true
     color_order: rgb
@@ -110,7 +103,7 @@ touchscreen:
   - platform: cst816
     id: touch
     display: lcd
-    i2c_id: i2c_bus
+    i2c_id: i2c0
     interrupt_pin: GPIO8
     reset_pin: GPIO9
     skip_probe: true
@@ -127,14 +120,14 @@ touchscreen:
 
 output:
   - platform: ledc
-    id: backlight_pwm
+    id: o_bl
     pin: GPIO5
     frequency: 20000Hz
 
 light:
   - platform: monochromatic
     name: "Backlight"
-    output: backlight_pwm
+    output: o_bl
     id: backlight
     restore_mode: ALWAYS_OFF
 
@@ -203,11 +196,6 @@ lvgl:
             y: 98
             text_color: 0x808080
             text: "v${app_version}"
-
-
-
-
-
 
 # Processor: ESP32-S31
 # Revision: r0
