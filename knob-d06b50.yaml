@@ -17,8 +17,6 @@ substitutions:
   # version
   app_version: "1.2026.356.1410"
   host_name: "knob_{device_lc}"  
-  
-  
 
 packages:
   - !include board/jc3636f118c.yaml
@@ -30,8 +28,6 @@ packages:
 
 esphome:
   name: knob-essai
-  friendly_name: Knob Essai
-  min_version: 2026.10.0
   on_boot:
     priority: -100
     then:
@@ -42,20 +38,12 @@ esphome:
           id: backlight
           brightness: 30%
           transition_length: 2s
-  includes:
-    - src/horloge.h
-     
+
 esp32:
-  variant: esp32s31
-  flash_size: 16MB
   cpu_frequency: 320MHz
   framework:
     type: esp-idf
     version: 6.1.0
-
-psram:
-  mode: octal
-  speed: 200MHz
 
 logger:
   level: DEBUG
@@ -95,6 +83,9 @@ spi:
   clk_pin: GPIO12
   data_pins: [GPIO14, GPIO15, GPIO16, GPIO17]
 
+
+
+
 display:
   - platform: mipi_spi
     id: lcd
@@ -126,6 +117,13 @@ touchscreen:
     transform:
       mirror_x: true
       mirror_y: true
+    on_touch:
+      - lvgl.label.update:
+          id: info
+          text: !lambda |-
+            char buf[32];
+            snprintf(buf, sizeof(buf), "x %d  y %d", touch.x, touch.y);
+            return std::string(buf);
 
 output:
   - platform: ledc
@@ -146,7 +144,7 @@ image:
     id: img_splash
     type: RGB565
     transparency: alpha_channel
-    
+
 globals:
   - id: valeur
     type: int
@@ -160,8 +158,14 @@ sensor:
     pin_down: GPIO6
     on_clockwise:
       - lambda: id(valeur) = std::min(id(valeur) + 2, 100);
+      - lvgl.arc.update:
+          id: arc_debug
+          value: !lambda return id(valeur);
     on_anticlockwise:
       - lambda: id(valeur) = std::max(id(valeur) - 2, 0);
+      - lvgl.arc.update:
+          id: arc_debug
+          value: !lambda return id(valeur);
 
 lvgl:
   buffer_size: 25%
@@ -179,6 +183,29 @@ lvgl:
             points:
               - 0, 0
               - 1, 1
+        # --- Débogage (temporaire) : arc dans le disque central, rayon < 128 ---
+        - arc:
+            id: arc_debug
+            align: CENTER
+            width: 236
+            height: 236
+            min_value: 0
+            max_value: 100
+            value: 50
+            adjustable: false
+        - label:
+            id: info
+            align: CENTER
+            y: 78
+            text: "x -  y -"
+        - label:
+            align: CENTER
+            y: 98
+            text_color: 0x808080
+            text: "v${app_version}"
+
+
+
 
 
 
