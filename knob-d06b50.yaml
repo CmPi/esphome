@@ -151,13 +151,21 @@ sensor:
       - lvgl.arc.update:
           id: arc_debug
           value: !lambda return id(valeur);
-      - script.execute: brightness_up
+      - if:
+          condition:
+            lambda: return id(g_page)==0;
+          then:
+            - script.execute: brightness_up
     on_anticlockwise:
       - lambda: id(valeur) = std::max(id(valeur) - 2, 0);
       - lvgl.arc.update:
           id: arc_debug
           value: !lambda return id(valeur);
-      - script.execute: brightness_down
+      - if:
+          condition:
+            lambda: return id(g_page)==0;
+          then:
+            - script.execute: brightness_down
 
 lvgl:
   buffer_size: 25%
