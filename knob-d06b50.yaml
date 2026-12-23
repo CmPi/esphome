@@ -157,6 +157,7 @@ sensor:
       - lvgl.arc.update:
           id: arc_debug
           value: !lambda return id(valeur);
+      - script.execute: brightness_down
 
 lvgl:
   buffer_size: 25%
