@@ -15,6 +15,8 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
 
+  
+
 packages:
   - !include packages/wifi-mdns-dhcp.yaml
   - !include packages/api-ota.yaml
@@ -33,7 +35,9 @@ esphome:
           id: backlight
           brightness: 30%
           transition_length: 2s
-
+  includes:
+    - packages/horloge.h
+     
 esp32:
   variant: esp32s31
   flash_size: 16MB
