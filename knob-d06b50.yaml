@@ -19,51 +19,10 @@ packages:
   - !include packages/wifi-mdns-dhcp.yaml
   - !include packages/api-ota.yaml
 
-# Essai 1 - TAIJI KNOB PRO (Guition JC3636F118, ESP32-S31)
-# Écran, molette, tactile, Wi-Fi et mise à jour OTA. Pas encore de clavier USB.
-# Réglages matériels repris de https://github.com/nilsan/media-knob
-
-# Essai 1 - TAIJI KNOB PRO (Guition JC3636F118, ESP32-S31)
-# Écran, molette, tactile, Wi-Fi et mise à jour OTA. Pas encore de clavier USB.
-# Réglages matériels repris de https://github.com/nilsan/media-knob
-
 esphome:
   name: knob-essai
   friendly_name: Knob Essai
   min_version: 2026.10.0
-
-esp32:
-  variant: esp32s31
-  flash_size: 16MB
-  cpu_frequency: 320MHz
-  framework:
-    type: esp-idf
-    version: 6.1.0
-
-psram:
-  mode: octal
-  speed: 200MHz
-
-logger:
-  level: DEBUG
-  hardware_uart: USB_SERIAL_JTAG
-
-captive_portal:
-safe_mode:
-
-wifi:
-  ap:
-    ssid: "Knob Essai secours"
-    password: !secret ota_password
-
-# Essai 1 - TAIJI KNOB PRO (Guition JC3636F118, ESP32-S31)
-# Écran, molette, tactile, Wi-Fi et mise à jour OTA. Pas encore de clavier USB.
-# Réglages matériels repris de https://github.com/nilsan/media-knob
-esphome:
-  name: knob-essai
-  friendly_name: Knob Essai
-  min_version: 2026.10.0
-  # Sans batterie : on étale les pics de courant du démarrage.
   on_boot:
     priority: -100
     then:
@@ -91,9 +50,15 @@ logger:
   level: DEBUG
   hardware_uart: USB_SERIAL_JTAG
 
-api:
-  encryption:
-    key: !secret api_key
+captive_portal:
+safe_mode:
+
+wifi:
+  ap:
+    ssid: "Knob Essai secours"
+    password: !secret ota_password
+  output_power: 8.5dB   # limite les pics de courant
+  enable_on_boot: false
 
 ota:
   - platform: esphome
@@ -102,19 +67,6 @@ ota:
         - light.turn_off:
             id: backlight
             transition_length: 0s
-    password: !secret ota_password
-
-wifi:
-  output_power: 8.5dB   # limite les pics de courant
-  enable_on_boot: false
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
-  ap:
-    ssid: "Knob Essai secours"
-    password: !secret ota_password
-
-captive_portal:
-safe_mode:
 
 external_components:
   - source: github://nilsan/media-knob@6dd50bd90ac28ddb89675c5667bdea1d71295351
