@@ -73,6 +73,7 @@ external_components:
     components: [knob_pcnt]
 
 i2c:
+  id: !extend i2c0
   frequency: 400kHz
 
 spi:
