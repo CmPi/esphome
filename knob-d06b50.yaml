@@ -124,7 +124,7 @@ touchscreen:
 light:
   - platform: monochromatic
     name: "Backlight"
-    output: o_bl
+    output: o_disp_bl
     id: backlight
     restore_mode: ALWAYS_OFF
 
