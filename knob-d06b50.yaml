@@ -2,7 +2,7 @@
 # @file knob-d06b50.yaml
 # @brief Specific Configuration for an ESP32-S3 device with a PCM1502
 # @author CmPi <github.com/CmPi>
-# @date creation 2026-10-10
+# @date creation 2026-12-23
 #
 
 substitutions:
@@ -18,8 +18,12 @@ substitutions:
   app_version: "1.2026.356.1036"
 
 packages:
+  - !include board/jc3636f118c.yaml
+  - !include packages/esphome.esp32.yaml
   - !include packages/wifi-mdns-dhcp.yaml
   - !include packages/api-ota.yaml
+  - !include packages/psram.octal.200.yaml
+  - !include packages/display.clock.analog.yaml
 
 esphome:
   name: knob-essai
