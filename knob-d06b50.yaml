@@ -121,12 +121,6 @@ touchscreen:
             snprintf(buf, sizeof(buf), "x %d  y %d", touch.x, touch.y);
             return std::string(buf);
 
-output:
-  - platform: ledc
-    id: o_bl
-    pin: GPIO5
-    frequency: 20000Hz
-
 light:
   - platform: monochromatic
     name: "Backlight"
