@@ -15,7 +15,10 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  app_version: "1.2026.356.1036"
+  app_version: "1.2026.356.1410"
+  host_name: "knob_{device_lc}"  
+  
+  
 
 packages:
   - !include board/jc3636f118c.yaml
