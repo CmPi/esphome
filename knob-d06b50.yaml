@@ -66,7 +66,7 @@ ota:
   - platform: esphome
     on_end:
       then:
-        - script.execute: cmd_turn_off_backlight .turn_off
+        - script.execute: cmd_turn_off_backlight
 
 external_components:
   - source: github://nilsan/media-knob@6dd50bd90ac28ddb89675c5667bdea1d71295351
