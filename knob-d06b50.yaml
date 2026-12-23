@@ -14,8 +14,8 @@ substitutions:
   old_host16: 218
   pwr_mode: NONE
   pwr_val: 18dB
-
-  
+  # version
+  app_version: "1.2026.356.1036"
 
 packages:
   - !include packages/wifi-mdns-dhcp.yaml
