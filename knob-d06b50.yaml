@@ -36,7 +36,7 @@ esphome:
           brightness: 30%
           transition_length: 2s
   includes:
-    - packages/horloge.h
+    - src/horloge.h
      
 esp32:
   variant: esp32s31
