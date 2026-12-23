@@ -140,8 +140,9 @@ image:
   - platform: file
     file: "/config/esphome/images/cmpi-128x128.png"
     id: img_splash
-    type: BINARY
-
+    type: RGB565
+    transparency: alpha_channel
+    
 globals:
   - id: valeur
     type: int
