@@ -38,7 +38,7 @@ esphome:
       - wifi.enable:
       - delay: 5s
       - light.turn_on:
-          id: backlight
+          id: l_disp_bl
           brightness: 30%
           transition_length: 2s
 
@@ -120,13 +120,6 @@ touchscreen:
             char buf[32];
             snprintf(buf, sizeof(buf), "x %d  y %d", touch.x, touch.y);
             return std::string(buf);
-
-light:
-  - platform: monochromatic
-    name: "Backlight"
-    output: o_disp_bl
-    id: backlight
-    restore_mode: ALWAYS_OFF
 
 image:
   - platform: file
