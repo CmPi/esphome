@@ -15,8 +15,6 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
 
-
-
 packages:
   - !include packages/wifi-mdns-dhcp.yaml
   - !include packages/api-ota.yaml
