@@ -168,7 +168,7 @@ lvgl:
             id: info
             align: CENTER
             y: 70
-            text: "Touchez l'ecran"
+            text: "Touch the screen"
 
 
 
