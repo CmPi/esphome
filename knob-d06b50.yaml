@@ -25,6 +25,7 @@ packages:
   - !include packages/api-ota.yaml
   - !include packages/i2c.yaml
   - !include packages/psram.octal.200.yaml
+  - !include packages/display.backlight.yaml
   - !include packages/display.clock.analog.yaml
 
 esphome:
