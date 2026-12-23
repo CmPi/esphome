@@ -23,6 +23,10 @@ packages:
 # Écran, molette, tactile, Wi-Fi et mise à jour OTA. Pas encore de clavier USB.
 # Réglages matériels repris de https://github.com/nilsan/media-knob
 
+# Essai 1 - TAIJI KNOB PRO (Guition JC3636F118, ESP32-S31)
+# Écran, molette, tactile, Wi-Fi et mise à jour OTA. Pas encore de clavier USB.
+# Réglages matériels repris de https://github.com/nilsan/media-knob
+
 esphome:
   name: knob-essai
   friendly_name: Knob Essai
@@ -43,7 +47,6 @@ psram:
 logger:
   level: DEBUG
   hardware_uart: USB_SERIAL_JTAG
-
 
 captive_portal:
 safe_mode:
@@ -113,7 +116,16 @@ light:
   - platform: monochromatic
     name: "Backlight"
     output: backlight_pwm
+    id: backlight
     restore_mode: ALWAYS_ON
+    initial_state:
+      brightness: 40%
+
+image:
+  - platform: file
+    file: "/config/esphome/images/cmpi-128x128.png"
+    id: img_splash
+    type: BINARY
 
 globals:
   - id: valeur
@@ -159,17 +171,22 @@ lvgl:
             max_value: 100
             value: 50
             adjustable: false
+        - image:
+            align: CENTER
+            src: img_splash
+            image_recolor: 0xFFFFFF
+            image_recolor_opa: COVER
         - label:
             id: nombre
             align: CENTER
+            y: -105
             text_font: montserrat_48
             text: "50"
         - label:
             id: info
             align: CENTER
-            y: 70
-            text: "Touch the screen"
-
+            y: 105
+            text: "Touchez l'ecran"
 
 
 
