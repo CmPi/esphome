@@ -11,8 +11,8 @@ substitutions:
   device_lc: "d06b50"
 
 packages:
-  - !include ../packages/wifi-mdns-dhcp.yaml
-  - !include ../packages/api-ota.yaml
+  - !include packages/wifi-mdns-dhcp.yaml
+  - !include packages/api-ota.yaml
 
 # Essai 1 - TAIJI KNOB PRO (Guition JC3636F118, ESP32-S31)
 # Écran, molette, tactile, Wi-Fi et mise à jour OTA. Pas encore de clavier USB.
