@@ -15,8 +15,11 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  app_version: "1.2026.356.1410"
+  app_version: "1.2026.358.1520"
   host_name: "knob-${device_lc}"  
+  # no battery: light up only after Wi-Fi has started
+  bl_boot_delay: 7s
+  bl_restore_mode: ALWAYS_OFF
 
 packages:
   - !include board/jc3636f118c.yaml
@@ -26,20 +29,19 @@ packages:
   - !include packages/i2c.yaml
   - !include packages/psram.octal.200.yaml
   - !include packages/display.yaml
-  - !include packages/display.backlight.yaml
   - !include packages/display.clock.analog.yaml
+  - !include packages/display.backlight.yaml
+  - !include packages/display.backlight.saver.yaml
 
 esphome:
+                  
+                           
+                        
   on_boot:
     priority: -100
     then:
       - delay: 2s
       - wifi.enable:
-      - delay: 5s
-      - light.turn_on:
-          id: l_disp_bl
-          brightness: 30%
-          transition_length: 2s
 
 esp32:
   cpu_frequency: 320MHz
@@ -66,6 +68,8 @@ ota:
     on_end:
       then:
         - script.execute: cmd_turn_off_backlight
+                         
+                                 
 
 external_components:
   - source: github://nilsan/media-knob@6dd50bd90ac28ddb89675c5667bdea1d71295351
@@ -73,6 +77,8 @@ external_components:
 
 i2c:
   - id: !extend i2c0
+             
+             
     frequency: 400kHz
 
 spi:
@@ -89,6 +95,8 @@ display:
     bus_mode: quad
     cs_pin: ${disp_cs_pin}
     reset_pin: ${disp_rst_pin}
+                    
+                     
     data_rate: 40MHz
     invert_colors: true
     color_order: rgb
@@ -111,6 +119,7 @@ touchscreen:
       mirror_x: true
       mirror_y: true
     on_touch:
+      - lambda: id(last_interaction) = millis();
       - lvgl.label.update:
           id: info
           text: !lambda |-
@@ -137,27 +146,35 @@ sensor:
     pin_up: GPIO7
     pin_down: GPIO6
     on_clockwise:
-      - lambda: lv_display_trigger_activity(nullptr);
-      - lambda: id(valeur) = std::min(id(valeur) + 2, 100);
-      - lvgl.arc.update:
-          id: arc_debug
-          value: !lambda return id(valeur);
-      - if:
-          condition:
-            lambda: return id(g_page)==0;
-          then:
-            - script.execute: brightness_up
+      - script.execute:
+          id: molette
+          pas: 2
     on_anticlockwise:
-      - lambda: lv_display_trigger_activity(nullptr);
-      - lambda: id(valeur) = std::max(id(valeur) - 2, 0);
-      - lvgl.arc.update:
-          id: arc_debug
-          value: !lambda return id(valeur);
+      - script.execute:
+          id: molette
+          pas: -2
+
+script:
+  - id: molette
+    mode: queued
+    max_runs: 10
+    parameters:
+      pas: int
+    then:
+      - lambda: |-
+          lv_display_trigger_activity(nullptr);
+          id(last_interaction) = millis();
       - if:
           condition:
-            lambda: return id(g_page)==0;
+            lambda: return id(g_saver_active);
           then:
-            - script.execute: brightness_down
+            - script.execute: saver_stop     # the first click only wakes
+          else:
+            - lambda: id(valeur) = std::max(0, std::min(100, id(valeur) + pas));
+            - lvgl.arc.update:
+                id: arc_debug
+                value: !lambda return id(valeur);
+
 
 lvgl:
   buffer_size: 25%
@@ -169,12 +186,6 @@ lvgl:
         - image:
             align: CENTER
             src: img_splash
-        # Ligne cachée : sans elle, ESPHome n'inclut pas lv_line (utilisé par horloge.h)
-        - line:
-            hidden: true
-            points:
-              - 0, 0
-              - 1, 1
         # --- Débogage (temporaire) : arc dans le disque central, rayon < 128 ---
         - arc:
             id: arc_debug
@@ -195,10 +206,10 @@ lvgl:
             y: 98
             text_color: 0x808080
             text: "v${app_version}"
-  on_idle:
-    - timeout: 15s
-      then:
-        - switch.turn_on: clock_visible   # later: the "thick" state
+
+
+
+
 
 
 # Processor: ESP32-S31
