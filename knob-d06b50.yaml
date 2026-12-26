@@ -167,7 +167,6 @@ script:
                 id: arc_debug
                 value: !lambda return id(valeur);
 
-
 lvgl:
   buffer_size: 25%
   bg_color: 0x000000
@@ -199,11 +198,6 @@ lvgl:
             text_color: 0x808080
             text: "v${app_version}"
 
-
-
-
-
-
 # Processor: ESP32-S31
 # Revision: r0
 # MAC: 1c:29:04:d0:6b:50 (MAC)
@@ -233,5 +227,3 @@ lvgl:
 # Espressif Systems (0x0020)
 # Vitesse de connexion
 # 921 600 bps
-
-
