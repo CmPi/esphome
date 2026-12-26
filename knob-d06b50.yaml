@@ -138,6 +138,7 @@ sensor:
     pin_up: GPIO7
     pin_down: GPIO6
     on_clockwise:
+      - lambda: lv_display_trigger_activity(nullptr);
       - lambda: id(valeur) = std::min(id(valeur) + 2, 100);
       - lvgl.arc.update:
           id: arc_debug
@@ -148,6 +149,7 @@ sensor:
           then:
             - script.execute: brightness_up
     on_anticlockwise:
+      - lambda: lv_display_trigger_activity(nullptr);
       - lambda: id(valeur) = std::max(id(valeur) - 2, 0);
       - lvgl.arc.update:
           id: arc_debug
@@ -194,6 +196,11 @@ lvgl:
             y: 98
             text_color: 0x808080
             text: "v${app_version}"
+  on_idle:
+    - timeout: 15s
+      then:
+        - switch.turn_on: clock_visible   # later: the "thick" state
+
 
 # Processor: ESP32-S31
 # Revision: r0
