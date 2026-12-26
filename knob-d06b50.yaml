@@ -160,7 +160,7 @@ script:
           condition:
             lambda: return id(g_saver_active);
           then:
-            - script.execute: saver_stop     # the first click only wakes
+            - script.execute: cmd_saver_stop     # the first click only wakes
           else:
             - lambda: id(valeur) = std::max(0, std::min(100, id(valeur) + pas));
             - lvgl.arc.update:
