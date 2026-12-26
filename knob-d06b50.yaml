@@ -10,8 +10,8 @@ substitutions:
   device_sn: "Knob"
   device_lc: "d06b50"
   # If static IP is used, set the following values:
-  host16: 218
-  old_host16: 218
+  host16: 120
+  old_host16: 120
   pwr_mode: NONE
   pwr_val: 18dB
   # version
