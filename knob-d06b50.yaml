@@ -30,7 +30,6 @@ packages:
   - !include packages/display.clock.analog.yaml
 
 esphome:
-  name: knob-essai
   on_boot:
     priority: -100
     then:
