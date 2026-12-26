@@ -33,10 +33,7 @@ packages:
   - !include packages/display.backlight.yaml
   - !include packages/display.backlight.saver.yaml
 
-esphome:
-                  
-                           
-                        
+esphome:                       
   on_boot:
     priority: -100
     then:
@@ -54,6 +51,7 @@ logger:
   hardware_uart: USB_SERIAL_JTAG
 
 captive_portal:
+
 safe_mode:
 
 wifi:
@@ -69,16 +67,12 @@ ota:
       then:
         - script.execute: cmd_turn_off_backlight
                          
-                                 
-
 external_components:
   - source: github://nilsan/media-knob@6dd50bd90ac28ddb89675c5667bdea1d71295351
     components: [knob_pcnt]
 
 i2c:
   - id: !extend i2c0
-             
-             
     frequency: 400kHz
 
 spi:
@@ -94,9 +88,7 @@ display:
     model: ESP-VOCAT
     bus_mode: quad
     cs_pin: ${disp_cs_pin}
-    reset_pin: ${disp_rst_pin}
-                    
-                     
+    reset_pin: ${disp_rst_pin} 
     data_rate: 40MHz
     invert_colors: true
     color_order: rgb
