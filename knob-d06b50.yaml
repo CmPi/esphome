@@ -33,6 +33,7 @@ packages:
   - !include packages/display.clock.analog.yaml
   - !include packages/display.backlight.yaml
   - !include packages/display.backlight.saver.yaml
+  - !include packages/voice.wake_word.yaml
 
 esphome:                       
   on_boot:
