@@ -15,7 +15,7 @@ substitutions:
   pwr_mode: NONE
   pwr_val: 18dB
   # version
-  app_version: "1.2026.358.1520"
+  app_version: "1.2026.360.2225"
   host_name: "knob-${device_lc}"  
   # no battery: light up only after Wi-Fi has started
   bl_boot_delay: 7s
