@@ -24,7 +24,8 @@ substitutions:
 packages:
   - !include board/jc3636f118c.yaml
   - !include packages/esphome.esp32.yaml
-  - !include packages/wifi-mdns-dhcp.yaml
+  - !include packages/wifi-mdns.yaml
+#  - !include packages/wifi-mdns-dhcp.yaml
   - !include packages/api-ota.yaml
   - !include packages/i2c.yaml
   - !include packages/psram.octal.200.yaml
