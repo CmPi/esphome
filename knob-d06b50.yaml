@@ -47,6 +47,7 @@ esp32:
   framework:
     type: esp-idf
     version: 6.1.0
+    flash_chip: generic
 
 logger:
   level: DEBUG
