@@ -15,7 +15,6 @@ substitutions:
 packages:
   - !include board/sonoff-dualr3v2.yaml
   - !include app/switch.dual.yaml  
-  - !include packages/uart.yaml  
   - !include packages/uart.bl0939.yaml  
 
 binary_sensor:
