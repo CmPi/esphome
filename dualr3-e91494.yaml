@@ -32,9 +32,9 @@ binary_sensor:
     filters:
       - delayed_on_off: 50ms
     on_press:
-      - switch.turn_on: relay_1
+      - switch.turn_on: relay
     on_release:
-      - switch.turn_off: relay_1
+      - switch.turn_off: relay
 
   - platform: gpio
     name: "2"
