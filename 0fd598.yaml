@@ -6,6 +6,7 @@
 #
 
 substitutions:
+
   device_lc: 0fd598
   # If static IP is used, set the following values:
   host16: 229
@@ -15,8 +16,6 @@ packages:
   - !include board/lilygo-t7-v1.5.yaml  
   - !include app/spanish-kb.yaml  
 
-#
-# ESPConnect (v1.1.25) report
 #
 # Processor: ESP32-D0WD (revision v1.0)
 # Revision: ECO1 (r1)
