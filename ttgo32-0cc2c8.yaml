@@ -22,7 +22,7 @@ packages:
   - !include packages/spi.yaml
   - !include packages/spi.st7789v.yaml
   - !include packages/display.backlight.yaml
-  - !include packages/display.splash.yaml
+# - !include packages/display.splash.yaml
   - !include packages/i2c.yaml
   - !include sensors/i2c.max30205.yaml
   - !include sensors/i2c.gy30.yaml
