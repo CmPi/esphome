@@ -22,7 +22,7 @@ packages:
   - !include packages/spi.yaml
   - !include packages/spi.st7789v.yaml
   - !include packages/display.backlight.yaml
-  - !include packages/display.splash.yaml
+# - !include packages/display.splash.yaml
 
 #
 # ESPConnect (v1.1.25) report
