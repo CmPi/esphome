@@ -14,7 +14,7 @@ substitutions:
 
 packages:
   - !include board/sonoff-s20.yaml
-  - !include app/sonoff-switch.yaml
+  - !include app/switch.yaml
 
 # 2 stages updates:
 # use sonoff-s20.mini.yaml as small initial firmware to be able to update to the full featured sonoff-s20.yaml later
