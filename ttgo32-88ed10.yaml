@@ -21,7 +21,7 @@ packages:
   - !include app/micro-db.yaml
   - !include packages/spi.yaml
   - !include packages/spi.st7789v.yaml
-  - !include packages/display.backlight.yaml
+# - !include packages/display.backlight.yaml
 # - !include packages/display.splash.yaml
 
 #
