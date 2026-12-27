@@ -10,6 +10,7 @@ substitutions:
   device_fn: "Out of order"
   device_lc: "118364"
   host16: 20
+  old_host16: 20
     
 packages:
   - !include board/sonoff-basic-r1.yaml            
