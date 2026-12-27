@@ -9,7 +9,7 @@ substitutions:
   soc_type: "ESP8266"
   device_fn: "Left Bed Table"
   device_lc: "aec8b1"
-  # If static IP is used, set the following values:
+  # network specifics to this device
   host16: 245
   old_host16: 245 # 13
 
