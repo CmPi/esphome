@@ -6,6 +6,7 @@
 #
 
 substitutions:
+  soc_type: "ESP8266"
   device_fn: "Black light"
   device_lc: 67b8ca
   # wifi
