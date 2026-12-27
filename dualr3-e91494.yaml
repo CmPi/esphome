@@ -6,6 +6,7 @@
 #
 
 substitutions:
+  soc_type: "ESP32"
   device_fn: "DUAL R3 V2.0"
   device_lc: e91494
   # network specifics to this device
@@ -13,7 +14,6 @@ substitutions:
   pwr_val: 18dB
   host16: 217
   old_host16: 217
-  soc_type: "ESP32"
 
 packages:
   - !include board/sonoff-dualr3v2.yaml
