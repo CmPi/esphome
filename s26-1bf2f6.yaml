@@ -12,7 +12,7 @@ substitutions:
     
 packages:
   - !include board/sonoff-s20.yaml            
-  - !include app/sonoff-switch.yaml
+  - !include app/switch.yaml
 
 # Model: S26
 # Type:
