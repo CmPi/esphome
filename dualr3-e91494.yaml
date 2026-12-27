@@ -12,5 +12,7 @@ substitutions:
 
 packages:
   - !include board/sonoff-dualr3.yaml
+  - !include ../packages/logger.none.yaml  
+
 
 # MAC: C8:F0:9E:E9:14:94  
