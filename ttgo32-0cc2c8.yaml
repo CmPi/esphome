@@ -8,7 +8,7 @@
 substitutions:
   device_fn: "TTGO-32-SENSORS (TFT)"
   device_lc: 0cc2c8
-  rotation: 0
+  rotation: 90
   # If static IP is used, set the following values:
   host16: 222
   old_host16: 222
