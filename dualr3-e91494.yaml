@@ -18,8 +18,6 @@ packages:
   - !include packages/uart.yaml  
   - !include packages/uart.bl0939.yaml  
 
-
-
 binary_sensor:
   - platform: gpio
     name: "1"
