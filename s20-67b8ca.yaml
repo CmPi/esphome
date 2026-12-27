@@ -9,7 +9,7 @@ substitutions:
   soc_type: "ESP8266"
   device_fn: "Black light"
   device_lc: 67b8ca
-  # wifi
+  # network specifics to this device
   host16: 248
   old_host16: 248
 
