@@ -9,6 +9,7 @@ substitutions:
   soc_type: "ESP8266"
   device_fn: "Out of order"
   device_lc: "fa68ec"
+  # network specifics to this device
   host16: 22
   old_host16: 22
 
