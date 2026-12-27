@@ -13,13 +13,8 @@ substitutions:
   old_host16: 220 # 153
 
 packages:
-  # one board required (flash size, RGB led pins)
   - !include board/yd-esp32-23.yaml  
-  # one app required   
   - !include app/base.yaml 
-
-# https://www.aliexpress.com/item/1005009554059578.html
-# https://www.espressif.com/en/products/socs/esp32-s3
 
 #
 # Processor: ESP32-S3 (QFN56) (revision v0.2)
@@ -50,3 +45,7 @@ packages:
 # Ref.: https://forum.arduino.cc/t/esp32-s3-devkit-problems/1136923/4
 # Need add: '#define RGB_BUILTIN 48'
 #Avoid looking directly at the LED, place a sheet of paper or a piece of white plastic material over the LED to serve as a diffuser.
+
+# https://www.aliexpress.com/item/1005009554059578.html
+# https://www.espressif.com/en/products/socs/esp32-s3
+
