@@ -49,13 +49,4 @@ binary_sensor:
     on_release:
       - switch.turn_off: relay_2
 
-
-
-
-
-
-
-
-
-
 # MAC: C8:F0:9E:E9:14:94  
