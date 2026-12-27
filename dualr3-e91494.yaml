@@ -20,7 +20,7 @@ packages:
 
 
 
-switch:
+binary_sensor:
   - platform: gpio
     name: "1"
     pin:
