@@ -40,7 +40,8 @@ packages:
   # one board required (flash size, RGB led pins)
   - !include board/yd-esp32-23.yaml  
   # one app required   
-  - !include app/mini-db.yaml 
+  - !include app/mini-db.yaml # no backlight
+  
   # specifics for this board
   - !include packages/psram.octal.80.yaml    # this board had some
   - !include packages/i2s.yaml 
