@@ -12,10 +12,6 @@ substitutions:
   host16: 223
   old_host16: 223
 
-
-
-
-
 packages:
   - !include board/mini-tv.yaml
   - !include app/mini-db.yaml
