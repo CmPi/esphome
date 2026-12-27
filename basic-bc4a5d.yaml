@@ -6,9 +6,9 @@
 #
 
 substitutions:
+  soc_type: "ESP8266"
   device_fn: "Right Bed Table"
   device_lc: "bc4a5d"
-  soc_type: "ESP8266"
   # If static IP is used, set the following values:
   host16: 246
   old_host16: 246 # 21
