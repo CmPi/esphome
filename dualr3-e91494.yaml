@@ -9,7 +9,7 @@ substitutions:
   device_fn: "DUAL R3 V2.0"
   device_lc: e91494
   host16: 217
-  old_host16: 199
+  old_host16: 217
   soc_type: "ESP32"
 
 packages:
