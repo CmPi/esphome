@@ -5,6 +5,10 @@
 # @date creation 2026-01-02
 #
 
+substitutions:
+  device_sn: "Left"
+  device_lc: "322818"
+
 # ESP32-D0WDQ6 (revision 1)
 # ESP32
 # ECO1 (r1)
