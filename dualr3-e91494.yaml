@@ -13,6 +13,8 @@ substitutions:
 
 packages:
   - !include board/sonoff-dualr3.yaml
+  - !include app/switch.yaml  
+  - !include app/switch.second.yaml  
   - !include packages/logger.none.yaml  
 
 
