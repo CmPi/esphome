@@ -10,6 +10,7 @@ substitutions:
   device_lc: e91494
   host16: 199
   old_host16: 199
+  soc_type: "ESP32"
 
 packages:
   - !include board/sonoff-dualr3.yaml
