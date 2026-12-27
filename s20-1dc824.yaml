@@ -9,9 +9,9 @@ substitutions:
   soc_type: "ESP8266"
   device_fn: "Out of order"
   device_lc: 1dc824
-  # wifi
-
+  # network specifics to this device
   host16: 30
+  old_host16: 30
 
 packages:
   - !include board/sonoff-s20.yaml
