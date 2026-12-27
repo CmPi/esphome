@@ -11,6 +11,6 @@ substitutions:
   host16: 199
 
 packages:
-  - !include models/sonoff-dualr3.yaml
+  - !include board/sonoff-dualr3.yaml
 
 # MAC: C8:F0:9E:E9:14:94  
