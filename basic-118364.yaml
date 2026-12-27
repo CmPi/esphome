@@ -13,7 +13,7 @@ substitutions:
     
 packages:
   - !include board/sonoff-basic-r1.yaml            
-  - !include app/sonoff-switch.yaml           
+  - !include app/switch.yaml           
 
 # Chip is ESP8266EX
 # Features: Wi-Fi, 160MHz
