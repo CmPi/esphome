@@ -26,7 +26,7 @@ substitutions:
   disp_bl_pin: GPIO9           # pin controlling the backlight
   real_width: '240'
   real_height: '240'    
-  disp_rotation: 0           
+  disp_rotation: 180           
   disp_invert_colors: true           
   cover_size: '120'
   # I2S bus
@@ -82,10 +82,10 @@ script:
 #
 # Scren 1,28 TF              PCM1502A
 #
-# BLK   Purple               XSMT Yellow  => White
-# CS    Grey                 BCK  Blue    => Green
-# DC    Yellow               DIN  White   => Yellow
-# RES   White                LRCK Green   => BLUE
+# BLK   Purple               XSMT White
+# CS    Grey                 BCK  Green
+# DC    Yellow               DIN  Yellow
+# RES   White                LRCK BLUE
 # SDA   Blue                 
 # SCL   Green
 # VCC   Red
@@ -95,10 +95,10 @@ script:
 #        3V3
 #        3V3
 #        RST
-#          4 Blue    => Green
-#          5 White   => Yellow
-#          6 Green   => Blue
-#          7 Yellow  => White
+#          4 Green   bck
+#          5 Yellow  din
+#          6 Blue    lrck
+#          7 White   xsmt
 #         15
 #         16
 #         17
