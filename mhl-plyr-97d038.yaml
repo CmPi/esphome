@@ -68,11 +68,8 @@ packages:
 # PSRAM: 8MB (AP Memory 3.3 V)
 # USB1 (left):
 # USB2 (right): FTDI - FT232R (0x6001)
-#
-# SD Card: NO
 # RGB LED: GPIO48
 # External Antenna: YES
-
 
 #
 # Scren 1,28 TF              PCM1502A
