@@ -42,7 +42,7 @@ packages:
   # one app required   
   - !include app/mini-db.yaml # no backlight
   # specifics for this board
-  - !include packages/display.backlight.yaml  # this board 
+  - !include packages/display.backlight.yaml # this board 
   - !include packages/psram.octal.80.yaml    # this board had some
   - !include packages/i2s.yaml 
   - !include packages/i2s.speaker.yaml
@@ -50,6 +50,7 @@ packages:
   - !include packages/spi.yaml 
   - !include packages/spi.gc9a01.yaml 
   - !include packages/status.rtttl.yaml      # some sounds to report on status 
+
   - !include packages/sendspin.player.yaml   # 
 
 #
