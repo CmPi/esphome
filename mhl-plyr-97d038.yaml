@@ -44,9 +44,9 @@ packages:
   # specifics for this board
   - !include packages/display.backlight.yaml # this screen has one 
   - !include packages/psram.octal.80.yaml    # this board had some
-# - !include packages/i2s.yaml 
-# - !include packages/i2s.speaker.yaml
-# - !include packages/hw.output.mute.yaml    # mute/unmute acordingly with sendspin player notifications
+  - !include packages/i2s.yaml 
+  - !include packages/i2s.speaker.yaml
+  - !include packages/hw.output.mute.yaml    # mute/unmute acordingly with sendspin player notifications
   - !include packages/spi.yaml 
   - !include packages/spi.gc9a01.yaml 
   - !include packages/status.rtttl.yaml      # some sounds to report on status 
