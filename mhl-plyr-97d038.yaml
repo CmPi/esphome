@@ -37,8 +37,8 @@ substitutions:
   i2s_out_pin: GPIO5  
   hw_mute_pin: GPIO7
   #
-  bl_boot_delay: 2s
-  wifi_boot_delay: 2s
+  bl_boot_delay: 1s
+  wifi_boot_delay: 1s
 
 esp32:
   framework:
