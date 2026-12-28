@@ -53,13 +53,6 @@ packages:
   - !include packages/status.ws2812.yaml      # some sounds to report on status 
   - !include packages/sendspin.player.yaml   # 
 
-
-
-
-
-
-#  - !include app/ma2line.yaml       # Music Assistant to line - no screen
-
 #
 # ESPConnect (v1.1.25) report
 #
