@@ -11,7 +11,6 @@ substitutions:
   device_lc: "97d038"
   # If static IP is used, set the following values:
   host16: 241
-  old_host16: 241  
   # buttons
   # pages and menus
   menu_select_pin: GPIO15
@@ -29,7 +28,6 @@ substitutions:
   disp_bl_pin: GPIO9           # pin controlling the backlight
   real_width: '240'
   real_height: '240'    
-  disp_rotation: 180           
   disp_invert_colors: true           
   cover_size: '120'
   # I2S bus
