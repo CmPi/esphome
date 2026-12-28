@@ -12,8 +12,12 @@ substitutions:
   host16: 223
 
 packages:
+  # one board required (flash size, RGB led pins)
   - !include board/mini-tv.yaml
+  # one app required   
   - !include app/mini-db.yaml
+  # Display
+  - !include packages/spi.yaml 
   - !include packages/spi.st7735.yaml
   - !include packages/status.led.yaml
 
