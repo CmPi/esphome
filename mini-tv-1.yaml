@@ -30,14 +30,10 @@ esp32:
 # Features: Wi-Fi, BT 5 (LE), Single Core, 160MHz
 # Crystal is 40MHz
 # MAC: b4:3a:45:5b:6c:a0
-# Manufacturer: ef
-# Device: 4018
-# Status value: 0x600200
 # Detected flash size: 16MB - Flash Device : 16 MB - Winbond W25Q128 (128 Mbit)
 # Pontage USB : Espressif Systems - ESP32 Native USB (0x1001)
 
 # IOO - LCD_DC
-# IO1 - 
 # IO2 - LCD_CS
 # IO3 - LCD_SCK
 # IO4 - LCD_MOSI
