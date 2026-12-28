@@ -50,7 +50,6 @@ packages:
   # specifics for this board
   - !include packages/psram.octal.80.yaml    # this board had some
   # this board has a WS212 led
-  - !include packages/status.ws2812.yaml     # some lights to report on status 
   - !include packages/status.rtttl.yaml      # some sounds to report on status 
   # Display
   - !include packages/spi.yaml 
