@@ -45,7 +45,6 @@ packages:
   # sendspin hub
   - !include packages/webe.yaml  
   - !include packages/status.ws2812.yaml     # RGB led to report on status
-  - !include packages/status.rtttl.yaml      # some sounds to report on status 
   - !include packages/logger.debug.yaml  
 
 
