@@ -23,7 +23,6 @@ packages:
 
 esp32:
   framework:
-    type: esp-idf
     advanced:
       flash_chip: winbond
 
