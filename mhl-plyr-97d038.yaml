@@ -27,7 +27,7 @@ substitutions:
   real_width: '240'
   real_height: '240'    
   disp_rotation: 0           
-  disp_invert_colors: false           
+  disp_invert_colors: true           
   cover_size: '120'
   # I2S bus
   i2s_bclk_pin: GPIO4
