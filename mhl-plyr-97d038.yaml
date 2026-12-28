@@ -47,6 +47,7 @@ packages:
   # one app required   
   - !include app/mini.yaml # no backlight
   # specifics for this board
+  - !include packages/core.off.yaml           # this screen has one 
   - !include packages/display.yaml           # this screen has one 
   - !include packages/display.backlight.yaml # this screen has one 
   - !include packages/psram.octal.80.yaml    # this board had some
