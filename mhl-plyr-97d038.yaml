@@ -28,6 +28,7 @@ substitutions:
   disp_bl_pin: GPIO9           # pin controlling the backlight
   real_width: '240'
   real_height: '240'    
+  
   disp_invert_colors: true           
   cover_size: '120'
   # I2S bus
