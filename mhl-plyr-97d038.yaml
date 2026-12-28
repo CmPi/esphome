@@ -20,6 +20,18 @@ substitutions:
 
   # no screen - only audio
 
+  device_type: "mhl-plyr"
+  # wifi 
+  host_name: "${device_type}-${device_lc}" # 8+1+6 <= 15
+  pwr_mode: NONE
+  pwr_val: 19dB
+  # version
+  app_version: "1.2026.361.0"
+
+
+
+
+
 packages:
   # one board required (flash size, RGB led pins)
   - !include board/yd-esp32-23.yaml  
