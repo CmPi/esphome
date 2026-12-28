@@ -6,12 +6,11 @@
 #
 
 substitutions:
-  device_fn: "Bedroom Music player"
-  device_sn: "3"
+  device_type: "mhl-plyr"
+  device_fn: "Music Player (bedroom)"
   device_lc: "6c17c8"
   # If static IP is used, set the following values:
   host16: 219
-  old_host16: 219
   # buttons
   # pages and menus
   menu_select_pin: GPIO15
