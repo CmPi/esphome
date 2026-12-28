@@ -50,7 +50,8 @@ packages:
   - !include packages/core.off.yaml           # this screen has one 
   - !include packages/display.yaml           # this screen has one 
   - !include packages/display.backlight.yaml # this screen has one 
-  - !include packages/psram.octal.80.yaml    # this board had some
+  - !include packages/psram.yaml    # this board had some
+# - !include packages/psram.octal.80.yaml    # this board had some
   - !include packages/i2s.yaml 
   - !include packages/i2s.speaker.yaml
   - !include packages/hw.output.mute.yaml    # mute/unmute acordingly with sendspin player notifications
