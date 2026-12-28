@@ -36,6 +36,8 @@ substitutions:
   i2s_out_pin: GPIO5
   hw_mute_pin: GPIO7
 
+
+
 packages:
   # one board required (flash size, RGB led pins)
   - !include board/yd-esp32-23.yaml  
