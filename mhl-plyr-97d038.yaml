@@ -48,17 +48,19 @@ packages:
   - !include app/mini-db.yaml # no backlight
   # specifics for this board
   - !include packages/core.yaml              # this screen has one 
-  - !include packages/display.backlight.yaml # this screen has one 
   - !include packages/psram.octal.80.yaml    # this board had some
+  # this board has a WS212 led
+  - !include packages/status.ws2812.yaml     # some lights to report on status 
+  # Display
+  - !include packages/spi.yaml 
+  - !include packages/spi.gc9a01.yaml 
+  - !include packages/display.backlight.yaml # this screen has one 
+  # DAC Output capcity
   - !include packages/i2s.yaml 
   - !include packages/i2s.speaker.yaml
   - !include packages/hw.output.mute.yaml    # mute/unmute acordingly with sendspin player notifications
-  - !include packages/spi.yaml 
-  - !include packages/spi.gc9a01.yaml 
-  - !include packages/status.ws2812.yaml     # some lights to report on status 
-  - !include packages/status.rtttl.yaml      # some sounds to report on status 
   - !include packages/sendspin.player.yaml   #   
-
+  - !include packages/status.rtttl.yaml      # some sounds to report on status 
 
 script:
   - id: !extend cmd_turn_on_backlight
