@@ -47,7 +47,7 @@ packages:
   # one app required   
   - !include app/mini-db.yaml # no backlight
   # specifics for this board
-  - !include packages/core.yaml              # this screen has one 
+  - !include packages/core.off.yaml              # this screen has one 
   - !include packages/psram.octal.80.yaml    # this board had some
   # this board has a WS212 led
   - !include packages/status.ws2812.yaml     # some lights to report on status 
