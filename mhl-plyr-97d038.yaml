@@ -27,6 +27,9 @@ substitutions:
   cover_size: '120'
 
 
+  menu_select_pin: GPIO15
+  menu_next_pin: GPIO16
+  bs_previous: GPIO17
 
 
 
