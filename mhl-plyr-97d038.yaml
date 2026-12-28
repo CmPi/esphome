@@ -55,7 +55,7 @@ packages:
   - !include packages/spi.yaml 
   - !include packages/spi.gc9a01.yaml 
   - !include packages/status.rtttl.yaml      # some sounds to report on status 
-  - !include packages/status.ws2812.yaml      # some sounds to report on status 
+  - !include packages/status.ws2812.yaml     # some lights to report on status 
   - !include packages/sendspin.player.yaml   # 
 
 #
