@@ -94,17 +94,17 @@ binary_sensor:
     threshold: 70000
     internal: false
 
-sensor:
-  - platform: template
-    name: "Raw touch value select"
-    lambda: |-
-        return id(bs_select).get_value();
-    update_interval: 3s    
-  - platform: template
-    name: "Raw touch value next"
-    lambda: |-
-        return id(bs_next).get_value();
-    update_interval: 3s    
+# sensor:
+#   - platform: template
+#     name: "Raw touch value select"
+#     lambda: |-
+#         return id(bs_select).get_value();
+#     update_interval: 3s    
+#   - platform: template
+#     name: "Raw touch value next"
+#     lambda: |-
+#         return id(bs_next).get_value();
+#     update_interval: 3s    
 
 # Processor: ESP32-S3 - revision v0.2
 # MAC: 28:84:85:97:d0:38
