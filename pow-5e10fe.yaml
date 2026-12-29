@@ -11,7 +11,6 @@ substitutions:
   device_lc: 5e10fe
   # network specifics to this device
   host16: 253
-  old_host16: 253
 
 packages:
   - !include board/sonoff-pow.yaml
