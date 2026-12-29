@@ -6,7 +6,6 @@
 #
 
 substitutions:
-  soc_type: "ESP8266"
   device_fn: "POW-01 PC"
   device_lc: 00ac5a
   # network specifics to this device
