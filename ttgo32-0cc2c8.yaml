@@ -36,3 +36,4 @@ i2c:
 # PSRAM: none
 # USB: Silicon Labs - CP2102(n) (0xEA60)
 # MAC: 3C:61:05:0C:C2:C8
+# Battery connector: YES
