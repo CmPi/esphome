@@ -79,7 +79,7 @@ esp32:
 
 esp32_touch:
   id: my_touch
-  measurement_duration: 1ms  # Much lower than the 8ms default
+  measurement_duration: 0.1ms  # Much lower than the 8ms default
   setup_mode: true
 
 binary_sensor:
@@ -87,12 +87,12 @@ binary_sensor:
     platform: esp32_touch
     name: "Select"
     pin: GPIO2
-    threshold: 1000
+    threshold: 50000
   - id: !extend bs_next
     platform: esp32_touch
     name: "Next"
     pin: GPIO8
-    threshold: 1000
+    threshold: 50000
 
 sensor:
   - platform: template
