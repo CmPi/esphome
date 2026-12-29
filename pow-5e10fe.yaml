@@ -10,6 +10,7 @@ substitutions:
   device_lc: 5e10fe
   # network specifics to this device
   host16: 253
+  wifi_output_power: 17dB
 
 packages:
   - !include board/sonoff-pow.yaml
