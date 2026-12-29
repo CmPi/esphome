@@ -20,15 +20,12 @@ packages:
   - !include packages/spi.st7789v.yaml
   - !include packages/display.backlight.yaml
 
-#
-# ESPConnect (v1.1.25) report
-#
 # Processor: ESP32-D0WDQ6 V3
 # Revision: ECO3 (r3)
 # Flash: 16MB (xWinbond (W25Q series) (0xEF))
 # PSRAM: none (confirmed)
 # USB: QinHeng Electronics - CH9102 (0x55D4
-# Battery: YES
+# Battery connector: YES
 
 # Optional: Battery voltage sensor (if battery monitoring is connected)
 #sensor:
