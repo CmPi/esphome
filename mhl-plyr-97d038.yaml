@@ -42,6 +42,12 @@ substitutions:
   wifi_boot_delay: 1s
   app_version: "2.2026.362.2350"
 
+  uart_tx: GPIO38
+  uart_rx: GPIO39
+  uart_baud_rate: 256000
+  uart_parity: NONE
+  uart_stop_bits: 1  
+
 packages:
   # one board required (flash size, RGB led pins)
   - !include board/yd-esp32-23.yaml  
@@ -60,6 +66,12 @@ packages:
   - !include packages/i2s.speaker.yaml
   - !include packages/hw.output.mute.yaml    # mute/unmute acordingly with sendspin player notifications
   - !include packages/sendspin.player.yaml   #   
+
+
+  - !include packages/uart.yaml   #   
+  - !include sensors/uart.ld2450.yaml   #   
+
+
 
 esp32:
   framework:
