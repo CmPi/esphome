@@ -14,6 +14,7 @@ substitutions:
   # i²C
   i2c_sda: GPIO21
   i2c_scl: GPIO22
+  app_version: "2.2026.363.0345"
 
 packages:
   - !include board/ttgo-t-display-v1.1-4mb.yaml
@@ -29,9 +30,6 @@ packages:
 i2c:
   frequency: 100kHz
   
-#
-# ESPConnect (v1.1.25) report
-#
 # Processor: ESP32-D0WDQ6-V3 (revision ECO3 (r3))
 # Features: Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
 # Flash: 4MB (Atmel / Adesto / Dialog (0x68))
@@ -39,4 +37,3 @@ i2c:
 # USB: Silicon Labs - CP2102(n) (0xEA60)
 # Crystal is 40MHz
 # MAC: 3C:61:05:0C:C2:C8
-#
