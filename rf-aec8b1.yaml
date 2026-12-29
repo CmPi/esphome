@@ -11,7 +11,6 @@ substitutions:
   device_lc: "aec8b1"
   # network specifics to this device
   host16: 245
-  old_host16: 245 # 13
 
 packages:
   - !include board/sonoff-rf.yaml
