@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_sn: "Mini-TV"
+  device_sn: "TTGO32 Sensors"
   device_fn: "TTGO-32-SENSORS"
   device_lc: 0cc2c8
   disp_rotation: 90
