@@ -10,7 +10,6 @@ substitutions:
   device_lc: "f818b0"
   # If static IP is used, set the following values:
   host16: 230
-  old_host16: 230
 
 packages:
   # one board required (defines flash size, SD card, Green led and I²C socket pins)
