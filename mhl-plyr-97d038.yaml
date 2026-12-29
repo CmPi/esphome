@@ -102,15 +102,15 @@ binary_sensor:
 #                                    │GND                  3V3│
 #                                    │TX                   3V3│
 #                                    │RX                   RST│              ┌─────────────────┐
-#                               ──>  │1                      4│─── Green ────│BCK              │
-#                               ──>  │2                      5│─── Yellow ───│DIN     PCM1502A │
+#                                    │1                      4│─── Green ────│BCK              │
+#   Select touch button ─── White ──>│2                      5│─── Yellow ───│DIN     PCM1502A │
 #                                    │42                     6│─── Blue ─────│LRCK    DAC      │
 #                                    │41    YD-ESP-32-23     7│─── White ────│XSMT             │
 #  ┌─────────────────┐               │40     2022-V1.3      15│              │3V3              │
 #  │ Radar         TX│─── Blue ───── │39                    16│              │GND              │  
 #  │ LD2450        RX│─── Yellow ─── │38       V2356        17│              └─────────────────┘
 #  │               5V│               │37                    18│
-#  │              GND│               │36                     8│  <──
+#  │              GND│               │36                     8│<── Green ─── Next Touch Button
 #  └─────────────────┘               │35                     3│
 #                                    │ 0                    16│              ┌─────────────────┐
 #                                    │45                     9│─── Purple ───│BLK              │
