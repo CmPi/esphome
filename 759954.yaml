@@ -10,7 +10,6 @@ substitutions:
   device_lc: 759954
   # If static IP is used, set the following values:
   host16: 220
-  old_host16: 220 # 153
 
 packages:
   - !include board/yd-esp32-23.yaml  
