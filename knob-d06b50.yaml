@@ -12,7 +12,7 @@ substitutions:
   # If static IP is used, set the following values:
   host16: 120
   old_host16: 120
-  pwr_mode: NONE
+  wifi_pwr_mode: NONE
   pwr_val: 18dB
   # version
   app_version: "1.2026.360.2225"
