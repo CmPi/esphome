@@ -82,26 +82,39 @@ esp32:
 # USB2 (right): FTDI - FT232R (0x6001)
 # External Antenna: YES
 
-#
-#   GND        3V3
-#   TX         3V3
-#   RX        RST
-#   1           4 Green   BCK   \
-#   2           5 Yellow  DIN   | PCM1502A
-#               6 Blue    LRCK  | DAC
-#               7 White   XSMT  /
-#              15
-#              16
-#              17
-#              18
-#               8
-#               3
-#              16
-#               9  Purple  BLK  \
-#              10  Grey    CS   |
-#              11  Yellow  DC   | GC
-#              12  White   RES  | Screen
-#              13  Blue    SDA  | 
-#              14  Green   SCL  /
-#              5V  
-#             GND  Black
+#                  ┌────────────────────────┐
+#                  │GND                  3V3│
+#                  │TX                   3V3│
+#                  │RX                   RST│
+#                  │1                      4│ Green   BCK   \
+#                  │2                      5│ Yellow  DIN   | PCM1502A
+#                  │42                     6│ Blue    LRCK  | DAC
+#                  │41    YD-ESP-32-23     7│ White   XSMT  /
+#                  │40     2022-V1.3      15│
+#                  │39                    16│
+#                  │38       V2356        17│
+#                  │37                    18│
+#                  │36                     8│
+#                  │35                     3│
+#                  │ 0                    16│
+#                  │45                     9│  Purple  BLK  \
+#                  │48                    10│  Grey    CS   |
+#                  │47                    11│  Yellow  DC   | GC
+#                  │21                    12│  White   RES  | Screen
+#                  │20                    13│  Blue    SDA  | 
+#                  │19                    14│  Green   SCL  /
+#                  │GND                   5V│  
+#                  │GND                  GND│  Black
+#                                   
+
+
+
+
+
+
+
+
+
+
+
+
