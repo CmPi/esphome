@@ -28,7 +28,6 @@ substitutions:
   disp_bl_pin: GPIO9           # pin controlling the backlight
   real_width: '240'
   real_height: '240'    
-
   disp_invert_colors: true           
   cover_size: '120'
   # I2S bus
@@ -37,16 +36,16 @@ substitutions:
   # Audio OUT
   i2s_out_pin: GPIO5  
   hw_mute_pin: GPIO7
-  #
-  bl_boot_delay: 1s
-  wifi_boot_delay: 1s
-  app_version: "2.2026.362.2350"
-
+  # Radar
   uart_tx: GPIO38
   uart_rx: GPIO39
   uart_baud_rate: 256000
   uart_parity: NONE
   uart_stop_bits: 1  
+  # other
+  bl_boot_delay: 1s
+  wifi_boot_delay: 1s
+  app_version: "2.2026.362.2350"
 
 packages:
   # one board required (flash size, RGB led pins)
@@ -66,63 +65,43 @@ packages:
   - !include packages/i2s.speaker.yaml
   - !include packages/hw.output.mute.yaml    # mute/unmute acordingly with sendspin player notifications
   - !include packages/sendspin.player.yaml   #   
-
-
+  # Radar
   - !include packages/uart.yaml   #   
   - !include sensors/uart.ld2450.yaml   #   
-
-
 
 esp32:
   framework:
     advanced:
       flash_chip: boya
 
-#
-# ESPConnect (v1.1.25) report
-#
 # Processor: ESP32-S3 - revision v0.2
-# Revision: 
 # MAC: 28:84:85:97:d0:38
 # Flash: 16MB (Atmel / Adesto / Dialog (0x68))
 # PSRAM: 8MB (AP Memory 3.3 V)
 # USB1 (left):
 # USB2 (right): FTDI - FT232R (0x6001)
-# RGB LED: GPIO48
 # External Antenna: YES
 
 #
-# Scren 1,28 TF              PCM1502A
-#
-# BLK   Purple               XSMT White
-# CS    Grey                 BCK  Green
-# DC    Yellow               DIN  Yellow
-# RES   White                LRCK BLUE
-# SDA   Blue                 
-# SCL   Green
-# VCC   Red
-# GND   Black
-#
-
-#        3V3
-#        3V3
-#        RST
-#          4 Green   bck
-#          5 Yellow  din
-#          6 Blue    lrck
-#          7 White   xsmt
-#         15
-#         16
-#         17
-#         18
-#          8
-#          3
-#         16
-#          9  Purple
-#         10  Grey
-#         11  Yellow
-#         12  White
-#         13  Blue
-#         14  Green
-#         5V  
-#        GND  Black
+#   GND        3V3
+#   TX         3V3
+#   RX        RST
+#   1           4 Green   BCK   \
+#               5 Yellow  DIN   | PCM1502A
+#               6 Blue    LRCK  | DAC
+#               7 White   XSMT  /
+#              15
+#              16
+#              17
+#              18
+#               8
+#               3
+#              16
+#               9  Purple  BLK  \
+#              10  Grey    CS   |
+#              11  Yellow  DC   | GC
+#              12  White   RES  | Screen
+#              13  Blue    SDA  | 
+#              14  Green   SCL  /
+#              5V  
+#             GND  Black
