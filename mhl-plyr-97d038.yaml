@@ -14,9 +14,6 @@ substitutions:
   host16: 241
   # buttons
   # pages and menus
-  menu_select_pin: GPIO15
-  menu_next_pin: GPIO16
-  bs_previous: GPIO17
   # SPI bus - specific to this board
   spi_clk_pin: GPIO14
   spi_mosi_pin: GPIO13
@@ -48,6 +45,8 @@ substitutions:
   wifi_boot_delay: 1s
   app_version: "2.2026.362.2350"
   pwr_val: 20dB
+  menu_select_pin: GPIO02
+  menu_next_pin: GPIO8
 
 packages:
   # one board required (flash size, RGB led pins)
