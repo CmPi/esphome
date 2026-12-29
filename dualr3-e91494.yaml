@@ -10,7 +10,7 @@ substitutions:
   device_fn: "DUAL R3 V2.0"
   device_lc: e91494
   # network specifics to this device
-  wifi_pwr_mode: LIGHT
+  wifi_power_save_mode: LIGHT
   wifi_output_power: 18dB
   host16: 217
   old_host16: 217
