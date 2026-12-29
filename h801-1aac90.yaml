@@ -10,7 +10,6 @@ substitutions:
   device_lc: "1aac90"
   # If static IP is used, set the following values:
   host16: 242
-  old_host16: 242
   soc_type: "ESP8266"
 
 packages:
