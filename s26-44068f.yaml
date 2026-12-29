@@ -11,7 +11,6 @@ substitutions:
   device_lc: "44068f"
   # network specifics to this device
   host16: 247
-  old_host16: 247
     
 packages:
   - !include board/sonoff-s20.yaml            
