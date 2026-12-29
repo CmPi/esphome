@@ -6,7 +6,6 @@
 #
 
 substitutions:
-  soc_type: "ESP8266"
   device_fn: "POW-03 TV"
   device_lc: b4472f
   # network specifics to this device
