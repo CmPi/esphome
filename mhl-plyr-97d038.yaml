@@ -2,7 +2,8 @@
 # @file mhl-plyr-97d038.yaml
 # @brief Specific Configuration for an ESP32-S3 device with a PCM1502
 # @author CmPi <github.com/CmPi>
-# @date creation 2026-10-10
+# @date creation 2026-12-28 PCM + screen
+# @date update 2026-12-29 radar addition
 #
 
 substitutions:
