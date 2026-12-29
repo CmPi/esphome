@@ -8,7 +8,7 @@
 substitutions:
   device_fn: "TTGO-32-NAKED"
   device_lc: 88ed10
-  rotation: 90
+  disp_rotation: 90
   # If static IP is used, set the following values:
   host16: 221
 
