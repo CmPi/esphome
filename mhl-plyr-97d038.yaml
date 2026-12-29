@@ -70,7 +70,7 @@ packages:
   - !include packages/uart.yaml   #   
   - !include sensors/uart.ld2450.yaml   #   
   # === Debug 
-  - !include packages/logger.debug.yaml
+  - !include packages/logger.none.yaml
 
 esp32:
   framework:
