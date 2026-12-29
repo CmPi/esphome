@@ -10,6 +10,7 @@ substitutions:
   device_lc: "44068f"
   # network specifics to this device
   host16: 247
+  wifi_output_power: 20dB
     
 packages:
   - !include board/sonoff-s20.yaml            
