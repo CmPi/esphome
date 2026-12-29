@@ -13,7 +13,6 @@ substitutions:
   wifi_power_save_mode: LIGHT
   wifi_output_power: 18dB
   host16: 217
-  old_host16: 217
 
 packages:
   - !include board/sonoff-dualr3v2.yaml
