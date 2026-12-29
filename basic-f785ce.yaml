@@ -6,9 +6,8 @@
 #
 
 substitutions:
-  soc_type: "ESP8266"
   device_fn: "Eventail"
-  device_lc: "f785ce"
+  device_lc: f785ce
   # network specifics to this device
   host16: 244
 
