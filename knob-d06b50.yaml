@@ -13,7 +13,7 @@ substitutions:
   host16: 120
   old_host16: 120
   wifi_pwr_mode: NONE
-  wifi_output_ower: 18dB
+  wifi_output_power: 18dB
   # version
   app_version: "1.2026.360.2225"
   host_name: "knob-${device_lc}"  
