@@ -13,6 +13,7 @@ substitutions:
   # If static IP is used, set the following values:
   host16: 241
   pwr_val: 16dB
+  pwr_mode: LIGHT
   # buttons
   # pages and menus
   # SPI bus - specific to this board
