@@ -4,6 +4,7 @@
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-12-01
 #
+#
 
 substitutions:
   device_type: "mhl-plyr"
