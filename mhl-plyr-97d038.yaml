@@ -81,12 +81,12 @@ esp32_touch:
   setup_mode: true
 
 binary_sensor:
-  - id: bs_select
+  - id: !extend bs_select
     platform: esp32_touch
     name: "Select"
     pin: GPIO2
     threshold: 1000
-  - id: bs_next
+  - id: !extend bs_next
     platform: esp32_touch
     name: "Next"
     pin: GPIO8
