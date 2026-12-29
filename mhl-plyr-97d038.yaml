@@ -79,7 +79,7 @@ esp32:
 
 esp32_touch:
   id: my_touch
-  measurement_duration: 0.50ms  # Much lower than the 8ms default
+  measurement_duration: 1ms  # Much lower than the 8ms default
   setup_mode: true
 
 binary_sensor:
