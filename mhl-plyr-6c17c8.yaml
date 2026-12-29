@@ -11,6 +11,8 @@ substitutions:
   device_lc: "6c17c8"
   # If static IP is used, set the following values:
   host16: 219
+  pwr_val: 20dB
+  pwr_mode: NONE
   # buttons
   # pages and menus
   menu_select_pin: GPIO15
