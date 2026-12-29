@@ -12,6 +12,7 @@ substitutions:
   device_lc: "97d038"
   # If static IP is used, set the following values:
   host16: 241
+  pwr_val: 16dB
   # buttons
   # pages and menus
   # SPI bus - specific to this board
