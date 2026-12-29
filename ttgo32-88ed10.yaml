@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_sn: "Mini-TV"
+  device_sn: "TTGO32 Naked"
   device_fn: "TTGO-32-NAKED"
   device_lc: 88ed10
   disp_rotation: 90
