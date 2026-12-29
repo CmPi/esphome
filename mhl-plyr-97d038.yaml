@@ -38,7 +38,6 @@ substitutions:
   uart_tx: GPIO38
   uart_rx: GPIO39
   uart_baud_rate: 256000
-  uart_parity: NONE
   uart_stop_bits: 1  
   # other
   bl_boot_delay: 1s
