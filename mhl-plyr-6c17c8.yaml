@@ -14,14 +14,14 @@ substitutions:
   host16: 219
   pwr_val: 20dB
   pwr_mode: NONE
+  # SPI bus - specific to this board
+  spi_clk_pin: GPIO14
+  spi_mosi_pin: GPIO13
   # buttons
   # pages and menus
   menu_select_pin: GPIO15
   menu_next_pin: GPIO16
   bs_previous: GPIO17
-  # SPI bus - specific to this board
-  spi_clk_pin: GPIO14
-  spi_mosi_pin: GPIO13
   # addded display
   disp_reset_pin: GPIO12
   disp_dc_pin: GPIO11
