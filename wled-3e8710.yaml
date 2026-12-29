@@ -7,7 +7,7 @@
 
 substitutions:
   device_fn: "WLED Right"
-  device_lc: "3e8710"
+  device_lc: 3e8710
   device_sn: "wled-r"
   soc_type: "ESP32"
   # board characteristics
