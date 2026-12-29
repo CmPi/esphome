@@ -13,7 +13,7 @@ substitutions:
   # If static IP is used, set the following values:
   host16: 241
   wifi_output_power: 16dB
-  wifi_pwr_mode: LIGHT
+  wifi_power_save_mode: LIGHT
   # SPI bus - specific to this board
   spi_clk_pin: GPIO14
   spi_mosi_pin: GPIO13
