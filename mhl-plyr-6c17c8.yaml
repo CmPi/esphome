@@ -17,11 +17,6 @@ substitutions:
   # SPI bus - specific to this board
   spi_clk_pin: GPIO14
   spi_mosi_pin: GPIO13
-  # buttons
-  # pages and menus
-  menu_select_pin: GPIO15
-  menu_next_pin: GPIO16
-  bs_previous: GPIO17
   # addded display
   disp_reset_pin: GPIO12
   disp_dc_pin: GPIO11
@@ -34,6 +29,11 @@ substitutions:
   disp_rotation: 180           
   disp_invert_colors: true           
   cover_size: '120'
+  # buttons
+  # pages and menus
+  menu_select_pin: GPIO15
+  menu_next_pin: GPIO16
+  bs_previous: GPIO17
   # I2S bus
   i2s_bclk_pin: GPIO4
   i2s_lrclk_pin: GPIO6
