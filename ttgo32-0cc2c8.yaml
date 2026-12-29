@@ -35,5 +35,4 @@ i2c:
 # Flash: 4MB (Atmel / Adesto / Dialog (0x68))
 # PSRAM: none
 # USB: Silicon Labs - CP2102(n) (0xEA60)
-# Crystal is 40MHz
 # MAC: 3C:61:05:0C:C2:C8
