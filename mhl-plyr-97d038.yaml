@@ -81,12 +81,12 @@ esp32_touch:
 binary_sensor:
   - id: bs_select
     platform: esp32_touch
-    name: "Touch 1"
+    name: "Select"
     pin: GPIO2
     threshold: 1000
   - id: bs_next
     platform: esp32_touch
-    name: "Touch 2"
+    name: "Next"
     pin: GPIO8
     threshold: 1000
 
