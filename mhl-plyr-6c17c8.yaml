@@ -13,7 +13,7 @@ substitutions:
   # If static IP is used, set the following values:
   host16: 219
   pwr_val: 20dB
-  pwr_mode: NONE
+  wifi_pwr_mode: NONE
   # SPI bus - specific to this board
   spi_clk_pin: GPIO14
   spi_mosi_pin: GPIO13
