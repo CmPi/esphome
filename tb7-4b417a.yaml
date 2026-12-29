@@ -19,7 +19,6 @@ substitutions:
       pullup: true
   # wifi
   host16: 233                          # last byte of the new static IP
-  old_host16: 233                      # last byte of the IP the firmware has now (OTA target)
 
 packages:
   - !include board/trigboard_v7.yaml
