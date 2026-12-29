@@ -29,7 +29,6 @@ packages:
 # Processor: ESP8266EX
 # Features: Wi-Fi, 160MHz
 # MAC: CC:50:E3:4B:0F:47
-# Flash: 4MB
 #
 
 # https://www.kevindarrah.com/wiki/index.php/TrigBoardStillOn
