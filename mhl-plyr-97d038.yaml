@@ -36,7 +36,7 @@ substitutions:
   hw_mute_pin: GPIO7
   # Radar
   uart_tx_pin: GPIO38
-  uart_rx: GPIO39
+  uart_rx_pin: GPIO39
   uart_baud_rate: 256000
   uart_stop_bits: 1  
   # other
