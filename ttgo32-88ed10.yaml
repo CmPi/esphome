@@ -25,7 +25,7 @@ packages:
 # Processor: ESP32-D0WDQ6 V3
 # Revision: ECO3 (r3)
 # Flash: 16MB (xWinbond (W25Q series) (0xEF))
-# PSRAM: none
+# PSRAM: none (confirmed)
 # USB: QinHeng Electronics - CH9102 (0x55D4
 # Battery: YES
 
@@ -52,11 +52,6 @@ packages:
 #      accuracy_decimals: 1
 #      icon: "mdi:water-percent"
 #    update_interval: 30s
-
-
-
-
-# screen - no senssor yet
 
 # ESPRESSIF TOOL
 
