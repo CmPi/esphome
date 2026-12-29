@@ -10,7 +10,6 @@ substitutions:
   device_lc: "cf15c2"
   # If static IP is used, set the following values:
   host16: 243
-  soc_type: "ESP8266"
     
 packages:
   - !include board/h801.yaml
