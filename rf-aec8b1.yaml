@@ -6,7 +6,6 @@
 #
 
 substitutions:
-  soc_type: "ESP8266"
   device_fn: "Left Bed Table"
   device_lc: "aec8b1"
   # network specifics to this device
