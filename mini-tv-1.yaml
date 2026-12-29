@@ -6,6 +6,7 @@
 #
 
 substitutions:
+  device_sn: "Mini-TV"
   device_type: "mhl-plyr"
   device_fn: "ESP32-TV"
   device_lc: "5b6ca0"
