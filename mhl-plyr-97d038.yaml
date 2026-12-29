@@ -12,7 +12,7 @@ substitutions:
   device_lc: "97d038"
   # If static IP is used, set the following values:
   host16: 241
-  pwr_val: 16dB
+  wifi_output_ower: 16dB
   wifi_pwr_mode: LIGHT
   # SPI bus - specific to this board
   spi_clk_pin: GPIO14
