@@ -3,7 +3,7 @@
 # @brief Specific Configuration for an ESP32-S3 device with a PCM1502
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-12-28 PCM + screen
-# @date update 2026-12-29 radar addition
+# @date update 2026-12-29 radar & touch buttons addition
 #
 
 substitutions:
