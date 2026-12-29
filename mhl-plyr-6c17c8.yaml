@@ -29,6 +29,8 @@ substitutions:
   disp_rotation: 180           
   disp_invert_colors: true           
   cover_size: '120'
+  disp_round: 'true'
+
   # buttons
   # pages and menus
   menu_select_pin: GPIO15
