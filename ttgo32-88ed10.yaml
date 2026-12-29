@@ -10,8 +10,9 @@ substitutions:
   device_lc: 88ed10
   disp_rotation: 90
   # If static IP is used, set the following values:
-  host16: 221
-
+  host16: 221   
+  app_version: "2.2026.363.0345"
+ 
 packages:
   - !include board/ttgo-t-display-v1.1-16mb.yaml
   - !include app/micro-db.yaml
