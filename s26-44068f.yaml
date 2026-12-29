@@ -6,7 +6,6 @@
 #
 
 substitutions:
-  soc_type: "ESP8266"
   device_fn: "Mosquitoes Repeller"
   device_lc: "44068f"
   # network specifics to this device
