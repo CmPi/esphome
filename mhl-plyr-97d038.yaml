@@ -79,15 +79,15 @@ esp32:
       flash_chip: boya
 
 esp32_touch:
-  setup_mode: true
+  setup_mode: false
 
 binary_sensor:
-  - id: !extend bs_select
+  - id: bs_select
     platform: esp32_touch
     name: "Select"
     pin: GPIO2
     threshold: 500
-  - id: !extend bs_next
+  - id: bs_next
     platform: esp32_touch
     name: "Next"
     pin: GPIO8
