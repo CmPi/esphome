@@ -11,7 +11,7 @@ substitutions:
   device_lc: e91494
   # network specifics to this device
   wifi_pwr_mode: LIGHT
-  wifi_output_ower: 18dB
+  wifi_output_power: 18dB
   host16: 217
   old_host16: 217
 
