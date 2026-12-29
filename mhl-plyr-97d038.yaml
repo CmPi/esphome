@@ -87,7 +87,7 @@ esp32:
 #   TX         3V3
 #   RX        RST
 #   1           4 Green   BCK   \
-#               5 Yellow  DIN   | PCM1502A
+#   2           5 Yellow  DIN   | PCM1502A
 #               6 Blue    LRCK  | DAC
 #               7 White   XSMT  /
 #              15
