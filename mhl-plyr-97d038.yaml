@@ -79,6 +79,7 @@ esp32:
       flash_chip: boya
 
 esp32_touch:
+  id: my_touch
   setup_mode: false
 
 binary_sensor:
@@ -97,7 +98,7 @@ sensor:
   - platform: template
     name: "Raw touch value"
     lambda: |-
-        return id(esp32_touch_pad).get_value();
+        return id(my_touch).get_value();
     update_interval: 3s    
 
 # Processor: ESP32-S3 - revision v0.2
