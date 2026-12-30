@@ -8,16 +8,17 @@
 substitutions:
   device_fn: "Black Desk Lamp"
   device_lc: 67b8ca
-  # network specifics to this device
-  host16: 248
+  wifi_mac: "80:7D:3A:67:B8:CA"
   wifi_output_power: 16dB
+  host16: 248
   app_version: "2.2026.364.1200" 
 
 packages:
   - !include board/sonoff-s20.yaml
-  - !include app/switch.yaml
+  - !include app/switch.yaml  
+  - !include app/lamp.yaml
 
 # 2 stages updates:
 # use sonoff-s20.mini.yaml as small initial firmware to be able to update to the full featured sonoff-s20.yaml later
 
-# MAC: 80:7D:3A:67:B8:CA
+# MAC: 
