@@ -48,7 +48,7 @@ substitutions:
   menu_select_pin: GPIO02
   menu_next_pin: GPIO8
   #
-  app_version: "2.2026.364.1700"
+  app_version: "2.2026.364.1915"
 
 packages:
   # one board required (flash size, RGB led pins)
