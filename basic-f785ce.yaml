@@ -11,6 +11,7 @@ substitutions:
   # specifics to this device
   wifi_mac: DC:4F:22:F7:85:CE
   host16: 244
+  app_version: "2.2026.364.1140" 
 
 packages:
   - !include board/sonoff-basic-r1.yaml
