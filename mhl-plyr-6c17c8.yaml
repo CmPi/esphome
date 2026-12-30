@@ -68,7 +68,6 @@ packages:
   - !include packages/i2s.speaker.yaml
   - !include packages/hw.output.mute.yaml    # mute/unmute acordingly with sendspin player notifications
   - !include packages/sendspin.player.yaml   #   
-
   # Radar
   - !include packages/uart.yaml   #   
   - !include sensors/uart.ld2412.yaml   #   
