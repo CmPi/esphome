@@ -15,9 +15,6 @@ substitutions:
   # If static IP is used, set the following values:
   host16: 227
 
-#
-# ESPConnect (v1.1.25) report
-#
 # Processor: ESP32-D0WDQ6 (revision 1)
 # CPU Speed: 240 MHz
 # Revision: ECO1 (r1)
