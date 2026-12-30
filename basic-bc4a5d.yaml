@@ -6,7 +6,7 @@
 #
 
 substitutions:
-  device_fn: "Right Bed Table"
+  device_fn: "Right Bed Table Lamp"
   device_lc: bc4a5d
   # network specifics to this device
   host16: 246
