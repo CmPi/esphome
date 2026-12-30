@@ -2,13 +2,16 @@
 # @file th-f972a7.yaml
 # @brief Specific Device Configuration
 # @author CmPi <github.com/CmPi>
+
 #
 
 substitutions:
   device_fn: "TH-01 Relay & 1 wire probe"
   device_lc: f972a7
   wifi_mac: "5C:CF:7F:F9:72:A7"
+  wifi_output_power: 16dB
   host16: 251
+  app_version: "2.2026.364.1200" 
 
 packages:
  - !include board/sonoff-th.yaml            
