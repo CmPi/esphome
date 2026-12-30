@@ -44,7 +44,6 @@ substitutions:
   uart_stop_bits: 1  
   # other
   bl_boot_delay: 1s
-  wifi_boot_delay: 1s
   app_version: "2.2026.363.0200"
   menu_select_pin: GPIO02
   menu_next_pin: GPIO8
