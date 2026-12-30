@@ -6,11 +6,12 @@
 #
 
 substitutions:
-  device_fn: "Black light"
+  device_fn: "Black Desk Lamp"
   device_lc: 67b8ca
   # network specifics to this device
   host16: 248
   wifi_output_power: 16dB
+  app_version: "2.2026.364.1200" 
 
 packages:
   - !include board/sonoff-s20.yaml
