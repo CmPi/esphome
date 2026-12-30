@@ -98,6 +98,7 @@ binary_sensor:
     threshold: 70000
     internal: true
 
+#
 # Processor: ESP32-S3 - revision v0.2
 # MAC: 28:84:85:97:d0:38
 # Flash: 16MB (Atmel / Adesto / Dialog (0x68))
