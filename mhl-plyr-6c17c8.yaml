@@ -10,7 +10,7 @@ substitutions:
   device_type: "mhl-plyr"
   device_fn: "Music Player (bedroom)"
   device_lc: "6c17c8"
-  # If static IP is used, set the following values:
+  # WiFi
   host16: 219
   wifi_output_power: 20dB
   wifi_power_save_mode: NONE
