@@ -6,8 +6,8 @@
 #
 
 substitutions:
-  device_fn: "Left Bed Table Lamp"
-  device_lc: "aec8b1"
+  device_fn: "Left Bedside Lamp"
+  device_lc: aec8b1
   # network specifics to this device
   host16: 245
   app_version: "2.2026.364.1150" 
