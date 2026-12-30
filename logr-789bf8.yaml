@@ -7,7 +7,7 @@
 
 substitutions:
   device_sn: "WITTY NAS"
-  device_lc: "789bf8"
+  device_lc: 789bf8
   soc_type: "ESP8266"
   host16: 225
 
