@@ -8,9 +8,9 @@
 substitutions:
   device_fn: "Sofa Lamp"
   device_lc: 4a01bc
-  host16: 65
-  wifi_power_save_mode: LIGHT
+  wifi_mac: "A0:B7:65:4A:01:BC"
   wifi_output_power: 18dB
+  host16: 65
 
 packages:
   - !include boards/mini-r4.yaml
@@ -35,4 +35,4 @@ packages:
 # CPU Frequency: 160 MHz
 # Framework: ESP-IDF
 # ESP-IDF: 5.4.2
-# EFuse MAC: A0:B7:65:4A:01:BC
+# EFuse MAC: 
