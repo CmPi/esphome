@@ -91,48 +91,14 @@ packages:
 # https://www.aliexpress.com/item/1005009554059578.html
 #
 
-#
-# Scren 1,28 TF              PCM1502A
-#
-# BLK   Purple               XSMT Yellow
-# CS    Grey                 BCK  Blue
-# DC    Yellow               DIN  White
-# RES   White                LRCK Green
-# SDA   Blue                 
-# SCL   Green
-# VCC   Red
-# GND   Black
-#
-
-#        3V3
-#        3V3
-#        RST
-#          4 Blue
-#          5 White
-#          6 Green
-#          7 Yellow
-#         15
-#         16
-#         17
-#         18
-#          8
-#          3
-#         16
-#         5V  
-#        GND  Black
-#
-# 38 
-# 39
-
-
 #                                    ┌────────────────────────┐
 #                                    │GND                  3V3│
 #                                    │TX                   3V3│
 #                                    │RX                   RST│              ┌─────────────────┐
-#                                    │1                      4│─── Green ────│BCK              │
-#     Next touch button ─── White ──>│2                      5│─── Yellow ───│DIN     PCM1502A │
-#                                    │42                     6│─── Blue ─────│LRCK    DAC      │
-#                                    │41    YD-ESP-32-23     7│─── White ───>│XSMT             │
+#                                    │1                      4│─── Blue ─────│BCK              │
+#     Next touch button ─── White ──>│2                      5│─── White ────│DIN     PCM1502A │
+#                                    │42                     6│─── Green ────│LRCK    DAC      │
+#                                    │41    YD-ESP-32-23     7│─── Yellow ──>│XSMT             │
 #  ┌─────────────────┐               │40     2022-V1.3      15│              │3V3              │
 #  │ Radar         TX│─── Blue ─────>│39                    16│              │GND              │  
 #  │ LD2412        RX│<── Yellow ─── │38       V2356        17│              └─────────────────┘
