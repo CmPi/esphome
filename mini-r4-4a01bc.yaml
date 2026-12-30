@@ -11,7 +11,9 @@ substitutions:
   host16: 65
 
 packages:
-  - !include board/mini-r4.yaml
+  - !include boards/mini-r4.yaml
+  - !include app/switch.dual.yaml  
+  - !include app/lamp.yaml
 
 # ESPRESSIF TOOL
 
