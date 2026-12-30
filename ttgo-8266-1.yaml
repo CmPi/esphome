@@ -41,13 +41,5 @@ sensor:
 # Processor: ESP8266EX
 # revision: r0
 # Features: Wi-Fi, 160MHz
-# MAC: 
 # Flash: 4MB (GigaDevice GD25Q32)
 # USB bridge: Silicon Labs - CP2102(n) (0xEA60)
-#
-# Peripherals:
-#  - Screen: SSD1306 128x32
-#     I2C:
-#      - SDA: GPIO21
-#      - SCL: GPIO22
-
