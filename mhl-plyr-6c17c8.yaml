@@ -32,25 +32,25 @@ substitutions:
   cover_size: '120'
   disp_round: 'true'
   disp_rotation: 180           
-
-  # buttons
-  # pages and menus
-  menu_select_pin: GPIO15
-  menu_next_pin: GPIO16
   # I2S bus
   i2s_bclk_pin: GPIO4
   i2s_lrclk_pin: GPIO6
   # Audio OUT
   i2s_out_pin: GPIO5
   hw_mute_pin: GPIO7
-  #
-  bl_boot_delay: 1s
-
   # Radar
   uart_tx_pin: GPIO38
   uart_rx_pin: GPIO39
   uart_baud_rate: 115200
   uart_stop_bits: 1 
+
+  # buttons
+  # pages and menus
+  menu_select_pin: GPIO15
+  menu_next_pin: GPIO16
+  #
+  bl_boot_delay: 1s
+
   # WiFi
   app_version: "2.2026.364.1700"
 
