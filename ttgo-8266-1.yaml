@@ -10,6 +10,7 @@ substitutions:
   device_lc: "91c19c"
   soc_type: "ESP8266"
   # If static IP is used, set the following values:
+  wifi_mac: 68:c6:3a:91:c1:9c
   host16: 224
   old_host16: 159
 
@@ -37,12 +38,10 @@ sensor:
           - script.execute: report_ds18b20
 
 #
-# ESPConnect (v1.1.25) report
-#
 # Processor: ESP8266EX
 # revision: r0
 # Features: Wi-Fi, 160MHz
-# MAC: 68:c6:3a:91:c1:9c
+# MAC: 
 # Flash: 4MB (GigaDevice GD25Q32)
 # USB bridge: Silicon Labs - CP2102(n) (0xEA60)
 #
