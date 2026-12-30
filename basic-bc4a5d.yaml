@@ -8,7 +8,8 @@
 substitutions:
   device_fn: "Right Bedside Lamp"
   device_lc: bc4a5d
-  # network specifics to this device
+  
+  wifi_output_power: 20dB
   host16: 246
   app_version: "2.2026.364.1150" 
 
