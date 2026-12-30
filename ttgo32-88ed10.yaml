@@ -11,7 +11,7 @@ substitutions:
   disp_rotation: 90
   # If static IP is used, set the following values:
   host16: 221   
-  app_version: "2.2026.363.1945"
+  app_version: "2.2026.363.0200"
  
 packages:
   - !include board/ttgo-t-display-v1.1-16mb.yaml
