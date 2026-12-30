@@ -8,7 +8,7 @@
 substitutions:
   device_fn: "Eventail"
   device_lc: f785ce
-  # network specifics to this device
+  # specifics to this device
   wifi_mac: DC:4F:22:F7:85:CE
   host16: 244
 
