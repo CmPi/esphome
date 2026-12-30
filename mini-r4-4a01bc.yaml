@@ -6,6 +6,7 @@
 #
 
 substitutions:
+  soc_type: "ESP32"
   device_fn: "Sofa Lamp"
   device_lc: 4a01bc
   wifi_mac: "A0:B7:65:4A:01:BC"
