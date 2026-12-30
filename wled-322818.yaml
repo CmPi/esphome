@@ -13,12 +13,12 @@ substitutions:
   # board characteristics
   detected_flash_size: 4MB
   # If static IP is used, set the following values:
+  wifi_mac: 3c:61:05:32:28:18
   host16: 227
 
 # Processor: ESP32-D0WDQ6 (revision 1)
 # CPU Speed: 240 MHz
 # Revision: ECO1 (r1)
-# MAC: 3c:61:05:32:28:18
 # Flash: 4MB
 # Cores: Coeurs : 2 (Dual)
 # Features:  Wi-Fi, BT, 
