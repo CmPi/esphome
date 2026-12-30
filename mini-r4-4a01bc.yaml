@@ -11,9 +11,10 @@ substitutions:
   wifi_mac: "A0:B7:65:4A:01:BC"
   wifi_output_power: 18dB
   host16: 65
+  app_version: "2.2026.364.1245" 
 
 packages:
-  - !include boards/mini-r4.yaml
+  - !include board/mini-r4.yaml
   - !include app/switch.yaml  
   - !include app/lamp.yaml
 
