@@ -10,7 +10,9 @@ substitutions:
   device_lc: "aec8b1"
   # network specifics to this device
   host16: 245
+  app_version: "2.2026.364.1150" 
 
 packages:
   - !include board/sonoff-rf.yaml
   - !include app/switch.yaml
+  - !include app/lamp.yaml
