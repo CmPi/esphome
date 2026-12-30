@@ -76,8 +76,6 @@ packages:
 
 #
 # Processor: ESP32-S3 (QFN56) (revision v0.2)
-# Board: YD-ESP32-23 2022-V1.3 V2356
-# Revision: v0.2
 # MAC: 3c:dc:75:6c:17:c8
 # Flash: 16MB (Atmel / Adesto / Dialog (0x68))
 # USB1 (left): 
