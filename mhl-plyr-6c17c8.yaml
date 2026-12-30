@@ -44,6 +44,14 @@ substitutions:
   hw_mute_pin: GPIO7
   #
   bl_boot_delay: 1s
+
+  # Radar
+  uart_tx_pin: GPIO38
+  uart_rx_pin: GPIO39
+  uart_baud_rate: 115200
+  uart_stop_bits: 1 
+
+
   wifi_boot_delay: 1s
   app_version: "2.2026.363.0200"
 
@@ -65,6 +73,10 @@ packages:
   - !include packages/i2s.speaker.yaml
   - !include packages/hw.output.mute.yaml    # mute/unmute acordingly with sendspin player notifications
   - !include packages/sendspin.player.yaml   #   
+
+  # Radar
+  - !include packages/uart.yaml   #   
+
 
 #
 # ESPConnect (v1.1.25) report
@@ -122,3 +134,6 @@ packages:
 #         14  Green
 #         5V  
 #        GND  Black
+#
+# 38 
+# 39
