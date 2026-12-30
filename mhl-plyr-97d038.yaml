@@ -9,7 +9,7 @@
 substitutions:
   device_type: "mhl-plyr"
   device_fn: "Music Player (desk)"
-  device_lc: "97d038"
+  device_lc: 97d038
   # WiFi
   host16: 241
   wifi_output_power: 15dB
