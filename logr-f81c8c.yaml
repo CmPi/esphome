@@ -7,7 +7,7 @@
 
 substitutions:
   device_sn: "BLE and CO2"
-  device_lc: "f81c8c"
+  device_lc: f81c8c
   # I2C (SCD40)
   i2c_scl: GPIO22
   i2c_sda: GPIO23
