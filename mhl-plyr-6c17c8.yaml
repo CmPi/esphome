@@ -76,6 +76,7 @@ packages:
 
   # Radar
   - !include packages/uart.yaml   #   
+  - !include packages/uart.ld2412.yaml   #   
 
 
 #
