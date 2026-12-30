@@ -14,6 +14,7 @@ substitutions:
   host16: 219
   wifi_output_power: 20dB
   wifi_power_save_mode: NONE
+  wifi_boot_delay: 1s
   # SPI bus - specific to this board
   spi_clk_pin: GPIO14
   spi_mosi_pin: GPIO13
@@ -50,9 +51,7 @@ substitutions:
   uart_rx_pin: GPIO39
   uart_baud_rate: 115200
   uart_stop_bits: 1 
-
-
-  wifi_boot_delay: 1s
+  # WiFi
   app_version: "2.2026.364.1700"
 
 packages:
