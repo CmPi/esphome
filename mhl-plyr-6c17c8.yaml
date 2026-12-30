@@ -9,7 +9,7 @@
 substitutions:
   device_type: "mhl-plyr"
   device_fn: "Music Player (bedroom)"
-  device_lc: "6c17c8"
+  device_lc: 6c17c8
   # WiFi
   host16: 219
   wifi_output_power: 20dB
@@ -28,10 +28,10 @@ substitutions:
     number: GPIO9           # pin controlling the backlight
   real_width: '240'
   real_height: '240'    
-  disp_rotation: 180           
   disp_invert_colors: true           
   cover_size: '120'
   disp_round: 'true'
+  disp_rotation: 180           
 
   # buttons
   # pages and menus
