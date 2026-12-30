@@ -9,6 +9,7 @@ substitutions:
   device_fn: "Out of order"
   device_lc: 1dc824
   # network specifics to this device
+  wifi_mac: 60:01:94:1d:c8:24 
   host16: 30
 
 packages:
@@ -21,7 +22,4 @@ packages:
 # Processor: ESP8266EX
 # Features: Wi-Fi, 160MHz
 # Crystal is 26MHz
-# MAC: 60:01:94:1d:c8:24
 # Flash: 1MB
-
-# COM7 ?
