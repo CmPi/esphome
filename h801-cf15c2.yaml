@@ -7,13 +7,11 @@
 
 substitutions:
   device_sn: "VERT"
-  device_lc: "cf15c2"
+  device_lc: cf15c2
   # If static IP is used, set the following values:
+  wifi_mac: 98:F4:AB:CF:15:C2
   host16: 243
     
 packages:
   - !include board/h801.yaml
   - !include app/rgb-ww-cw.yaml
-
-
-# MAC: 98:F4:AB:CF:15:C2
