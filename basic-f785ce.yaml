@@ -15,4 +15,4 @@ substitutions:
 packages:
   - !include board/sonoff-basic-r1.yaml
   - !include app/switch.yaml
-# - !include app/lamp.yaml
+  - !include app/lamp.yaml
