@@ -14,6 +14,7 @@ substitutions:
   app_version: "2.2026.364.1200" 
 
 packages:
- - !include board/sonoff-th.yaml            
- - !include app/switch.yaml
- - !include sensors/one_wire.dallas.yaml
+  - !include board/sonoff-th.yaml            
+  - !include app/switch.yaml
+  - !include app/lamp.yaml
+  - !include sensors/one_wire.dallas.yaml
