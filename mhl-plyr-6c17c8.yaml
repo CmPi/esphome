@@ -77,7 +77,8 @@ packages:
   # Radar
   - !include packages/uart.yaml   #   
   - !include sensors/uart.ld2412.yaml   #   
-
+  # === Debug 
+  - !include packages/logger.debug.yaml
 
 #
 # ESPConnect (v1.1.25) report
