@@ -31,6 +31,7 @@ substitutions:
   disp_invert_colors: true           
   cover_size: '120'
   disp_round: 'true'
+  
   # I2S bus
   i2s_bclk_pin: GPIO4
   i2s_lrclk_pin: GPIO6
