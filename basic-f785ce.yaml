@@ -8,8 +8,8 @@
 substitutions:
   device_fn: "Paper Fan Lamps"
   device_lc: f785ce
-  # specifics to this device
   wifi_mac: DC:4F:22:F7:85:CE
+  wifi_output_power: 16dB
   host16: 244
   app_version: "2.2026.364.1150" 
 
