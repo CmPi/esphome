@@ -7,7 +7,7 @@
 
 substitutions:
   device_sn: "BLE"
-  device_lc: "f818b0"
+  device_lc: f818b0
   # If static IP is used, set the following values:
   host16: 230
 
@@ -19,8 +19,6 @@ packages:
   # as many as needed additional featured packages
   - !include sensors/ble.presence.yaml    
 
-#
-# ESPConnect (v1.1.25) report
 #
 # Processor: ESP32-D0WDQ6 -  (revision 1)
 # Revision: ECO1 (r1)
