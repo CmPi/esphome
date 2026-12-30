@@ -26,12 +26,13 @@ substitutions:
   disp_bl_supported: 'true'    # Backlight capacity
   disp_bl_pin: 
     number: GPIO9           # pin controlling the backlight
+  bl_boot_delay: 1s
   real_width: '240'
   real_height: '240'    
   disp_invert_colors: true           
   cover_size: '120'
   disp_round: 'true'
-  
+
   # I2S bus
   i2s_bclk_pin: GPIO4
   i2s_lrclk_pin: GPIO6
@@ -43,11 +44,11 @@ substitutions:
   uart_rx_pin: GPIO39
   uart_baud_rate: 256000
   uart_stop_bits: 1  
-  # other
-  bl_boot_delay: 1s
-  app_version: "2.2026.363.0200"
+  # (touch) buttons
   menu_select_pin: GPIO02
   menu_next_pin: GPIO8
+  # other
+  app_version: "2.2026.363.0200"
 
 packages:
   # one board required (flash size, RGB led pins)
