@@ -26,6 +26,7 @@ substitutions:
   disp_bl_supported: 'true'    # Backlight capacity
   disp_bl_pin: 
     number: GPIO9           # pin controlling the backlight
+  bl_boot_delay: 1s
   real_width: '240'
   real_height: '240'    
   disp_invert_colors: true           
@@ -43,15 +44,10 @@ substitutions:
   uart_rx_pin: GPIO39
   uart_baud_rate: 115200
   uart_stop_bits: 1 
-
   # buttons
-  # pages and menus
-  menu_select_pin: GPIO15
-  menu_next_pin: GPIO16
+  menu_select_pin: GPIO02
+  menu_next_pin: GPIO8
   #
-  bl_boot_delay: 1s
-
-  # WiFi
   app_version: "2.2026.364.1700"
 
 packages:
