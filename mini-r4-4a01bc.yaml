@@ -6,13 +6,13 @@
 #
 
 substitutions:
-  device_fn: "Sofa MINI R4"
+  device_fn: "Sofa Lamp"
   device_lc: 4a01bc
   host16: 65
 
 packages:
   - !include boards/mini-r4.yaml
-  - !include app/switch.dual.yaml  
+  - !include app/switch.yaml  
   - !include app/lamp.yaml
 
 # ESPRESSIF TOOL
