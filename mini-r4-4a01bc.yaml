@@ -9,6 +9,8 @@ substitutions:
   device_fn: "Sofa Lamp"
   device_lc: 4a01bc
   host16: 65
+  wifi_power_save_mode: LIGHT
+  wifi_output_power: 18dB
 
 packages:
   - !include boards/mini-r4.yaml
