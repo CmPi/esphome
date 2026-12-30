@@ -45,7 +45,7 @@ substitutions:
   #
   bl_boot_delay: 1s
   wifi_boot_delay: 1s
-  app_version: "2.2026.362.2350"
+  app_version: "2.2026.363.0200"
 
 packages:
   # one board required (flash size, RGB led pins)
