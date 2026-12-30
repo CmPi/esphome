@@ -10,10 +10,11 @@ substitutions:
   device_type: "mhl-plyr"
   device_fn: "Music Player (desk)"
   device_lc: "97d038"
-  # If static IP is used, set the following values:
+  # WiFi
   host16: 241
-  wifi_output_power: 16dB
+  wifi_output_power: 15dB
   wifi_power_save_mode: LIGHT
+  wifi_boot_delay: 1s
   # SPI bus - specific to this board
   spi_clk_pin: GPIO14
   spi_mosi_pin: GPIO13
