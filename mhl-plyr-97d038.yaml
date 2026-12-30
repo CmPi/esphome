@@ -23,7 +23,8 @@ substitutions:
   disp_cs_pin: GPIO10
   disp_bw_only: false          # Not a B&W but a color screen
   disp_bl_supported: 'true'    # Backlight capacity
-  disp_bl_pin: GPIO9           # pin controlling the backlight
+  disp_bl_pin: 
+    number: GPIO9           # pin controlling the backlight
   real_width: '240'
   real_height: '240'    
   disp_invert_colors: true           
