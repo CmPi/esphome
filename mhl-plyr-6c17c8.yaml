@@ -71,6 +71,7 @@ packages:
   # Radar
   - !include packages/uart.yaml   #   
   - !include sensors/uart.ld2412.yaml   #   
+  - !include sensors/uart.ld2412.config.yaml   #   
   # === Debug 
   - !include packages/logger.debug.yaml
 
