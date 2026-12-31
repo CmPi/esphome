@@ -5,10 +5,6 @@
 #
 
 globals:
-  # displayed page number
-  - id: g_page
-    type: int
-    initial_value: '0'
   # selected option inside the page  
   - id: g_option
     type: int
@@ -17,20 +13,17 @@ globals:
   - id: in_menu
     type: bool
     initial_value: 'false'
-  # indicates if the back light may be controlled for this display
-  - id: g_bl
-    type: bool
-    initial_value: '${bl_supported}'
-  # backlight staus (when controllable) - is it switched on ?
-  - id: bl_on
-    type: bool
-    initial_value: 'true'
-    restore_value: false    
-  # Track last user interaction
-  - id: last_interaction
-    type: unsigned long
-    initial_value: '0'
-    restore_value: false  
+  # # indicates if the back light may be controlled for this display
+  # - id: g_bl
+  #   type: bool
+  #   initial_value: '${disp_bl_supported}'
+
+  # # backlight staus (when controllable) - is it switched on ?
+  # - id: bl_on
+  #   type: bool
+  #   initial_value: 'true'
+  #   restore_value: false    
+
   - id: log_mode  # NEW: for About page log/info toggle
     type: bool
     initial_value: 'false'
@@ -43,13 +36,7 @@ globals:
     initial_value: ${real_height}
 
 script:
-  - id: turn_on_backlight
-    then: 
-    - lambda: ""
-  - id: turn_off_backlight
-    then: 
-    - lambda: ""
-  - id: refresh_screen
+  - id: !extend refresh_screen
     mode: restart
     then:
       - component.update: d_main    

@@ -13,20 +13,41 @@ substitutions:
   # status LED GPIO (required by package/status_led.yaml)
   status_led_pin: GPIO11 
   # display
-  bw_only: false
-  bl_supported: 'false'
+  disp_bw_only: false
+  disp_bl_supported: 'false'
   real_width: '128'
   real_height: '128'  
   cover_size: '64'                      
   # the very bottom rows are not visible on this screen
   np_bar_margin: "2"
   # pages and menus
-  bs_select_pin: 
+  menu_select_pin: 
     number: GPIO09
     mode: INPUT_PULLUP
     inverted: true
     ignore_strapping_warning: true
-  bs_next_pin: GPIO10
+  menu_next_pin: 
+    number: GPIO10
+    mode: INPUT_PULLUP
+    inverted: true
+  # SPI Bus
+  spi_clk_pin: GPIO03
+  spi_mosi_pin: GPIO04
+  # Screen
+  disp_cs_pin:
+    number: GPIO2
+    ignore_strapping_warning: true
+  disp_dc_pin: GPIO0
+  disp_reset_pin: GPIO05
   # Board file version tracking
-  board_cfg_version: "1.2026.355.0"
+  board_cfg_version: "1.2026.362.0"
 
+# IO8  - BUTTON TOP RIGHT
+# IO9  - BUTTON BOTTOM LEFT
+# IO10 - BUTTON BOTTOM RIGHT
+# IO11 - RED LED
+# IO
+# IO18 - USB
+# IO19 - USB
+# IO20 - RXD
+# IO21 - TXD

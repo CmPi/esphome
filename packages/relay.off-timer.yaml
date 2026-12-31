@@ -1,10 +1,10 @@
 #
 # @file packages/relay.off-timer.yaml
-# @brief Auto-off countdown for app/sonoff-switch.yaml
+# @brief Auto-off countdown for app/switch.yaml
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-11-21
 #
-# Needs: app/sonoff-switch.yaml (cmd_turn_off_action_requested,
+# Needs: app/switch.yaml (cmd_turn_off_action_requested,
 #        cmd_on_relay_off)
 #
 # The auto_off script takes a duration in seconds. When it reaches 0,

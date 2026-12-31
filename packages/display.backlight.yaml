@@ -1,54 +1,58 @@
 #
 # @file packages/display.backlight.yaml
-# @brief Functions required to control display back light
+# @brief Functions required to control an optionnal display backlight
 # @author CmPi <github.com/CmPi>
 #
+
+# Optional overrides, the defaults keep the previous behaviour
+substitutions:
+  bl_boot_delay: 0s
+  bl_restore_mode: ALWAYS_ON
 
 esphome:
   build_flags:
     - -DUSE_BACKLIGHT    
-  on_boot:
-    - priority: -100
-      then:
-        # Start backlight monitoring
-        - lambda: |-
-            id(last_interaction) = millis();
-        - if:
-            condition:
-              lambda: 'return id(g_bl);'
-            then:
-              - script.execute:
-                  id: turn_on_backlight
 
 globals:
   # backlight brightness level (0-100)
   - id: bl_brightness  
     type: int
-    initial_value: '80'
+    initial_value: '75'
     restore_value: false
 
 output:
-  # ===== ADD OUTPUT FOR BACKLIGHT WITH PWM =====
-  # For TTGO-32 with backlight pin 4:
-  - platform: ledc
-    pin: GPIO4
-    id: o_bl
+  - id: o_disp_bl
+    platform: ledc
+    pin: ${disp_bl_pin}
     frequency: 1000
     inverted: false
 
 light:
   # Create a light component for easy brightness control
-  - id: l_bl
+  - id: l_disp_bl
     platform: monochromatic
-    output: o_bl
+    output: o_disp_bl
     name: "Display Backlight"
-    restore_mode: ALWAYS_ON
+    restore_mode: ${bl_restore_mode}
     default_transition_length: 300ms
     internal: true
 
 script:
-  # NEW: Turn on backlight with PWM
-  - id: !extend turn_on_backlight
+  - id: !extend cmd_on_esphome_boot
+    then:
+      - delay: ${bl_boot_delay}
+      # Start backlight monitoring
+      - lambda: |-
+          id(last_interaction) = millis();
+      - if:
+          condition:
+            lambda: 'return id(g_bl);'
+          then:
+            - script.execute:
+                id: cmd_turn_on_backlight
+
+  # Turn on backlight with PWM
+  - id: !extend cmd_turn_on_backlight
     mode: restart
     then:
       - if:
@@ -56,7 +60,7 @@ script:
             lambda: 'return id(g_bl);'  # Only if backlight supported
           then:
             - light.turn_on:
-                id: l_bl
+                id: l_disp_bl
                 brightness: !lambda 'return id(bl_brightness) / 100.0;'
             - globals.set:
                 id: bl_on
@@ -64,8 +68,8 @@ script:
             - globals.set:
                 id: last_interaction
                 value: !lambda 'return millis();'
-  # NEW: Turn off backlight with smooth fade
-  - id: !extend turn_off_backlight
+  # Turn off backlight with smooth fade
+  - id: !extend cmd_turn_off_backlight
     mode: single
     then:
       - if:
@@ -73,16 +77,16 @@ script:
             lambda: 'return id(g_bl);'  # Only if backlight supported
           then:
             - light.turn_off:
-                id: l_bl
+                id: l_disp_bl
             - globals.set:
                 id: bl_on
                 value: 'false'                
             - globals.set:
                 id: g_page
                 value: '0'                
-            - globals.set:
-                id: g_option
-                value: '-1'                
+             #- globals.set:
+             #   id: g_option
+             #   value: '-1'                
   # NEW: Increase backlight brightness
   - id: brightness_up
     mode: single
@@ -90,7 +94,7 @@ script:
       - lambda: |-
           if (id(g_bl) && id(bl_on)) {
             id(bl_brightness) = min(100, id(bl_brightness) + 10);
-            auto call = id(l_bl).turn_on();
+            auto call = id(l_disp_bl).turn_on();
             call.set_brightness(id(bl_brightness) / 100.0);
             call.perform();
             id(last_interaction) = millis();
@@ -102,7 +106,7 @@ script:
       - lambda: |-
           if (id(g_bl) && id(bl_on)) {
             id(bl_brightness) = max(10, id(bl_brightness) - 10);
-            auto call = id(l_bl).turn_on();
+            auto call = id(l_disp_bl).turn_on();
             call.set_brightness(id(bl_brightness) / 100.0);
             call.perform();
             id(last_interaction) = millis();
@@ -122,15 +126,27 @@ script:
                   unsigned long idle_time = now - id(last_interaction);
                   // Turn off after 60 seconds (60000 ms)
                   if (idle_time > 60000) {
-                    id(turn_off_backlight).execute();
+                    id(cmd_turn_off_backlight).execute();
                     // Return to home page
                     id(g_page) = 0;
-                    id(in_menu) = false;
-                    id(g_option) = -1;
-                    id(log_mode) = false;
+                    // id(g_option) = -1;
                     id(refresh_screen).execute();
                   }
                 }         
+  - id: !extend cmd_on_work_start
+    then:
+      - script.execute: cmd_turn_on_backlight
+  # When OTA begins, turn on the backlight with low level functions (light/output no mre available)      
+  - id: !extend cmd_on_ota_begin
+    then:
+      - lambda: |-
+          const int iBlPin = atoi("${disp_bl_pin.get('number', 'GPIO0') if disp_bl_pin is mapping else disp_bl_pin}" + 4);
+          if (iBlPin < 0 || iBlPin >= (int) GPIO_NUM_MAX) return;
+          const gpio_num_t BL_PIN = (gpio_num_t) iBlPin;
+          const bool inverted = ${'true' if disp_bl_pin.get('inverted', false) else 'false' if disp_bl_pin is mapping else 'false'};
+          gpio_set_direction(BL_PIN, GPIO_MODE_OUTPUT);
+          gpio_set_level(BL_PIN, inverted ? 0 : 1);
+          id(bl_on) = true;
 
 interval:
   - interval: 1s
@@ -140,11 +156,9 @@ interval:
             unsigned long now = millis();
             unsigned long idle_time = now - id(last_interaction);
             if (idle_time > 300000) {
-              id(turn_off_backlight).execute();
+              id(cmd_turn_off_backlight).execute();
               id(g_page) = 0;
-              id(in_menu) = false;
-              id(g_option) = -1;
-              id(log_mode) = false;
+              // id(g_option) = -1;
               id(refresh_screen).execute();
             }
           }
@@ -154,5 +168,4 @@ button:
     name: "Switch ON backlight"
     id: b_turn_on_backlight
     on_press:
-      - script.execute: turn_on_backlight                 
-
+      - script.execute: cmd_turn_on_backlight

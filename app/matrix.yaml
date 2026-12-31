@@ -1,0 +1,944 @@
+#
+# @file app/matrix.yaml
+# @brief Device configuration for Mini TV
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-31
+#
+
+substitutions:
+  device_fn: "${device_sn} LED Matrix"
+  device_type: "lmx"
+  host_name: "${device_type}-${device_sn}-${device_lc}"
+  # version
+  app_version: "1.2026.365.2123"
+
+packages:
+  - !include ../packages/core.off.yaml
+  - !include ../packages/esphome.esp32.yaml
+  - !include ../packages/wifi-mdns.yaml
+  - !include ../packages/api-ota.yaml
+  - !include ../packages/min-info.yaml
+  - !include ../packages/webe.yaml
+
+globals:
+  - id: g_previous_effect
+    type: std::string
+    restore_value: false
+    initial_value: '"Off"'
+  - id: g_message_override
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: g_override_text
+    type: std::string
+    restore_value: false
+    initial_value: '""'
+  # Countdown effet globals
+  - id: g_countdown_active
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: g_countdown_remaining_s
+    type: int
+    restore_value: false
+    initial_value: '0'
+  - id: g_countdown_last_tick_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: g_countdown_source
+    type: std::string
+    restore_value: false
+    initial_value: '""'
+  - id: g_countdown_zero_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  # Messages
+  - id: g_msg_level
+    type: int
+    restore_value: false
+    initial_value: '0'
+  - id: g_msg_color
+    type: std::string
+    restore_value: false
+    initial_value: '""'
+  - id: g_msg_start_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  # Progress value set by the API (-1 = use "Matrix Text")
+  - id: g_progress
+    type: float
+    restore_value: false
+    initial_value: '-1.0'
+
+time:
+  - platform: homeassistant
+    id: ha_time
+
+text:
+  - platform: template
+    name: "Matrix Text"
+    id: matrix_text
+    optimistic: true
+    restore_value: true
+    initial_value: "Hello"
+    min_length: 1
+    max_length: 100
+    mode: text
+  # "" = default colour of each effect, a name (red, cyan...) or #RRGGBB
+  - platform: template
+    name: "Matrix Color"
+    id: matrix_color
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    min_length: 0
+    max_length: 10
+    mode: text
+
+font:
+  - file: "fonts/spleen-5x8.bdf"
+    id: matrix_font
+    glyphsets: [GF_Latin_Core]
+    ignore_missing_glyphs: true
+
+image:
+  - platform: file
+    defaults:
+      type: RGB
+      transparency: opaque
+    files:
+      - id: logo_cmpi
+        file: "images/cmpi-16x8.png"
+      - id: emoji_smile
+        file: "images/emoji-smile-16x8.png"
+      - id: emoji_crying
+        file: "images/emoji-crying-16x8.png"
+      - id: emoji_tongue
+        file: "images/emoji-tongue-16x8.png"
+      - id: logo_r2d2
+        file: "images/r2d2-16x8.png"
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: led_matrix_light
+    channel_colors: GRB
+    pin: ${matrix_pin}
+    num_leds: ${matrix_num_leds}
+    chipset: ws2812
+    name: None
+    internal: true
+    initial_state:
+      state: OFF
+      brightness: 10%
+    restore_mode: ALWAYS_OFF
+    gamma_correct: 1.0
+
+select:
+  - platform: template
+    name: "Matrix Effect"
+    id: matrix_effect
+    optimistic: true
+    restore_value: false
+    initial_option: "Off"
+    options:
+      - "Off"
+      - "Vertical Red Line"
+      - "Matrix Rain"
+      - "Time"
+      - "Text"
+      - "Bitmap"
+      - "Warning"
+      - "Music"
+      - "Countdown"
+      - "Progress"
+      - "New Year"
+      - "Fireworks"
+      - "Bastille Day"
+    set_action:
+      then:
+        - if:
+            condition:
+              lambda: 'return x == "Off";'
+            then:
+              - light.turn_off:
+                  id: led_matrix_light
+                  transition_length: 0s
+            else:
+              - if:
+                  condition:
+                    light.is_off: led_matrix_light
+                  then:
+                    - light.control:
+                        id: led_matrix_light
+                        state: false
+                        brightness: !lambda |-
+                          return id(matrix_brightness).state / 100.0f;
+                        transition_length: 0s
+
+                    - delay: 100ms
+
+                    - light.turn_on:
+                        id: led_matrix_light
+                        brightness: !lambda |-
+                          return id(matrix_brightness).state / 100.0f;
+                        transition_length: 0s
+  - platform: template
+    name: "Matrix Bitmap"
+    id: matrix_bitmap
+    optimistic: true
+    restore_value: false
+    initial_option: "Smile"
+    options:
+      - "CmPi"
+      - "Smile"
+      - "Crying"
+      - "Tongue"
+      - "R2D2"
+    set_action:
+      then:
+        - select.set:
+            id: matrix_effect
+            option: "Bitmap"
+
+display:
+  - platform: addressable_light
+    id: d_main
+    addressable_light_id: led_matrix_light
+    width: 16
+    height: 8
+    update_interval: 50ms
+    auto_clear_enabled: true
+    pixel_mapper: |-
+      int matrix = x / 8;
+      int local_x = x % 8;
+      return (matrix * 64) + (y * 8) + local_x;
+    lambda: |-
+      it.fill(Color::BLACK);
+      bool ota_mode = (id(g_ota_pb) >= 0.0f);
+      std::string effect;
+
+      if (ota_mode) {
+        effect = "Progress";
+      } else {
+        if (!id(matrix_effect).has_state()) {
+          return;
+        }
+        auto opt = id(matrix_effect).current_option();
+        if (opt.empty()) {
+          return;
+        }
+        effect = opt.c_str();
+        if (effect == "Off") {
+          return;
+        }
+        if (!id(led_matrix_light).remote_values.is_on()) {
+          return;
+        }
+      }
+      static int scroll_x = 16;
+      static std::string previous_effect = "";
+      static std::string previous_text = "";
+
+      // Reset scrolling when switching effects
+      if (effect != previous_effect) {
+        scroll_x = 16;
+        previous_effect = effect;
+      }
+
+      // ------------------------------------
+      // Colour: "" = default, a name, or #RRGGBB
+      // ------------------------------------
+      auto parse_color = [](const std::string &s, Color fallback) -> Color {
+        struct Named { const char *name; uint32_t rgb; };
+        static const Named named[] = {
+          {"red", 0xFF0000}, {"green", 0x00FF00}, {"blue", 0x0050FF},
+          {"yellow", 0xFFDC00}, {"orange", 0xFF6400}, {"cyan", 0x00FFFF},
+          {"magenta", 0xFF00FF}, {"purple", 0x8000FF}, {"pink", 0xFF3C78},
+          {"white", 0xC8C8C8}
+        };
+        uint32_t rgb = 0;
+        bool found = false;
+        if (s.size() == 7 && s[0] == '#') {
+          char *end = nullptr;
+          rgb = strtoul(s.c_str() + 1, &end, 16);
+          found = (*end == '\0');
+        } else {
+          for (const auto &n : named) {
+            if (strcasecmp(s.c_str(), n.name) == 0) {
+              rgb = n.rgb;
+              found = true;
+            }
+          }
+        }
+        if (!found) return fallback;
+        return Color((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
+      };
+
+      auto shade = [](Color c, int f) -> Color {
+        return Color((c.r * f) / 255, (c.g * f) / 255, (c.b * f) / 255);
+      };
+
+      const std::string user_color = id(matrix_color).state;
+
+      // ------------------------------------
+      // Shared 3x5 digits (Time, Countdown, New Year)
+      // ------------------------------------
+      static const uint8_t digits3x5[10][5] = {
+        {0b111, 0b101, 0b101, 0b101, 0b111},  // 0
+        {0b010, 0b110, 0b010, 0b010, 0b111},  // 1
+        {0b110, 0b001, 0b010, 0b100, 0b111},  // 2
+        {0b110, 0b001, 0b010, 0b001, 0b110},  // 3
+        {0b001, 0b011, 0b101, 0b111, 0b001},  // 4
+        {0b111, 0b100, 0b110, 0b001, 0b110},  // 5
+        {0b111, 0b100, 0b111, 0b101, 0b111},  // 6
+        {0b111, 0b001, 0b010, 0b100, 0b100},  // 7
+        {0b111, 0b101, 0b111, 0b101, 0b111},  // 8
+        {0b111, 0b101, 0b111, 0b001, 0b111},  // 9
+      };
+
+      auto draw_glyph = [&](int x, int y, char ch, Color c) {
+        if (ch < '0' || ch > '9') return;
+        for (int row = 0; row < 5; row++) {
+          uint8_t bits = digits3x5[ch - '0'][row];
+          for (int col = 0; col < 3; col++) {
+            if (bits & (1 << (2 - col))) {
+              it.draw_pixel_at(x + col, y + row, c);
+            }
+          }
+        }
+      };
+
+      // Two 2-digit groups: AA BB (x = 0..6 and 9..15)
+      auto draw_pairs = [&](int a, int b, Color c) {
+        draw_glyph(0,  1, '0' + (a / 10), c);
+        draw_glyph(4,  1, '0' + (a % 10), c);
+        draw_glyph(9,  1, '0' + (b / 10), c);
+        draw_glyph(13, 1, '0' + (b % 10), c);
+      };
+
+      // "--:--" shown while the time is not yet known
+      auto draw_no_time = [&](Color c) {
+        for (int x : {0, 4, 9, 13}) {
+          it.horizontal_line(x, 3, 3, c);
+        }
+        it.draw_pixel_at(7, 2, c);
+        it.draw_pixel_at(7, 4, c);
+      };
+
+      // Two shells: a rocket rises, then bursts in 8 directions and fades
+      auto draw_fireworks = [&](const Color *palette, int count) {
+        static const int8_t dirs[8][2] = {
+          {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1}
+        };
+        for (int s = 0; s < 2; s++) {
+          uint32_t t = millis() + s * 700;
+          uint32_t n = t / 1400 * 2 + s;
+          int age = t % 1400;
+          int cx = 2 + (n * 7) % 12;
+          int cy = 2 + (n * 3) % 3;
+          Color c = palette[n % count];
+          if (age < 400) {
+            int y = 7 - (7 - cy) * age / 400;
+            it.draw_pixel_at(cx, y, Color(120, 90, 40));
+          } else {
+            int r = 1 + (age - 400) / 340;       // 1..3
+            int f = 255 - (age - 400) * 220 / 1000;  // fade out
+            Color faded((c.r * f) / 255, (c.g * f) / 255, (c.b * f) / 255);
+            for (auto &d : dirs) {
+              it.draw_pixel_at(cx + d[0] * r, cy + d[1] * r, faded);
+            }
+          }
+        }
+      };
+
+      static const Color party_colors[4] = {
+        Color(255, 40, 40), Color(40, 255, 80), Color(80, 120, 255), Color(255, 180, 0)
+      };
+
+      // ------------------------------------
+      // Effect 1: Vertical Red Line
+      // ------------------------------------
+      if (effect == "Vertical Red Line") {
+        static int offset = 0;
+        for (int y = 0; y < 8; y++) {
+          it.draw_pixel_at(offset, y, parse_color(user_color, Color(255, 0, 0)));
+        }
+
+        offset = (offset + 1) % 16;
+      }
+
+      // ------------------------------------
+      // Effect 2: Matrix Rain
+      // ------------------------------------
+      else if (effect == "Matrix Rain") {
+        static int rain_y[16] = {
+          -1, -4, -2, -6, -3, -8, -1, -5,
+          -7, -2, -4, -1, -6, -3, -5, -8
+        };
+        Color rain_col = parse_color(user_color, Color(0, 255, 0));
+        for (int x = 0; x < 16; x++) {
+          for (int trail = 0; trail < 3; trail++) {
+            int y = rain_y[x] - trail;
+
+            if (y >= 0 && y < 8) {
+              it.draw_pixel_at(x, y, shade(rain_col, 255 - trail * 90));
+            }
+          }
+
+          if (random_uint32() % 3 != 0) {
+            rain_y[x]++;
+          }
+
+          if (rain_y[x] > 10) {
+            rain_y[x] = -(int)(random_uint32() % 8);
+          }
+        }
+      }
+
+      // ------------------------------------
+      // Effect 3: Time (static HH:MM + seconds bar)
+      // ------------------------------------
+      else if (effect == "Time") {
+        auto now = id(ha_time).now();
+        Color c = parse_color(user_color, Color(0, 255, 255));
+
+        if (now.is_valid()) {
+          draw_pairs(now.hour, now.minute, c);
+          if (now.second % 2 == 0) {
+            it.draw_pixel_at(7, 2, c);
+            it.draw_pixel_at(7, 4, c);
+          }
+          it.horizontal_line(0, 7, now.second * 16 / 59, shade(c, 60));
+        } else {
+          draw_no_time(c);
+        }
+      }
+
+      // ------------------------------------
+      // Effect 4: Text
+      // ------------------------------------
+      else if (effect == "Text") {
+        std::string message = id(g_message_override)
+                                ? id(g_override_text)
+                                : id(matrix_text).state;
+
+        // 0 = normal, 1 = info, 2 = warning, 3 = alert (timed messages only)
+        int level = id(g_message_override) ? id(g_msg_level) : 0;
+        static uint32_t last_start_ms = 0;
+
+        if (message != previous_text || id(g_msg_start_ms) != last_start_ms) {
+          scroll_x = 16;
+          previous_text = message;
+          last_start_ms = id(g_msg_start_ms);
+        }
+
+        // Alert: two red flashes before the text scrolls
+        uint32_t since = millis() - id(g_msg_start_ms);
+        if (level == 3 && since < 1200) {
+          if ((since / 300) % 2 == 0) {
+            it.fill(Color(255, 0, 0));
+          }
+          return;
+        }
+
+        Color level_col = level == 1 ? Color(0, 160, 255)
+                        : level == 2 ? Color(255, 80, 0)
+                        : level == 3 ? Color(255, 0, 0)
+                                     : Color(255, 180, 0);
+        // A timed message has its own colour, a permanent one uses "Matrix Color"
+        Color text_col = parse_color(
+          id(g_message_override) ? id(g_msg_color) : user_color, level_col);
+
+        int text_width = 0;
+        int x_offset, baseline, height;
+
+        it.get_text_bounds(
+          0, 0, message.c_str(), id(matrix_font),
+          TextAlign::TOP_LEFT,
+          &x_offset, &baseline, &text_width, &height
+        );
+
+        // Short text is centred, long text scrolls
+        bool fits = text_width <= 16;
+        it.print(
+          fits ? (16 - text_width) / 2 : scroll_x, 0,
+          id(matrix_font),
+          text_col,
+          TextAlign::TOP_LEFT,
+          message.c_str()
+        );
+
+        if (!fits) {
+          scroll_x--;
+          if (scroll_x < -text_width) {
+            scroll_x = 16;
+          }
+        }
+      }
+
+      // ------------------------------------
+      // Effect 5: Bitmap
+      // ------------------------------------
+      else if (effect == "Bitmap") {
+        const auto bitmap = id(matrix_bitmap).current_option();
+
+        if (bitmap == "CmPi") {
+          it.image(0, 0, id(logo_cmpi));
+        }
+        else if (bitmap == "Smile") {
+          it.image(0, 0, id(emoji_smile));
+        }
+        else if (bitmap == "Crying") {
+          it.image(0, 0, id(emoji_crying));
+        }
+        else if (bitmap == "Tongue") {
+          it.image(0, 0, id(emoji_tongue));
+        }
+        else if (bitmap == "R2D2") {
+          it.image(0, 0, id(logo_r2d2));
+        }
+      }
+
+      // ------------------------------------
+      // Effect 6: Warning (Red / Blue strobe)
+      // ------------------------------------
+      else if (effect == "Warning") {
+        uint32_t phase = (millis() / 110) % 4;
+        if (phase == 0 || phase == 1) {
+          for (int x = 0; x < 8; x++) {
+            for (int y = 0; y < 8; y++) {
+              it.draw_pixel_at(x, y, Color(255, 0, 0));
+            }
+          }
+        } else {
+          for (int x = 8; x < 16; x++) {
+            for (int y = 0; y < 8; y++) {
+              it.draw_pixel_at(x, y, Color(0, 80, 255));
+            }
+          }
+        }
+      }
+
+       // ------------------------------------
+      // Effect 7: Music (Fake sine wave)
+      // ------------------------------------
+      else if (effect == "Music") {
+        static float wave_phase = 0.0f;
+        float t = millis() / 1000.0f;
+        float freq = 0.45f + 0.35f * sinf(t * 0.9f);
+        wave_phase -= 0.28f;
+
+        for (int x = 0; x < 16; x++) {
+          float s = sinf(x * freq + wave_phase);
+          int y = (int) lroundf(3.5f + 3.2f * s);
+          if (y < 0) y = 0;
+          if (y > 7) y = 7;
+
+          uint8_t r = (uint8_t) (120 + 135 * fabsf(sinf(t * 0.7f + x * 0.1f)));
+          uint8_t g = (uint8_t) (40 + 140 * (0.5f + 0.5f * s));
+          uint8_t b = 255 - (x * 12);
+
+          for (int fill_y = y; fill_y < 8; fill_y++) {
+            uint8_t scale = (fill_y == y) ? 255 : 70;
+            it.draw_pixel_at(x, fill_y, Color((r * scale) / 255, (g * scale) / 255, (b * scale) / 255));
+          }
+        }
+      }
+
+
+      // ------------------------------------
+      // Effect 8: Countdown (MM:SS, background tick)
+      // ------------------------------------
+      else if (effect == "Countdown") {
+        const std::string &src = id(matrix_text).state;
+        if (!id(g_countdown_active) || (!id(g_message_override) && src != id(g_countdown_source))) {
+          int mins = 0;
+          int secs = 0;
+          if (sscanf(src.c_str(), "%d:%d", &mins, &secs) == 2 && mins >= 0 && secs >= 0 && secs < 60) {
+            id(g_countdown_remaining_s) = mins * 60 + secs;
+            id(g_countdown_zero_ms) = 0;
+          } else {
+            id(g_countdown_remaining_s) = 60;
+          }
+          id(g_countdown_source) = src;
+          id(g_countdown_last_tick_ms) = millis();
+          id(g_countdown_active) = true;
+        }
+
+        int rem = std::max(0, id(g_countdown_remaining_s));
+        int mins = std::min(99, rem / 60);
+        int secs = rem % 60;
+        Color digit_col = parse_color(user_color, Color(255, 150, 0));
+        if (rem == 0) {
+          if (!id(g_countdown_active)) {
+            return;
+          }
+          bool blink_on = ((millis() / 500) % 2) == 0;
+          digit_col = blink_on ? Color(255, 40, 40) : Color::BLACK;
+        } else if (rem <= 10) {
+          digit_col = Color(255, 90, 0);
+        }
+        draw_pairs(mins, secs, digit_col);
+      }
+
+      // ------------------------------------
+      // Effect 9: Progress (1px frame, 4px bar, also used for OTA)
+      // ------------------------------------
+      else if (effect == "Progress" || id(g_ota_pb) >= 0.0f) {
+        float pct = 0.0f;
+        if (id(g_ota_pb) >= 0.0f) {
+          pct = id(g_ota_pb);
+        } else if (id(g_progress) >= 0.0f) {
+          pct = id(g_progress);
+        } else {
+          const std::string &src = id(matrix_text).state;
+          char *end_ptr = nullptr;
+          float parsed = strtof(src.c_str(), &end_ptr);
+          if (end_ptr != src.c_str()) {
+            pct = parsed;
+          }
+        }
+        if (pct < 0.0f) pct = 0.0f;
+        if (pct > 100.0f) pct = 100.0f;
+
+        Color frame_col(45, 45, 65);
+        Color bar_col = (pct >= 100.0f) ? Color(0, 255, 90)
+                      : (pct >= 50.0f)  ? Color(255, 150, 0)
+                                        : Color(0, 160, 255);
+
+        // 1px border frame: x = 0..15, y = 1..6
+        for (int x = 0; x < 16; x++) {
+          it.draw_pixel_at(x, 1, frame_col);
+          it.draw_pixel_at(x, 6, frame_col);
+        }
+        for (int y = 1; y <= 6; y++) {
+          it.draw_pixel_at(0, y, frame_col);
+          it.draw_pixel_at(15, y, frame_col);
+        }
+
+        // 4px inner bar: x = 1..14 (14px max), y = 2..5
+        int fill_w = (int) lroundf((pct / 100.0f) * 14.0f);
+        if (pct > 0.0f && fill_w < 1) fill_w = 1;
+        if (fill_w > 14) fill_w = 14;
+
+        for (int x = 1; x < 1 + fill_w; x++) {
+          for (int y = 2; y <= 5; y++) {
+            it.draw_pixel_at(x, y, bar_col);
+          }
+        }
+      }
+
+      // ------------------------------------
+      // Effect 10: New Year (countdown to midnight, then party)
+      // ------------------------------------
+      else if (effect == "New Year") {
+        auto now = id(ha_time).now();
+        if (!now.is_valid()) {
+          draw_no_time(Color(255, 180, 0));
+          return;
+        }
+
+        uint32_t t = millis();
+        bool party = now.month == 1 && now.day_of_month == 1;
+        int left = 86400 - (now.hour * 3600 + now.minute * 60 + now.second);
+        int a = left >= 3600 ? left / 3600 : left / 60;
+        int b = left >= 3600 ? (left / 60) % 60 : left % 60;
+        if (party) {
+          a = 20;
+          b = 27;
+        }
+
+        if (!party || (t / 4000) % 2 == 1) {
+          draw_pairs(a, b, Color(255, 180, 0));
+        } else {
+          draw_fireworks(party_colors, 4);
+        }
+      }
+
+      // ------------------------------------
+      // Effect 11: Fireworks
+      // ------------------------------------
+      else if (effect == "Fireworks") {
+        draw_fireworks(party_colors, 4);
+      }
+
+      // ------------------------------------
+      // Effect 12: Bastille Day (flag, 14 07, tricolour fireworks)
+      // ------------------------------------
+      else if (effect == "Bastille Day") {
+        static const Color tricolour[3] = {
+          Color(0, 60, 255), Color(180, 180, 180), Color(255, 0, 0)
+        };
+        uint32_t t = millis();
+        uint32_t scene = (t / 5000) % 3;
+
+        if (scene == 0) {  // waving flag
+          for (int x = 0; x < 16; x++) {
+            Color c = tricolour[x < 5 ? 0 : (x < 11 ? 1 : 2)];
+            int f = 170 + (int) (85 * sinf(x * 0.6f - t / 180.0f));
+            for (int y = 0; y < 8; y++) {
+              it.draw_pixel_at(x, y, Color((c.r * f) / 255, (c.g * f) / 255, (c.b * f) / 255));
+            }
+          }
+        } else if (scene == 1) {  // 14 07
+          draw_glyph(0,  1, '1', tricolour[0]);
+          draw_glyph(4,  1, '4', tricolour[0]);
+          draw_glyph(9,  1, '0', tricolour[2]);
+          draw_glyph(13, 1, '7', tricolour[2]);
+        } else {
+          draw_fireworks(tricolour, 3);
+        }
+      }
+
+      // ------------------------------------
+      // Off: display remains black
+      // ------------------------------------
+
+number:
+  - platform: template
+    name: "Matrix Brightness"
+    id: matrix_brightness
+    icon: mdi:brightness-6
+    unit_of_measurement: "%"
+    min_value: 1
+    max_value: 50
+    step: 1
+    mode: slider
+    optimistic: true
+    restore_value: false
+    initial_value: 10
+
+    set_action:
+      - if:
+          condition:
+            light.is_on: led_matrix_light
+          then:
+            - light.turn_on:
+                id: led_matrix_light
+                brightness: !lambda 'return x / 100.0f;'
+                transition_length: 0s
+
+# "default:" makes an argument optional (ESPHome 2026.12 or newer)
+api:
+  actions:
+    - action: set_message
+      variables:
+        message: string
+        duration:
+          type: int
+          default: 0      # 0 = permanent
+        color:
+          type: string
+          default: ""
+      then:
+        - script.execute:
+            id: matrix_show_message
+            message: !lambda 'return message;'
+            duration: !lambda 'return duration;'
+            level: 0
+            color: !lambda 'return color;'
+    - action: notify
+      variables:
+        message: string
+        duration:
+          type: int
+          default: 10
+        level:
+          type: string
+          default: "info"   # info, warning or alert
+        color:
+          type: string
+          default: ""
+      then:
+        - script.execute:
+            id: matrix_show_message
+            message: !lambda 'return message;'
+            duration: !lambda 'return duration > 0 ? duration : 10;'
+            level: !lambda 'return level == "alert" ? 3 : level == "warning" ? 2 : 1;'
+            color: !lambda 'return color;'
+    - action: set_bitmap
+      variables:
+        bitmap: string
+      then:
+        # Cancel a running timed message
+        - script.stop: matrix_show_message
+        - globals.set:
+            id: g_message_override
+            value: 'false'
+        # Also switches the effect to "Bitmap"
+        - select.set:
+            id: matrix_bitmap
+            option: !lambda 'return bitmap;'
+    - action: set_effect
+      variables:
+        effect: string
+        color:
+          type: string
+          default: ""
+      then:
+        - script.stop: matrix_show_message
+        - globals.set:
+            id: g_message_override
+            value: 'false'
+        - globals.set:
+            id: g_progress
+            value: '-1.0'
+        - text.set:
+            id: matrix_color
+            value: !lambda 'return color;'
+        - select.set:
+            id: matrix_effect
+            option: !lambda 'return effect;'
+    - action: start_countdown
+      variables:
+        seconds: int
+        color:
+          type: string
+          default: ""
+      then:
+        - script.stop: matrix_show_message
+        - lambda: |-
+            id(g_message_override) = false;
+            id(g_countdown_remaining_s) = std::max(1, std::min(5999, (int) seconds));
+            id(g_countdown_source) = id(matrix_text).state;
+            id(g_countdown_last_tick_ms) = millis();
+            id(g_countdown_zero_ms) = 0;
+            id(g_countdown_active) = true;
+        - text.set:
+            id: matrix_color
+            value: !lambda 'return color;'
+        - select.set:
+            id: matrix_effect
+            option: "Countdown"
+    - action: set_progress
+      variables:
+        value: float
+      then:
+        - script.stop: matrix_show_message
+        - globals.set:
+            id: g_message_override
+            value: 'false'
+        - globals.set:
+            id: g_progress
+            value: !lambda 'return value;'
+        - select.set:
+            id: matrix_effect
+            option: "Progress"
+
+script:
+  - id: matrix_show_message
+    mode: restart
+    parameters:
+      message: string
+      duration: int
+      level: int
+      color: string
+    then:
+      - lambda: 'id(g_msg_start_ms) = millis();'
+      - if:
+          condition:
+            lambda: 'return duration <= 0;'
+          then:
+            # Permanent message: becomes the new "Matrix Text"
+            - globals.set:
+                id: g_message_override
+                value: 'false'
+            - text.set:
+                id: matrix_color
+                value: !lambda 'return color;'
+            - text.set:
+                id: matrix_text
+                value: !lambda 'return message;'
+            - select.set:
+                id: matrix_effect
+                option: "Text"
+          else:
+            # Timed message: "Matrix Text" is left untouched
+            - lambda: |-
+                std::string current = id(matrix_effect).current_option().c_str();
+                if (!id(g_message_override) || current != "Text") {
+                  id(g_previous_effect) = current;
+                }
+                id(g_override_text) = message;
+                id(g_msg_level) = level;
+                id(g_msg_color) = color;
+                id(g_message_override) = true;
+            - select.set:
+                id: matrix_effect
+                option: "Text"
+            - delay: !lambda 'return duration * 1000;'
+            - globals.set:
+                id: g_message_override
+                value: 'false'
+            # Restore only if nobody picked another effect meanwhile
+            - if:
+                condition:
+                  lambda: 'return id(matrix_effect).current_option() == "Text";'
+                then:
+                  - select.set:
+                      id: matrix_effect
+                      option: !lambda 'return id(g_previous_effect);'
+  - id: !extend cmd_on_ota_begin
+    then:
+      - script.stop: matrix_show_message
+      - lambda: |-
+          id(g_countdown_active) = false;
+          id(g_countdown_zero_ms) = 0;
+          id(g_message_override) = false;
+      - select.set:
+          id: matrix_effect
+          option: Progress
+      - light.turn_on:
+          id: led_matrix_light
+          brightness: !lambda 'return id(matrix_brightness).state / 100.0f;'
+          transition_length: 0s
+      - component.update: d_main
+      - lambda: 'id(led_matrix_light).loop();'   # push to the strip
+  - id: !extend cmd_on_ota_progress
+    then:
+      - component.update:
+          id: d_main
+      - lambda: 'id(led_matrix_light).loop();'
+
+interval:
+  - interval: 100ms
+    then:
+      - lambda: |-
+          if (!id(g_countdown_active)) {
+            return;
+          }
+          uint32_t now_ms = millis();
+
+          if (id(g_countdown_remaining_s) <= 0) {
+            if (id(g_countdown_zero_ms) == 0) {
+              id(g_countdown_zero_ms) = now_ms;
+            } else if ((now_ms - id(g_countdown_zero_ms)) >= 30000) {
+              id(g_countdown_active) = false;
+              id(g_countdown_zero_ms) = 0;
+              if (id(matrix_effect).current_option() == "Countdown") {
+                auto call = id(matrix_effect).make_call();
+                call.set_option("Off");
+                call.perform();
+              } else if (id(g_previous_effect) == "Countdown") {
+                id(g_previous_effect) = "Off";  // stops a timed message restarting it
+              }
+            }
+            return;
+          }
+
+          if (id(g_countdown_last_tick_ms) == 0) {
+            id(g_countdown_last_tick_ms) = now_ms;
+            return;
+          }
+          uint32_t elapsed_ms = now_ms - id(g_countdown_last_tick_ms);
+          if (elapsed_ms >= 1000) {
+            uint32_t elapsed_s = elapsed_ms / 1000;
+            id(g_countdown_last_tick_ms) += elapsed_s * 1000;
+            id(g_countdown_remaining_s) = std::max(0, id(g_countdown_remaining_s) - (int) elapsed_s);
+            if (id(g_countdown_remaining_s) == 0) {
+              id(g_countdown_zero_ms) = now_ms;
+            }
+          }

@@ -22,11 +22,16 @@ substitutions:
   np_bar_color: "0, 255, 0"
   np_bar_frame_color: "255, 255, 255"
 
+esphome:
+  includes:
+    - src/met.cpp
+    - src/met.h
+
 binary_sensor:
   # button to go back to Home (and to switch the backlight off from Home)
   - id: bs_select
     platform: gpio
-    pin: ${bs_select_pin}
+    pin: ${menu_select_pin}
     name: "SELECT"
     internal: true
     on_press:
@@ -36,12 +41,12 @@ binary_sensor:
             // Optional Select Button specific behavior on home page
             if (id(g_bl))
                 if (!id(bl_on)) {
-                  id(turn_on_backlight).execute();
+                  id(cmd_turn_on_backlight).execute();
                   return;
                 } else 
                 // on the home page: turn off backlight and stop further processing
                 if (id(g_page) == 0) {
-                  id(turn_off_backlight).execute();
+                  id(cmd_turn_off_backlight).execute();
                   return;
                 }
             #endif
@@ -52,8 +57,7 @@ binary_sensor:
   # button to change of page
   - id: bs_next
     platform: gpio
-    pin:
-      number: ${bs_next_pin}
+    pin: ${menu_next_pin}
     name: "NEXT"
     internal: true
     on_press:
@@ -62,7 +66,7 @@ binary_sensor:
             #ifdef USE_BACKLIGHT
             // If backlight supported and currently off, turn it on and stop further processing
             if (id(g_bl) && !id(bl_on)) {
-              id(turn_on_backlight).execute();
+              id(cmd_turn_on_backlight).execute();
               return;
             }
             #endif
@@ -233,59 +237,23 @@ font:
     file: "fonts/spleen-12x24.bdf"
     glyphs: *np_glyphs
 
-ota:
-  - platform: esphome
-    encryption:
-      allow_plaintext_upload: true    
-      key: !secret api_key    
-#   password: !secret ota_password
-    on_begin:
-      then:
-        - script.execute: cmd_on_ota_begin
-    on_progress:
-      then:
-        - lambda: |-
-            id(g_ota_pb) = x;  // x is the progress percentage (0-100)
-            id(last_interaction) = millis();
-        - component.update:
-            id: d_main
-    on_end:
-      then:
-        - script.execute: cmd_on_ota_end
-    on_error:
-      then:
-        - globals.set:
-            id: g_ota_pb
-            value: '-1'
-  - platform: http_request             
-
 script:
   # extend the base script for ota on_begin
   - id: !extend cmd_on_ota_begin
     then:
-      - lambda: |-
-          if (id(g_bl)) {
-            id(last_interaction) = millis();
-            if (!id(bl_on) ) {
-              met.backlightOnForOta(true);
-              id(bl_on) = true;
-            }
-          }
-      - if:
-          condition:
-            lambda: |-
-              return id(g_bl);
-          then:
-            - script.execute: turn_on_backlight
-      - globals.set:
-          id: g_ota_pb
-          value: '0.0'
       # defined by each sendspin-image*.yaml; keep it after g_ota_pb is set
       - script.execute: cover_ota_begin
-  - id: !extend  cmd_on_ota_end
+  - id: !extend cmd_on_ota_progress
     then:
       - lambda: |-
-          id(g_ota_pb) = 100;
+          id(last_interaction) = millis();
+      - component.update:
+          id: d_main
+
+  - id: !extend cmd_on_ota_end
+    then:
+      - lambda: |-
+          // id(g_ota_pb) = 100;
           id(last_interaction) = millis();
       - component.update:
           id: d_main

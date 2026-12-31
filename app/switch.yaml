@@ -1,5 +1,5 @@
 #
-# @file app/sonoff-switch.yaml
+# @file app/switch.yaml
 # @brief Relay switch (Sonoff S20, POW, TH…): relay, button, status LED
 # @author CmPi <github.com/CmPi>
 #
@@ -24,23 +24,30 @@
 #  - 2.2.343.4 - all enabled, logger level ERROR, api: reboot_timeout: 24h - installed at 14h15
 
 substitutions:
+  # by default, ESP8266 as most of the switch are based on this MCU
+  soc_type: "ESP8266" 
   device_fn: "${device_sn}"
   device_type: "mhl-${hardware_sn}"
   # wifi
   host_name: "${device_type}-${device_lc}" # 3+1+3+1+6 <= 15
-  pwr_mode: NONE
-  pwr_val: 18dB
+  wifi_power_save_mode: NONE
+  wifi_output_power: 18dB
   # version
-  app_version: "2.2026.355.0" 
+  app_version: "2.2026.361.0" 
+  # switch app supports esp32 and esp8266
+  is_esp8266_family: "${ 'true' if soc_type == 'ESP8266' or soc_type == 'ESP8285' else 'false' }"
+  pf_suffix: ${ '.esp8266' if is_esp8266_family == 'true' else '.esp32' }
+  pf_suffix_only_if_esp32: "${ '' if is_esp8266_family == 'true' else '.esp32' }"               # the suffix only if esp32
+  pf_suffix_only_if_esp8266: "${ '.esp8266' if is_esp8266_family == 'true' else '' }"           # the suffix only if esp8266
 
 packages:
   - !include ../packages/core.off.yaml
-  - !include ../packages/esphome.esp8266.yaml
+  - !include ../packages/esphome${pf_suffix}.yaml
   - !include ../packages/wifi-mdns.yaml
   - !include ../packages/api-ota.yaml
   - !include ../packages/min-info.yaml
   - !include ../packages/status.led.yaml
-  - !include ../packages/webe.esp8266.yaml
+  - !include ../packages/webe${pf_suffix_only_if_esp8266}.yaml
   - !include ../packages/logger.error.yaml
   
 globals:
@@ -65,6 +72,10 @@ binary_sensor:
             - script.execute: cmd_turn_on
 
 switch:
+  - platform: gpio
+    id: relay
+    pin: ${relay_pin}
+    restore_mode: ALWAYS_OFF   # same as fakebutton, so both agree after a reboot
   # switch shown in the UI
   - id: fakebutton
     platform: template
@@ -77,10 +88,6 @@ switch:
     turn_off_action:
       - script.execute: cmd_turn_off_action_requested
   # the real relay, not shown (no name)
-  - platform: gpio
-    id: relay
-    pin: ${relay_pin}
-    restore_mode: ALWAYS_OFF   # same as fakebutton, so both agree after a reboot
   # status LED also shows the relay state
   - platform: template
     id: led_follows_relay

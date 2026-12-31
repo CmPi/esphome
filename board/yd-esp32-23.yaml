@@ -8,11 +8,7 @@
 
 #
 # Out-of-the-box board definition.
-# Defines:
-#  - Processor variant
-#  - Flash size
-#  - On-board RGB LED
-#  - PSRAM size
+# Defines: Processor variant, Flash size, On-board RGB LED, PSRAM size
 # Hardware:
 #  - ESP32-S3
 #  - 16 MB Flash
@@ -34,19 +30,24 @@ substitutions:
   # MCU
   soc_type: "ESP32S3"
   detected_flash_size: 16MB
-  detected_psram_size: 8MB
+  psram_size: 8MB
+  psram_mode: octal
+  psram_speed: 80MHz 
   # LEDs
   # On-board WS2812 RGB LED
-  ws2812_led_gpio: GPIO48
+  ws2812_led_pin: GPIO48
   # Buttons
-  button_boot_gpio: GPIO0
-  button_reset: EN         # not addressable as a GPIO.
+  button_boot_pin: GPIO0
+  button_reset_pin: EN         # not addressable as a GPIO.
   # USB
   usb_native: true
   usb_uart: "FT232R"
   # Board file version tracking
-  board_cfg_version: "1.2026.345.0"
+  board_cfg_version: "1.2026.362.0"
 
+esp32:
+  board: ${suggested_board}
+  variant: ${soc_type}
 #
 # https://www.aliexpress.com/item/1005009554059578.html
 # https://github.com/vcc-gnd/YD-ESP32-S3  

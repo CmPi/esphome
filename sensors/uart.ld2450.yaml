@@ -1,0 +1,94 @@
+
+
+
+
+
+
+
+
+script:
+  - id: !extend cmd_on_esphome_boot
+    then:
+      - text.set:
+          id: canape_polygon
+          value: "200,2350;780,2450;1300,1600;200,1200"
+
+ld2450:
+  id: my_radar
+  uart_id: my_uart
+
+text:
+  - platform: ld2450
+    ld2450_id: my_radar
+    polygon_zones:
+      - id: canape_polygon
+        name: "Canapé Polygon"
+
+binary_sensor:
+  # - platform: ld2450
+  #   has_target:
+  #     name: "LD2450 Presence"
+  #   has_moving_target:
+  #     name: "LD2450 Moving"
+  #   connected:
+  #     name: "LD2450 Radar Link"
+  - platform: ld2450
+    ld2450_id: my_radar
+    polygon_zones:
+      - polygon_zone_id: canape_polygon
+        name: "Canapé Occupancy"
+        id: z1_occupancy
+
+sensor:
+  - platform: ld2450
+    ld2450_id: my_radar
+    target_count:
+      name: Presence Target Count
+    still_target_count:
+      name: Still Target Count
+    moving_target_count:
+      name: Moving Target Count
+
+# text_sensor:
+#   - platform: ld2450
+#     ld2450_id: my_radar
+#     version:
+#       name: "LD2450 Firmware"
+#     mac_address:
+#       name: "LD2450 BT MAC"
+#     target_1:
+#       direction:
+#         name: "Target-1 Direction"
+#       xy:
+#         name: "Target-1 XY"
+#     target_2:
+#       direction:
+#         name: "Target-2 Direction"
+#       xy:
+#         name: "Target-2 XY"
+#     target_3:
+#       direction:
+#         name: "Target-3 Direction"
+#       xy:
+#         name: "Target-3 XY"
+
+# interval:
+#   - interval: 1s
+#     then:
+#       - lambda: |-
+#           ESP_LOGI("radar_scan", "Cibles : %.0f", id(radar_count).state);
+
+#           if (id(radar_count).state > 0) {
+#             ESP_LOGI("radar_scan", "T1 : X=%.0f Y=%.0f mm",
+#                      id(radar_t1_x).state, id(radar_t1_y).state);
+#           }
+
+#           if (id(radar_count).state > 1) {
+#             ESP_LOGI("radar_scan", "T2 : X=%.0f Y=%.0f mm",
+#                      id(radar_t2_x).state, id(radar_t2_y).state);
+#           }
+
+#           if (id(radar_count).state > 2) {
+#             ESP_LOGI("radar_scan", "T3 : X=%.0f Y=%.0f mm",
+#                      id(radar_t3_x).state, id(radar_t3_y).state);
+#           }

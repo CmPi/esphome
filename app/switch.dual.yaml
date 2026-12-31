@@ -1,0 +1,42 @@
+#
+# @file app/switch.dual.yaml
+# @brief Common Configuration for Sonoff DUAL R3 devices
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-01-04
+# @date update 2026-11-21 auto-off package added
+#
+
+substitutions:
+  device_type: "r3v2"
+  app_version: "1.2026.361"
+
+packages:
+  # base application
+  - !include switch.yaml
+
+# complementaries for board having a second relay
+
+switch:
+  # Real relay (hidden from Home Assistant)
+  - platform: gpio
+    id: relay_2
+    pin: ${relay_2_pin}
+    restore_mode: ALWAYS_ON   # same as fakebutton, so both agree after a reboot
+    internal: true
+  # Exposed switch synced to the real relay
+  - id: fakebutton_2
+    platform: template
+    name: "Relay 2"
+    optimistic: false
+    disabled_by_default: false
+    lambda: |-
+      return id(relay_2).state;
+    turn_on_action:
+      - switch.turn_on: relay_2
+    turn_off_action:
+      - switch.turn_off: relay_2
+
+script:
+  - id: !extend cmd_on_esphome_boot
+    then:
+      - switch.turn_on: relay_2

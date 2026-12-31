@@ -1,0 +1,15 @@
+#
+# @file packages/safe_mode.yaml
+# @brief Safe mode configuration package
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-22
+#
+# safe_mode is enabled by default when OTA is enabled. Including this package will add a button
+# to mannnually invoke it.
+
+safe_mode:
+  disabled: false  # safe_mode should be anyway already enabled with OTA
+
+button:
+  - platform: safe_mode
+    name: "Restart in safe mode"

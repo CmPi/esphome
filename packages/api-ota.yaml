@@ -1,62 +1,13 @@
 #
 # @file packages/api-ota.yaml
-# @brief Common API and OTA configuration package
+# @brief Shortcut to include API and OTA configuration packages
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-02
 #
 
-globals:
-  - id: g_ota_pb
-    type: float
-    initial_value: '-1'
-    restore_value: false  
-
-api:
-  encryption:
-    key: !secret api_key
-  reboot_timeout: 180min
-
-ota:
-  - platform: esphome
-    encryption:
-      allow_plaintext_upload: false    
-      key: !secret api_key
-#   password: !secret ota_password
-#      allow_plaintext_upload: true    
-    on_begin:
-      then:
-        - globals.set:
-            id: g_ota_pb
-            value: '0'
-        - script.execute: cmd_on_ota_begin
-    on_progress:
-      then:
-        - globals.set:
-            id: g_ota_pb
-            value: !lambda 'return x;'
-    on_error:
-      then:
-        - globals.set:
-            id: g_ota_pb
-            value: '-1'
-        - script.execute: cmd_on_ota_error
-    on_end:
-      then:
-        - globals.set:
-            id: g_ota_pb
-            value: '-1'
-        - script.execute: cmd_on_ota_end
-
-script:
-  - id: cmd_on_ota_begin
-    then:
-      - lambda: ""
-  - id: cmd_on_ota_error
-    then:
-      - lambda: ""
-  - id: cmd_on_ota_end
-    then:
-      - lambda: ""
+packages:
+  - !include api.yaml  
+  - !include ota.yaml  
 
 safe_mode:
   disabled: false

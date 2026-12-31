@@ -5,27 +5,7 @@
 # @date creation 2026-10-17
 #
 
-globals:
-  - id: g_ota_pb
-    type: float
-    initial_value: '-1'
-    restore_value: false  
-
 api:
   encryption:
     key: !secret api_key
-  reboot_timeout: 60min  
-
-safe_mode:
-  disabled: false
-
-script:
-  - id: cmd_on_ota_begin
-    then:
-      - lambda: ""
-  - id: cmd_on_ota_error
-    then:
-      - lambda: ""
-  - id: cmd_on_ota_end
-    then:
-      - lambda: ""
+  reboot_timeout: 180min

@@ -9,7 +9,7 @@
 #                            led_ww_pin, led_cw_pin, suggested_board
 # Needs from the device file: device_sn, device_lc, host16
 #
-# Same script names as app/sonoff-switch.yaml, with fades:
+# Same script names as app/switch.yaml, with fades:
 #  - cmd_turn_on / cmd_turn_on_action_requested
 #  - cmd_turn_off / cmd_turn_off_action_requested
 #
@@ -19,12 +19,14 @@
 # Version: <version>.<year>.<day of the year>.<version of the day>
 
 substitutions:
+  # by default, ESP8266 as most of the led strips are based on this MCU
+  soc_type: "ESP8266" 
   device_fn: "${device_sn} RGB led lamp"
   device_type: "mhl-h801"
   # wifi
   host_name: "${device_type}-${device_lc}"
-  pwr_mode: NONE
-  pwr_val: 18dB
+  wifi_power_save_mode: NONE
+  wifi_output_power: 18dB
   # version
   app_version: "2.2026.355.0"
   # fades: scripts and select use on/off, Home Assistant light card uses default
@@ -263,4 +265,3 @@ script:
           else if (rgb(0, 0, 1)) mode = "Blue";
           if (!id(mode_select).has_state() || id(mode_select).current_option() != mode)
             id(mode_select).publish_state(mode);
-

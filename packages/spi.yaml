@@ -6,6 +6,6 @@
 #
 
 spi:
-  - id: display_spi
+  - id: spi_bus
     clk_pin: ${spi_clk_pin}
     mosi_pin: ${spi_mosi_pin}

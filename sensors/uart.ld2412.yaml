@@ -1,0 +1,120 @@
+
+
+
+
+
+
+
+
+ld2412:
+  id: my_radar
+  uart_id: my_uart
+
+binary_sensor:
+  - platform: ld2412
+    ld2412_id: my_radar
+    has_target:
+      name: Presence
+    has_moving_target:
+      name: Moving Target
+    has_still_target:
+      name: Still Target
+
+button:
+  - platform: ld2412
+    start_dynamic_background_correction:
+      name: Start Dynamic Background Correction
+
+switch:
+  - platform: ld2412
+    engineering_mode:
+      name: Engineering Mode
+
+sensor:
+  - platform: ld2412
+    moving_distance:
+      name : Moving Distance
+    still_distance:
+      name: Still Distance
+    moving_energy:
+      name: Move Energy
+    still_energy:
+      name: Still Energy
+    detection_distance:
+      name: Detection Distance
+    gate_0:
+      move_energy:
+        name: Gate 0 move energy
+      still_energy:
+        name: Gate 0 still energy
+    gate_1:
+      move_energy:
+        name: Gate 1 move energy
+      still_energy:
+        name: Gate 1 still energy
+    gate_2:
+      move_energy:
+        name: Gate 2 move energy
+      still_energy:
+        name: Gate 2 still energy
+    gate_3:
+      move_energy:
+        name: Gate 3 move energy
+      still_energy:
+        name: Gate 3 still energy
+    gate_4:
+      move_energy:
+        name: Gate 4 move energy
+      still_energy:
+        name: Gate 4 still energy
+    gate_5:
+      move_energy:
+        name: Gate 5 move energy
+      still_energy:
+        name: Gate 5 still energy
+    gate_6:
+      move_energy:
+        name: Gate 6 move energy
+      still_energy:
+        name: Gate 6 still energy
+    gate_7:
+      move_energy:
+        name: Gate 7 move energy
+      still_energy:
+        name: Gate 7 still energy
+    gate_8:
+      move_energy:
+        name: Gate 8 move energy
+      still_energy:
+        name: Gate 8 still energy
+    gate_9:
+      move_energy:
+        name: Gate 9 move energy
+      still_energy:
+        name: Gate 9 still energy
+    gate_10:
+      move_energy:
+        name: Gate 10 move energy
+      still_energy:
+        name: Gate 10 still energy
+    gate_11:
+      move_energy:
+        name: Gate 11 move energy
+      still_energy:
+        name: Gate 11 still energy
+    gate_12:
+      move_energy:
+        name: Gate 12 move energy
+      still_energy:
+        name: Gate 12 still energy
+    gate_13:
+      move_energy:
+        name: Gate 13 move energy
+      still_energy:
+        name: Gate 13 still energy
+
+select:
+  - platform: ld2412
+    ld2412_id: my_radar
+    distance_resolution:
+      id: my_radar_resolution       

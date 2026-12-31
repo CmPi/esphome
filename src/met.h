@@ -44,7 +44,6 @@ private:
     int iScreenWidth = 0;
     int iScreenHeight = 0;
     int iPageTop = 0;               // first free y below the page title (computed in init)
-    int iBlPin = 4;                 // backlight GPIO, used by backlightOnForOta()
     esphome::time::RealTimeClock *pTime = nullptr;
     esphome::display::Display *pDisplay = nullptr;  // set by init(); all draw*() methods draw on it
 
@@ -72,9 +71,6 @@ public:
         int realHeight,
         int blPin = -1
     );
-
-    // Drive the backlight pin directly (works during OTA on_begin, bypasses the light component).
-    void backlightOnForOta(bool on) const;
 
     void drawDsegText(
         int x1,

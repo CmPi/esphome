@@ -1,0 +1,35 @@
+#
+# @file board/sonoff-dualr3.yaml
+# @brief Common Configuration for Sonoff DUAL R3 devices
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-01-04
+# @date update 2026-11-21 auto-off package added
+#
+
+substitutions:
+  device_type: "r3v2"
+  suggested_board: "esp32dev"
+  soc_type: "ESP32"
+  detected_flash_size: 4MB
+  # external button
+  button_pin:
+    number: GPIO00
+    mode:
+      input: True
+      pullup: True
+    ignore_strapping_warning : true
+    inverted: True
+  # relay (1) pin
+  relay_pin: GPIO27
+  # relay (1) pin
+  relay_2_pin: GPIO14
+  # status led
+  status_led_pin:
+    number: GPIO13
+    inverted: yes  
+  # UART
+  uart_tx_pin: GPIO25
+  uart_rx_pin: GPIO26  
+  host_name: "${device_type}-${device_lc}"   
+  # Board file version tracking
+  board_cfg_version: "1.2026.361.0"   

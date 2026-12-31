@@ -1,0 +1,21 @@
+#
+# @file app/mini.yaml
+# @brief Device configuration for mini (m) dashboard
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-01-02
+# @date update 2026-10-17 added sendspin support
+#
+substitutions:
+  device_type: "mhl-mini"
+  # wifi
+  host_name: "${device_type}-${device_lc}"
+  wifi_power_save_mode: NONE
+  wifi_output_power: 20dB
+  # version
+  app_version: "2.2026.362.1930"
+
+packages:
+  - !include ../packages/esphome.esp32.yaml
+  - !include ../packages/wifi-mdns.yaml                # wifi and mdns (required by sendspin)
+  - !include ../packages/api-ota.yaml    
+  

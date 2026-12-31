@@ -12,83 +12,43 @@
 
 substitutions:
   device_type: "mhl-m-db"
+  device_fn: "Mini Dashboard (${device_sn})"
   # wifi
   host_name: "${device_type}-${device_lc}"
-  pwr_mode: NONE
-  pwr_val: 18dB
   # version
-  app_version: "2.2026.355.0"
-
-esp32:
-  board: ${suggested_board}
-  variant: ${soc_type} 
-  flash_size: ${detected_flash_size}
-  framework:
-    type: esp-idf
-
-esphome:
-  includes:
-    - src/met.cpp
-    - src/met.h
+  app_version: "2.2026.362.2115"
 
 packages:
-  - !include ../packages/esphome.dio.yaml
+  - !include ../packages/esphome.esp32.yaml
   - !include ../packages/wifi-mdns.yaml                # wifi and mdns (required by sendspin)
-  - !include ../packages/api.yaml    
+  - !include ../packages/api-ota.yaml    
+  
   - !include ../packages/core.yaml                     # first: defines the hooks
-  # status - a led and a display 
   - !include ../packages/status.text.yaml
-  - !include ../packages/met.yaml
   - !include ../packages/display.yaml
+  - !include ../packages/met.yaml
   - !include ../packages/display.menu.yaml
   - !include ../packages/display.date-time.yaml
   - !include ../packages/net-info.yaml
   - !include ../packages/weather.yaml
-# - !include ../packages/bermuda.yaml # for bluetooth scanning (safe for an ESP32-C3)
   - !include ../packages/min-info.yaml
   - !include ../packages/webe.yaml
+  # === Sendspin
   - !include ../packages/sendspin.yaml
   # "Now playing" data and display logic
   - !include ../packages/sendspin-info.yaml
   - !include ../packages/sendspin-texts.yaml
-  # page 1 image, include only ONE of the three:
   - !include ../packages/sendspin-image-online.yaml    # cover downloaded over HTTP
-# - !include ../packages/sendspin-image-off.yaml       # local picture
-# - !include ../packages/sendspin-image.yaml           # sendspin cover art (needs more RAM)
-  - !include ../packages/logger.debug.yaml  
-
-# --- SPI BUS -----------------------------------------------------
-
-# --- GLOBALS ---
-
-globals:
-  - id: blink_state
-    type: bool
-    initial_value: 'false'
-
-spi:
-  id: spi_bus
-  clk_pin: GPIO3        # SCL
-  mosi_pin: GPIO4       # SDA
-  # No MISO needed for ST7735
-
-# --- INTERVAL FOR BLINKING ---
-interval:
-  - interval: 500ms
-    then:
-      - lambda: |-
-          id(blink_state) = !id(blink_state);
+  # === Debug 
+  - !include ../packages/logger.error.yaml  
 
 # --- BUTTONS -----------------------------------------------------
-binary_sensor:
-  - id: !extend bs_select
-    platform: gpio
-    pin: ${bs_select_pin}
-  - id: !extend bs_next
-    platform: gpio
-    pin:
-      number: ${bs_next_pin}
-      mode: INPUT_PULLUP
-      inverted: true
 
 
+# binary_sensor:
+#   - id: !extend bs_select
+#     platform: gpio
+#     pin: ${menu_select_pin}
+#   - id: !extend bs_next
+#     platform: gpio
+#     pin: ${menu_next_pin}

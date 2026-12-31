@@ -1,13 +1,58 @@
 #
-# @file packages/api-ota.yaml
-# @brief Common API and OTA configuration package
+# @file packages/ota.yaml
+# @brief OTA configuration package
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-01-02
 #
 
+globals:
+  # Global OTA progress ( -1 : not started - 0-100 : on going)
+  - id: g_ota_pb
+    type: float
+    initial_value: '-1'
+    restore_value: false  
+
 ota:
   - platform: esphome
-    password: !secret ota_password
-    
-safe_mode:
-  disabled: false
+    encryption:
+      allow_plaintext_upload: false    
+      key: !secret api_key
+    on_begin:
+      then:
+        - script.execute: cmd_on_ota_begin
+    on_progress:
+      then:
+        - globals.set:
+            id: g_ota_pb
+            value: !lambda 'return x;'
+        - script.execute: cmd_on_ota_progress
+    on_error:
+      then:
+        - script.execute: cmd_on_ota_error
+    on_end:
+      then:
+        - script.execute: cmd_on_ota_end
+
+# Any other package included after ota.yaml may complete these scripts:
+# - add notification (LED, RGB LED, Screen, Sound...)
+# - stop their activity
+
+script:
+  - id: cmd_on_ota_begin
+    then:
+      - globals.set:
+          id: g_ota_pb
+          value: '0'
+  - id: cmd_on_ota_progress
+    then:
+      - lambda: ""
+  - id: cmd_on_ota_error
+    then:
+      - globals.set:
+          id: g_ota_pb
+          value: '-1'
+  - id: cmd_on_ota_end
+    then:
+      - globals.set:
+          id: g_ota_pb
+          value: '100'

@@ -5,4 +5,10 @@
 # @date creation 2026-12-03
 #
 
+substitutions:
+  psram_mode: quad
+  psram_speed: 80MHz
+
 psram:
+  mode: ${psram_mode}
+  speed: ${psram_speed}

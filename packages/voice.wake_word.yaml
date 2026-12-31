@@ -1,0 +1,87 @@
+#
+# @file packages/voice.wake_word.yaml
+# @brief Microphone and wake word test (no Home Assistant needed)
+# @author CmPi <github.com/CmPi>
+#
+# Requires: display.clock.analog.yaml (script saver_stop, top layer)
+# Say "Okay Nabu": the screen saver closes and the label counts the detections.
+
+substitutions:
+  ww_start_delay: 9s     # no battery: start after Wi-Fi and backlight
+  ww_mic_channel: left   # value used by media-knob
+
+i2s_audio:
+  - id: i2s_mic_bus
+    i2s_lrclk_pin: GPIO39     # the PDM clock uses the LRCLK setting
+
+microphone:
+  - platform: i2s_audio
+    id: mic
+    i2s_audio_id: i2s_mic_bus
+    adc_type: external
+    pdm: true
+    i2s_din_pin:
+      number: GPIO37
+      ignore_strapping_warning: true
+    channel: ${ww_mic_channel}
+    sample_rate: 16000
+    bits_per_sample: 16bit
+
+micro_wake_word:
+  id: mww
+  microphone: mic
+  stop_after_detection: false
+  models:
+    - model: okay_nabu
+  on_wake_word_detected:
+    - script.execute: cmd_saver_stop
+    - script.execute: ww_show_detection
+
+globals:
+  - id: g_ww_count
+    type: int
+    initial_value: "0"
+
+script:
+  - id: ww_show_detection
+    mode: restart
+    then:
+      - lambda: id(g_ww_count)++;
+      - lvgl.label.update:
+          id: ww_label
+          text_color: 0x00FF00
+          text: !lambda |-
+            return std::string("Heard! #") + std::to_string(id(g_ww_count));
+      - delay: 3s
+      - lvgl.label.update:
+          id: ww_label
+          text_color: 0xFFFFFF
+          text: "Say Okay Nabu"
+
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - delay: ${ww_start_delay}
+        - micro_wake_word.start:
+        - delay: 1s
+        - if:
+            condition:
+              micro_wake_word.is_running:
+            then:
+              - lvgl.label.update:
+                  id: ww_label
+                  text: "Say Okay Nabu"
+            else:
+              - lvgl.label.update:
+                  id: ww_label
+                  text: "Mic error"
+
+lvgl:
+  top_layer:
+    widgets:
+      - label:
+          id: ww_label
+          align: CENTER
+          y: -80
+          text: "Mic starting"

@@ -1,22 +1,14 @@
 #
-# @file board/nano-esp32-c6-v1.0.yaml
-# @brief  19-6-28 XY-CP winbond
+# @file board/ttgo-t-display-v1.1-4mb.yaml
+# @brief 19-6-28 XY-CP winbond
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-12-07
 #
 
 substitutions:
-  # Processor variant
-  soc_type: "ESP32"
   detected_flash_size: 4MB
-  # Board file version tracking
-  board_cfg_version: "1.2026.345.0"
-  # embedded display
-  bw_only: false
-  bl_supported: 'true'
-  real_width: '240'
-  real_height: '135'    
+  board_cfg_version: "2.2026.363.1945"
 
-# https://github.com/Xinyuan-LilyGO/TTGO-T-Display
-# https://lilygo.cc/products/t-display
+packages:
+  - !include ttgo-t-display-v1.1.yaml            
 

@@ -11,8 +11,8 @@ substitutions:
   device_type: "dstike"
   # wifi
   host_name: "mhl-${device_lc}"
-  pwr_mode: NONE
-  pwr_val: 18dB
+  wifi_power_save_mode: NONE
+  wifi_output_power: 18dB
   # version
   app_version: "1.1.355.0"
 

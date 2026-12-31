@@ -11,8 +11,6 @@
 #       limit API traffic and Home Assistant recorder writes.
 #
 
-
-
 script:
   # Default action when the countdown ends: intentionally a no-op, so that the
   # including config can define the real one with

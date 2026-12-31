@@ -1,0 +1,35 @@
+#
+# @file packages/uart.bl0939.yaml
+# @brief UART
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-27
+#
+
+substitutions:
+  uart_baud_rate: 4800
+  uart_stop_bits: 2
+
+packages:
+  - !include ../packages/uart.yaml
+
+sensor:  
+  - platform: bl0939
+    update_interval: 30s
+    voltage:
+      name: 'Voltage'
+    current_1:
+      name: 'Current 1'
+      id: 'open_current_sensor'
+    current_2:
+      name: 'Current 2'
+      id: 'close_current_sensor'
+    active_power_1:
+      name: 'Active Power 1'
+    active_power_2:
+      name: 'Active Power 2'
+    energy_1:
+      name: 'Energy 1'
+    energy_2:
+      name: 'Energy 2'
+    energy_total:
+      name: 'Energy Total'

@@ -10,8 +10,8 @@ substitutions:
   device_type: "rf433"
   # wifi
   host_name: "${device_type}-${device_lc}" # 6 + 1 + 6 <= 15
-  pwr_mode: NONE
-  pwr_val: 18dB
+  wifi_power_save_mode: NONE
+  wifi_output_power: 18dB
   # version
   app_version: "0.4.340"
 

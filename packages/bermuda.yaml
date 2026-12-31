@@ -1,3 +1,10 @@
+
+
+
+
+
+
+
 bluetooth_proxy:
   active: true
   cache_services: false  # Change from true to save memory

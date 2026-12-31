@@ -24,8 +24,13 @@ wifi:
     enabled: false
   # Added after wifi1 / wifi2 of wifi-mdns.yaml (lists are appended)
   networks:
-    - ssid: !secret hotspot_ssid
-      password: !secret hotspot_password
+  networks:
+    - ssid: !secret wifi1_ssid
+      password: !secret wifi1_password
+    - ssid: !secret wifi2_ssid
+      password: !secret wifi2_password      
+    - ssid: !secret wifi3_ssid
+      password: !secret wifi3_password      
 
 api:
   # api-ota.yaml reboots after 10 min without Home Assistant: an offline

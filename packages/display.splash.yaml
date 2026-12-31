@@ -1,0 +1,36 @@
+#
+# @file packages/display.splash.yaml
+# @brief Startup image
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-22
+#
+
+# Global flag to control splash display
+globals:
+  - id: g_show_splash
+    type: bool
+    restore_value: no
+    initial_value: "true"
+
+image:
+  # to be displayed when music is being played and cover art not received (e.g. when sendspin: image: is disabled)  
+  - platform: file
+    file: "/config/esphome/images/cmpi-128x128.png"
+    id: img_splash
+    type: BINARY
+
+script:
+  - id: cmd_display_refresh 
+    then:
+      lambda: |-
+        if (id(g_show_splash)) {
+          it.image(0, 0, id(img_splash)); 
+          return true;
+        }
+
+interval:
+  - interval: 3s
+    then:
+      - lambda: |-
+          id(g_show_splash) = false;
+

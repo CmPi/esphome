@@ -77,6 +77,9 @@ script:
   - id: cmd_on_work_start
     then:
       lambda: ""      
+  - id: cmd_on_work_running
+    then:
+      lambda: ""      
   - id: cmd_on_work_pause
     then:
       lambda: ""      

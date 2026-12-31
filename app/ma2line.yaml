@@ -13,8 +13,8 @@ substitutions:
   device_type: "mhl-plyr"
   # wifi 
   host_name: "${device_type}-${device_lc}" # 8+1+6 <= 15
-  pwr_mode: NONE
-  pwr_val: 19dB
+  wifi_power_save_mode: NONE
+  wifi_output_power: 19dB
   # version
   app_version: "1.2026.355.0"
 

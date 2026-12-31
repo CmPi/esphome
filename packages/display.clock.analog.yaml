@@ -1,0 +1,59 @@
+#
+# @file packages/display.clock.analog.yaml
+# @brief Analog clock ring (LVGL), sized from the display
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-10-23
+#
+# Requires: substitutions real_width, real_height (board file) and an LVGL page.
+# Use: switch.turn_off / turn_on clock_visible to close / open the ring.
+
+substitutions:
+  clock_page: page_essai    # LVGL page that hosts the clock
+  clock_opening_ms: "300"   # duration of a full transition
+
+esphome:
+  includes:
+    - src/horloge.h
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          horloge::creer(lv_layer_top(), ${real_width}, ${real_height},
+            [](int &h, int &m, int &s) {
+              auto t = id(esp_time).now();
+              if (t.is_valid()) {
+                h = t.hour; m = t.minute; s = t.second;
+              } else {
+                // Not synchronised yet: start at 10:10 so the hands move.
+                const uint32_t sec = 36600 + millis() / 1000;
+                h = (sec / 3600) % 24; m = (sec / 60) % 60; s = sec % 60;
+              }
+            },
+            id(clock_visible).state);
+
+switch:
+  - platform: template
+    id: clock_visible       # wanted state (actual state: horloge::ouv, 0 to 100)
+    internal: true
+    optimistic: true
+    restore_mode: ALWAYS_ON
+    on_turn_on:
+      - lambda: horloge::montrer(true, ${clock_opening_ms});
+    on_turn_off:
+      - lambda: horloge::montrer(false, ${clock_opening_ms});
+
+time:
+  - platform: sntp
+    id: esp_time
+    timezone: Europe/Budapest
+
+# Hidden line: makes ESPHome build lv_line, which horloge.h uses.
+lvgl:
+  pages:
+    - id: !extend ${clock_page}
+      widgets:
+        - line:
+            hidden: true
+            points:
+              - 0, 0
+              - 1, 1

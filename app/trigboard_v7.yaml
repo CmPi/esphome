@@ -29,6 +29,7 @@ substitutions:
   app_version: "2.2026.355.0"
   device_type: "mhl-tb7"
   # wifi 
+  old_host16: ${host16}
   host_name: "${device_type}-${device_lc}"  
   webe_app: "myHomLab"
   ip_0: 192.168.0.${host16}
@@ -84,7 +85,9 @@ wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
   enable_on_boot: false       # stays off on timer wakes with nothing to report
-  fast_connect: true
+  fast_connect: 
+    enabled: true
+    storage: rtc
   reboot_timeout: 0s          # a reboot would lose the wake reason
   # A static IP saves 1-2 s of battery per wake.
   # use_address is where OTA/logs connect to: the address the firmware currently
@@ -143,6 +146,32 @@ sensor:
       - lambda: |-
           const float slope = 0.5f / 91.0f;
           return x * 1024.0f * slope + (4.0f - slope * 712.0f) + ${battery_offset};
+  - id: s_battery_level
+    platform: template
+    name: "Battery Level"
+    unit_of_measurement: "%"
+    device_class: battery
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: never
+    lambda: |-
+      const float v = id(s_battery).state;
+      if (std::isnan(v)) return NAN;
+      if (v <= 3.0f) return 0.0f;
+      if (v >= 4.2f) return 100.0f;
+      // Piecewise approximation for a 18650 Li-Ion discharge curve:
+      // 4.20V -> 100%, 3.95V -> 80%, 3.70V -> 40%, 3.40V -> 15%, 3.00V -> 0%
+      float soc = 0.0f;
+      if (v > 3.95f) {
+        soc = 80.0f + (v - 3.95f) / (4.20f - 3.95f) * 20.0f;
+      } else if (v > 3.70f) {
+        soc = 40.0f + (v - 3.70f) / (3.95f - 3.70f) * 40.0f;
+      } else if (v > 3.40f) {
+        soc = 15.0f + (v - 3.40f) / (3.70f - 3.40f) * 25.0f;
+      } else {
+        soc = (v - 3.00f) / (3.40f - 3.00f) * 15.0f;
+      }
+      return clamp(soc, 0.0f, 100.0f);
   - platform: wifi_signal
     id: s_rssi
     internal: true

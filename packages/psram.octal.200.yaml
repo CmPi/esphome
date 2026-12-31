@@ -1,0 +1,12 @@
+#
+# @file packages/psram.octal.200.yaml
+# @brief Enables PSRAM support
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-23
+#
+
+# ESP32S31 requires the selection of a mode
+
+psram:
+  mode: octal
+  speed: 200MHz

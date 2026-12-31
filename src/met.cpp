@@ -114,23 +114,9 @@ void cMet::init(
     this->pTime = pClock;
     this->iScreenWidth = realWidth > 0 ? realWidth : it.get_width();
     this->iScreenHeight = realHeight > 0 ? realHeight : it.get_height();
-    if (blPin >= 0) this->iBlPin = blPin;
     // Page content starts below the title line (computed here so that it does
     // not depend on drawPageTitle() having run first in the same frame)
     this->iPageTop = 1 + (f.title != nullptr ? f.title->get_height() : 0);
-}
-
-/**
- * @brief Directly controls the backlight pin using low-level ESP-IDF functions.
- * This bypasses the ESPHome Light/Output component layer, making it reliable for
- * use during minimal environments like the OTA on_begin phase.
- * The global ESPHome variables (bl_on, last_interaction) must be updated in the YAML lambda.
- */
-void cMet::backlightOnForOta(bool on) const {
-    if (iBlPin < 0 || iBlPin >= (int) GPIO_NUM_MAX) return;  // invalid pin
-    const gpio_num_t BL_PIN = (gpio_num_t) iBlPin;
-    gpio_set_direction(BL_PIN, GPIO_MODE_OUTPUT);
-    gpio_set_level(BL_PIN, on ? 1 : 0);
 }
 
 void cMet::drawDsegText(
@@ -728,7 +714,8 @@ void cMet::drawProgressPage(
 
     // Progress bar (positions designed for 128px height)
     int bar_x = 20;
-    int bar_y = (70 * iScreenHeight) / 128;
+    // int bar_y = (70 * iScreenHeight) / 128;
+    int bar_y = (iScreenHeight-20) / 2;
     int bar_width = iScreenWidth - 40;
     int bar_height = 20;
     it.rectangle(bar_x, bar_y, bar_width, bar_height, Color(0xFFFFFF));
@@ -739,8 +726,9 @@ void cMet::drawProgressPage(
     }
 
     // Percentage text
-    it.printf(iScreenWidth / 2, (100 * iScreenHeight) / 128, fonts.title, Color(0xFFFFFF),
-              esphome::display::TextAlign::CENTER, "%.0f%%", fValue);
+    it.printf(iScreenWidth / 2, bar_y + bar_height + 2, fonts.title, Color(0xFFFFFF),
+              esphome::display::TextAlign::TOP_CENTER
+              , "%.0f%%", fValue);
 }
 
 // ===== OPTIONS PAGE =====

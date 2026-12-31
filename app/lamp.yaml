@@ -1,0 +1,58 @@
+# @file packages/lamp.yaml
+# @brief Optional lamp entity layered on top of app/switch.yaml
+# Include alongside switch.yaml when the relay drives a lamp.
+
+# "Fake/virtual" output
+
+output:
+  - id: o_lamp
+    platform: template
+    type: binary
+    write_action:
+      - lambda: |-
+          if (state == id(relay).state) return;
+      - if:
+          condition:
+            lambda: 'return state;'
+          then:
+            - script.execute: cmd_turn_on_action_requested
+          else:
+            - script.execute: cmd_turn_off_action_requested
+
+# Associated light that will show up in HA
+
+light:
+  - id: l_lamp
+    platform: binary
+    name: None
+    output: o_lamp
+
+# Extend existing switch (to hide it and propaget its state to the light)
+
+switch:
+  - id: !extend fakebutton
+    internal: true
+    disabled_by_default: true
+    on_state:
+      - if:
+          condition:
+            switch.is_on: relay
+          then:
+            - light.turn_on:
+                id: l_lamp
+          else:
+            - light.turn_off:
+                id: l_lamp    
+
+script:
+  - id: !extend cmd_on_esphome_boot
+    then:
+      - if:
+          condition:
+            switch.is_on: relay
+          then:
+            - light.turn_on:
+                id: l_lamp
+          else:
+            - light.turn_off:
+                id: l_lamp

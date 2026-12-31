@@ -54,13 +54,10 @@ font:
     size: 24
     glyphs: "0123456789:"
 
-
-
-
 i2c:
   - id: i2c0
-    sda: GPIO${i2c_sda}
-    scl: GPIO${i2c_scl}
+    sda: ${i2c_sda}
+    scl: ${i2c_scl}
     scan: false 
 
 display:

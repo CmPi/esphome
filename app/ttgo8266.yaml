@@ -12,16 +12,16 @@ substitutions:
   board: esp01_1m
   # wifi
   host_name: "myt-${device_lc}"
-  pwr_mode: NONE
-  pwr_val: 18dB
+  wifi_power_save_mode: NONE
+  wifi_output_power: 18dB
   # display
-  bw_only: true
-  bl_supported: false
+  disp_bw_only: true
+  disp_bl_supported: 'false'
   real_width: '0'
   real_height: '0'    
   screen_model: "SSD1306 128x32"
-  i2c_sda: 2
-  i2c_scl: 14
+  i2c_sda: GPIO2
+  i2c_scl: GPIO14
   screen_reset: 4
   ssd1306_address: 0x3C
   # version

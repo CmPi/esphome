@@ -1,0 +1,28 @@
+#
+# @file board/jc3636f118c.yaml
+# @brief  generic ESP32-CAM Board
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-23
+#
+
+substitutions:
+  # Processor variant
+  soc_type: "ESP32S31"
+  detected_flash_size: 16MB
+  # i2c
+  i2c_sda: GPIO11
+  i2c_scl: GPIO10
+  # display
+  bw_only: false
+  disp_bl_supported: 'true'
+  disp_bl_pin: GPIO05
+  real_width: '360'
+  real_height: '360'
+  # SPI
+  spi_clk_pin: GPIO12
+  # Display
+  disp_bus: display_spi
+  disp_rst_pin:
+    number: GPIO18
+    inverted: false
+  disp_cs_pin: GPIO13

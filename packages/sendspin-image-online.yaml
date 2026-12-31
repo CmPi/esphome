@@ -74,17 +74,16 @@ text_sensor:
           id(load_cover).execute();
 
 script:
-  # called by ota on_begin (met.yaml): stops an unfinished download and queues it again
+  # called by ota on_begin (met.yaml): stops an unfinished download
   - id: cover_ota_begin
     then:
       - if:
           condition:
             lambda: 'return !id(g_cover_loaded) && !id(g_cover_url).empty();'
           then:
-            - logger.log: "OTA starts: unfinished cover download queued again"
             - online_image.release: album_art
-            - script.execute: load_cover
-
+            - lambda: |-
+                id(g_cover_url).clear();
   - id: load_cover
     mode: restart          # a newer cover cancels the pending one
     then:

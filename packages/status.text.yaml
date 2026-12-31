@@ -7,7 +7,57 @@
 #       this package extends the scripts defined in status.none.yaml, status.led.yaml or status.ws2812.yaml
 #       and the device status hook cmd_on_status (packages/core.yaml)
 
+substitutions:
+  msg_duration_ms: "5000"
+
+globals:
+  # message to be displayed on the screen (if any)
+  - id: g_msg
+    type: std::string
+    restore_value: no
+    initial_value: '"booting..."'
+  # millis() at which the message expires (0 = no expiry)
+  - id: g_msg_until
+    type: unsigned long
+    restore_value: no
+    initial_value: '0'
+  # message arrived and has not been acknowledged yet
+  - id: g_msg_new
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  # message has been acknowledged by the user
+  - id: g_msg_seen
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+
 script:
+  # core entry point: message + lifetime in ms (0 = until acknowledged)
+  - id: c_set_msg_for
+    mode: restart
+    parameters:
+      new_msg: std::string
+      duration_ms: int
+    then:
+      - lambda: |-
+          id(g_msg) = new_msg;
+          id(g_msg_until) = duration_ms > 0 ? millis() + (unsigned long) duration_ms : 0;
+          id(g_msg_new) = !new_msg.empty();
+          id(g_msg_seen) = false;
+      - component.update: d_main
+
+  # same signature as before, so existing callers keep working
+  - id: c_set_msg
+    mode: restart
+    parameters:
+      new_msg: std::string
+    then:
+      - script.execute:
+          id: c_set_msg_for
+          new_msg: !lambda 'return new_msg;'
+          duration_ms: ${msg_duration_ms}
+
   - id: !extend cmd_on_esphome_boot
     then:
       - script.execute:

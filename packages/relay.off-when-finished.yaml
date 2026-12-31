@@ -5,7 +5,7 @@
 #        (kettle boiled, phone charged, washing machine done…).
 # @author CmPi <github.com/CmPi>
 #
-# Needs: app/sonoff-switch.yaml (relay, cmd_turn_off_action_requested)
+# Needs: app/switch.yaml (relay, cmd_turn_off_action_requested)
 #        sensors/hlw8012.yaml (s_power)
 #
 # Only armed once power went above the threshold since the relay was

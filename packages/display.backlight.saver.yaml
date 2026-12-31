@@ -1,0 +1,31 @@
+#
+# @file packages/display.backlight.saver.yaml
+# @brief Dims the backlight during the screen saver
+# @author CmPi <github.com/CmPi>
+#
+# Requires: display.clock.analog.yaml and display.backlight.yaml
+
+substitutions:
+  bl_saver_level: "10%"
+
+globals:
+  # backlight brightness level (0-100)
+  - id: g_saver_active
+    type: bool
+    initial_value: 'false'
+    restore_value: false
+
+script:
+  - id: !extend on_saver_start
+    then:
+      # Leaves the backlight off if it is off
+      - if:
+          condition:
+            light.is_on: l_disp_bl
+          then:
+            - light.turn_on:
+                id: l_disp_bl
+                brightness: ${bl_saver_level}
+  - id: !extend on_saver_stop
+    then:
+      - script.execute: cmd_turn_on_backlight

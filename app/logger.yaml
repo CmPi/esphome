@@ -11,8 +11,8 @@ substitutions:
   device_type: "mhl-logr"
   # wifi
   host_name: "${device_type}-${device_lc}"
-  pwr_mode: NONE
-  pwr_val: 18dB
+  wifi_power_save_mode: NONE
+  wifi_output_power: 18dB
   # version
   app_version: "1.2026.355.0"
   is_esp8266_family: "${ 'true' if soc_type == 'ESP8266' or soc_type == 'ESP8285' else 'false' }"

@@ -8,7 +8,7 @@
 # @date update 2026-12-21 clear active effect before transitions, on_cmd_work_* hooks
 #
 # substitutions to be defined before including this package:
-#  - ws2812_led_gpio: GPIO pin number for the WS2812 data line
+#  - ws2812_led_pin: GPIO pin number for the WS2812 data line
 #
 # Nothing here is sent to Home Assistant (internal: true). Never use
 # light.turn_on / light.turn_off on l_rgb: each call writes a log line and
@@ -25,7 +25,7 @@
 light:
   - platform: esp32_rmt_led_strip
     id: l_rgb
-    pin: ${ws2812_led_gpio}
+    pin: ${ws2812_led_pin}
     channel_colors: GRB
     chipset: WS2812
     num_leds: 1

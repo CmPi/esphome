@@ -12,8 +12,8 @@ substitutions:
   device_type: "bt-kb-es"
   # wifi
   host_name: "${device_type}-${device_lc}" # 3+1+2+1+6
-  pwr_mode: NONE
-  pwr_val: 18dB
+  wifi_power_save_mode: NONE
+  wifi_output_power: 18dB
   # version
   app_version: "1.2026.355.0"
 

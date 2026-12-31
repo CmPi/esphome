@@ -123,7 +123,7 @@ script:
             #ifdef USE_BACKLIGHT
             if (id(g_bl)) {
               id(last_interaction) = millis();
-              id(turn_on_backlight).execute();
+              id(cmd_turn_on_backlight).execute();
             }
             #endif
             id(g_page) = 1;

@@ -7,91 +7,26 @@
 #
 
 substitutions:
+  hardware_fn: "SONOFF Mini"
+  hardware_sn: "mr4"
   device_type: "mini-r4"
-  board: "esp32dev"
+  suggested_board: "esp32dev"
   soc_type: "ESP32"
-  ip_0: 192.168.0.${host16}   
-  pwr_mode: LIGHT
-  pwr_val: 20dB
   detected_flash_size: 4MB
-  app_version: "0.1.324"
-
-packages:
-  - !include ../packages/esphome.dio.yaml
-  - !include ../packages/wifi-mdns.yaml
-  - !include ../packages/api-ota.yaml
-  - !include ../packages/min-info.yaml
-  - !include ../packages/no-webe.yaml
-  - !include ../packages/auto_off.yaml  
-
-esp32:
-  board: esp32dev
-  variant: esp32
-  framework:
-    type: esp-idf  
-    version: recommended
-
-# ========== BLUETOOTH PROXY ==========
-#esp32_ble_tracker:
-#  scan_parameters:
-#    interval: 1100ms
-#    window: 1100ms
-#    active: true
-
-#bluetooth_proxy:
-#  active: true    
-
-# === SENSORS
-
-binary_sensor:
-  # Physical button on device
-  - platform: gpio
-    pin:
-      number: GPIO0
-      mode: INPUT_PULLUP
-      inverted: true
-    name: "Button"
-    on_press:
-      - switch.toggle: relay
-  - platform: gpio
-    name: S2
-    pin: GPIO27
-    id: s1
-    filters:
-      - invert:
-      - delayed_off: 50ms
-    on_press:
-      - switch.toggle: relay
-
-output:
-  - platform: gpio
-    pin: GPIO26
-    id: relay_output
-  - platform: gpio
-    pin:
-      number: GPIO19
-      inverted: true
-    id: o_led
-
-# Relay as Switch - No restore, always starts OFF
-switch:
-  - platform: output
-    name: "Relay"
-    output: relay_output
-    id: relay
-    restore_mode: ALWAYS_OFF
-
-script:
-    - id: !extend off_action
-      then:
-        - if:
-            condition:
-              switch.is_on: relay
-            then:
-              - switch.turn_off: relay
-
-logger:
-  <<: !include ../keys/logger.error.yaml
-
-mdns:
-  disabled: false
+  board_cfg_version: "0.1.324"
+  # external button
+  button_pin:
+    number: GPIO00
+    ignore_strapping_warning : true
+    mode:
+      input: True
+      pullup: True
+    inverted: True
+  relay_pin:    
+    number: GPIO26
+  # status led
+  status_led_pin:
+    number: GPIO19
+    inverted: true
+  input_pin:
+    number: GPIO27

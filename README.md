@@ -139,7 +139,8 @@ Host names are built from `device_type` and `device_lc` and must stay within
 | `app/logger.yaml` | Sensors + SD card journal, keeps recording without Wi-Fi |
 | `app/mini-cam.yaml` | ESP32-CAM camera: stream, snapshot, scheduled shots to Home Assistant |
 | `app/ma2line.yaml` | Music Assistant to a speaker line input (Sendspin, I²S DAC) |
-| `app/sonoff-switch.yaml` | Relay switch: relay, button, status LED; hook `cmd_on_relay_off` |
+| `app/switch.yaml` | Relay switch: relay, button, status LED; hook `cmd_on_relay_off` |
+| `app/switch.dual.yaml` | Two relays switches: relay, button, status LED; hook `cmd_on_relay_off` |
 | `app/sonoff-mini.yaml` | Wi-Fi + OTA only, for two-stage updates of 1 MB ESP8266 boards |
 | `app/rgb-ww-cw.yaml` | RGB + warm white + cold white lamp (see [Lamp](#lamp)) |
 | `app/trigboard_v7.yaml` | Battery door/contact reporter: MQTT + HTTP report on each wake, then power-off (see [Trigboard V7](#trigboard-v7)) |
@@ -158,9 +159,9 @@ Host names are built from `device_type` and `device_lc` and must stay within
 
 | File | Adds | Needs |
 |------|------|-------|
-| `packages/relay.off-timer.yaml` | Auto-off countdown: buttons, `start_auto_off` / `cancel_auto_off` actions, "Remaining" | `app/sonoff-switch.yaml` |
-| `packages/relay.no-off-if-running.yaml` | "Too early switch-off protection": refuses a remote "off" while power > 10 W (`running_threshold_w`). The physical button always works. | `app/sonoff-switch.yaml`, `sensors/hlw8012.yaml` |
-| `packages/relay.auto-off-once-no-more-running.yaml` | "Auto-off when finished": once the appliance was seen running, turns the relay off after it stays at or below `running_threshold_w` for `finished_delay_s` (120 s) | `app/sonoff-switch.yaml`, `sensors/hlw8012.yaml` |
+| `packages/relay.off-timer.yaml` | Auto-off countdown: buttons, `start_auto_off` / `cancel_auto_off` actions, "Remaining" | `app/switch.yaml` |
+| `packages/relay.no-off-if-running.yaml` | "Too early switch-off protection": refuses a remote "off" while power > 10 W (`running_threshold_w`). The physical button always works. | `app/switch.yaml`, `sensors/hlw8012.yaml` |
+| `packages/relay.auto-off-once-no-more-running.yaml` | "Auto-off when finished": once the appliance was seen running, turns the relay off after it stays at or below `running_threshold_w` for `finished_delay_s` (120 s) | `app/switch.yaml`, `sensors/hlw8012.yaml` |
 | `packages/trigboard.2n7000.yaml` | `door_state` (`open` / `closed` / `unknown`): waits for the door to close after a contact wake, adds the Home Assistant sensor. Substitutions `state_pin` (required), `reed_sense` (`true`), `reed_duration` (120 s) | `app/trigboard_v7.yaml`, included after it |
 | `packages/status.lamp.yaml` | Wi-Fi status shown in blue on the lamp itself, only if the lamp is off: `wifi_status_brightness` (0.5) | `app/rgb-ww-cw.yaml` (brings it) |
 
@@ -257,7 +258,7 @@ Per-board settings: `battery_offset` (ADC calibration, volts), `heartbeat`,
 ### Two-stage updates (1 MB ESP8266)
 
 When the full firmware no longer fits next to the running one for OTA, swap
-`app/sonoff-switch.yaml` for `app/sonoff-mini.yaml` in the device file,
+`app/switch.yaml` for `app/sonoff-mini.yaml` in the device file,
 leave out sensors and `relay.*` packages, flash, then swap back and flash
 again. Same board, same host name and IP.
 
@@ -343,7 +344,7 @@ Base packages define empty scripts that other packages extend with
 | `cmd_on_ota_begin` / `_end` | `api-ota.yaml`      | OTA update                     |
 | `cmd_on_sensor_publish`     | `core.yaml`        | a sensor value passed the gate |
 | `cmd_on_status`             | `core.yaml`        | device status changed (below)  |
-| `cmd_on_relay_off`          | `app/sonoff-switch.yaml`, `app/rgb-ww-cw.yaml` | relay or lamp turned off (any cause) |
+| `cmd_on_relay_off`          | `app/switch.yaml`, `app/rgb-ww-cw.yaml` | relay or lamp turned off (any cause) |
 
 A hook must be defined before it is extended: include `core.yaml` early.
 

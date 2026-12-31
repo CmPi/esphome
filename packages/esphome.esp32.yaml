@@ -1,0 +1,34 @@
+#
+# @file packages/esphome.esp32.yaml
+# @brief Common ESPHome configuration for all devices
+# @author CmPi <github.com/CmPi>
+#
+# substitutions to be defined before including this package:
+#  - app_version: firmware version (used by esphome:)
+#  - device_fn: friendly name (used by esphome:)
+#  - host_name: host name (computed in the model and used by esphome:)
+#
+
+esphome:
+  name: "${host_name}"
+  friendly_name: "${device_fn}"
+  project:
+    name: "CmPi.myHomLab"
+    version: ${app_version}
+    sbom:
+      supplier: "CmPi"
+      url: "https://github.com/CmPi"
+  on_boot:
+    priority: -100
+    then:
+      - script.execute: cmd_on_esphome_boot
+
+esp32:
+  variant: ${soc_type}
+  flash_size: ${detected_flash_size}
+
+script:
+  # default script to run on ESPHome boot
+  - id: cmd_on_esphome_boot
+    then:
+      - lambda: ""

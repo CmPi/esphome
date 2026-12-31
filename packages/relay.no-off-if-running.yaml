@@ -4,7 +4,7 @@
 #        the appliance is running (desktop PC, charging device…).
 # @author CmPi <github.com/CmPi>
 #
-# Needs: app/sonoff-switch.yaml (g_off_allowed)
+# Needs: app/switch.yaml (g_off_allowed)
 #        sensors/hlw8012.yaml (bs_running, running_threshold_w)
 #
 # Only remote requests are refused (Home Assistant, automations, auto-off).

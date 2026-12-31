@@ -1,0 +1,17 @@
+#
+# @file packages/uart.yaml
+# @brief UART
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-27
+#
+
+substitutions:
+  uart_parity: NONE
+
+uart:
+  id: my_uart
+  tx_pin: ${uart_tx_pin}
+  rx_pin: ${uart_rx_pin}
+  baud_rate: ${uart_baud_rate}
+  parity: ${uart_parity}
+  stop_bits: ${uart_stop_bits}

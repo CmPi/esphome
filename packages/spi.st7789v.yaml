@@ -1,0 +1,41 @@
+#
+# @file packages/spi.s7789.yaml
+# @brief Specific Device Configuration
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-01
+#
+
+substitutions:
+  disp_rotation: 0
+  disp_model: ST7789V
+
+# display:
+#   - id: d_main
+#     platform: st7789v
+#     model: ${disp_model}
+#     cs_pin: ${disp_cs_pin}
+#     dc_pin: ${disp_dc_pin}
+#     reset_pin: ${disp_reset_pin}
+#     rotation: ${disp_rotation}
+#     backlight_pin: no # handled by backlight package
+#     spi_id: spi_bus
+#     update_interval: 1s
+
+display:
+  - id: d_main
+    platform: mipi_spi
+    model: ${disp_model}
+    cs_pin: ${disp_cs_pin}
+    dc_pin: ${disp_dc_pin}
+    reset_pin: ${disp_reset_pin}
+    rotation: ${disp_rotation}
+    update_interval: 1s
+    invert_colors: true
+    dimensions:
+      width: 135
+      height: 240
+      offset_width: 52
+      offset_height: 40
+    data_rate: 20MHz
+
+

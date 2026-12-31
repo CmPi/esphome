@@ -1,0 +1,41 @@
+#
+# @file board/ttgo-t-display-v1.1.yaml
+# @brief  19-6-28 XY-CP winbond
+# @author CmPi <github.com/CmPi>
+# @date creation 2026-12-29
+#
+
+substitutions:
+  # Processor variant
+  soc_type: "ESP32"
+  # embedded display
+# disp_model: TTGO_TDISPLAY_135X240
+  disp_model: ST7789V
+  disp_reset_pin: GPIO23
+  disp_dc_pin: GPIO16
+  disp_cs_pin: 
+    number: GPIO5
+    ignore_strapping_warning: true
+  disp_bw_only: false
+  disp_bl_supported: 'true'
+  disp_bl_pin: 
+    number: GPIO04
+  real_width: '240'
+  real_height: '135'
+  # SPI bus - specific to this board model
+  spi_clk_pin: GPIO18
+  spi_mosi_pin: GPIO19
+  #
+  button_1_pin:
+    number: GPIO35
+    mode: INPUT  # GPIO35 n’a pas de pull-up interne
+    inverted: true
+  #
+  button_2_pin:
+    number: GPIO00
+    mode: INPUT_PULLUP
+    inverted: true
+    ignore_strapping_warning : true
+
+# https://github.com/Xinyuan-LilyGO/TTGO-T-Display
+# https://lilygo.cc/products/t-display

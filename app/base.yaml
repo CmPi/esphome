@@ -4,31 +4,19 @@
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-12-01
 #
-# Version 1.x.x Initial version
-# Years   x.1.x 2026
-#         x.x.X Day of the year (DOY)
 
 substitutions:
   device_fn: "Base ${device_sn}"
   device_type: "base"
   # wifi
   host_name: "mhl-${device_lc}"
-  pwr_mode: NONE
-  pwr_val: 18dB
+  wifi_power_save_mode: NONE
+  wifi_output_power: 18dB
   # version
   app_version: "1.1.355.0"
 
-esp32:
-  variant: ${soc_type} 
-  flash_size: ${detected_flash_size}
-  framework:
-    type: esp-idf
-
 packages:
-  - !include ../packages/esphome.dio.yaml
-  - !include ../packages/psram.quad.yaml
+  - !include ../packages/esphome.esp32.yaml
   - !include ../packages/wifi-mdns-dhcp.yaml
   - !include ../packages/api-ota.yaml  
-
-logger:
-  <<: !include ../keys/logger.debug.yaml 
+  - !include ../packages/logger.debug.yaml  
