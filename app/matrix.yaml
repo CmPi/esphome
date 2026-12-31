@@ -10,7 +10,7 @@ substitutions:
   device_type: "lmx"
   host_name: "${device_type}-${device_sn}-${device_lc}"
   # version
-  app_version: "1.2026.365.2123"
+  app_version: "1.2026.365.2315"
 
 packages:
   - !include ../packages/core.off.yaml
@@ -72,6 +72,30 @@ globals:
     type: float
     restore_value: false
     initial_value: '-1.0'
+  # WLED UDP Sound Sync: 16 frequency bands and time of the last packet
+  - id: g_bands
+    type: std::array<uint8_t, 16>
+    restore_value: false
+  - id: g_audio_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+
+# WLED "UDP Sound Sync" V2: 44 bytes, multicast
+# see https://mm.kno.wled.ge/soundreactive/sync/
+udp:
+  - id: wled_sound
+    port: 11988
+    listen_address: 239.0.0.1
+    on_receive:
+      - lambda: |-
+          if (data.size() != 44 || memcmp(data.data(), "00002", 6) != 0) {
+            return;
+          }
+          for (int i = 0; i < 16; i++) {
+            id(g_bands)[i] = data[18 + i];
+          }
+          id(g_audio_ms) = millis();
 
 time:
   - platform: homeassistant
@@ -526,6 +550,27 @@ display:
       // Effect 7: Music (Fake sine wave)
       // ------------------------------------
       else if (effect == "Music") {
+        // Real spectrum while packets arrive
+        if (id(g_audio_ms) != 0 && millis() - id(g_audio_ms) < 2000) {
+          static float peak[16] = {0};
+          for (int x = 0; x < 16; x++) {
+            int h = (id(g_bands)[x] * 8 + 127) / 255;  // 0..8
+            for (int i = 0; i < h; i++) {
+              Color c = i < 4 ? Color(0, 255, 60)
+                      : i < 6 ? Color(255, 160, 0)
+                              : Color(255, 0, 0);
+              it.draw_pixel_at(x, 7 - i, parse_color(user_color, c));
+            }
+            // Falling peak dot
+            peak[x] = std::max((float) h, peak[x] - 0.25f);
+            int top = (int) peak[x];
+            if (top > 0) {
+              it.draw_pixel_at(x, 8 - top, Color(160, 160, 160));
+            }
+          }
+          return;
+        }
+
         static float wave_phase = 0.0f;
         float t = millis() / 1000.0f;
         float freq = 0.45f + 0.35f * sinf(t * 0.9f);
