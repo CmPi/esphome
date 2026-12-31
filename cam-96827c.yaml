@@ -8,13 +8,14 @@
 substitutions:
   device_sn: "neo"
   device_lc: "96827c"
-  # If static IP is used, set the following values:
-  # future 239
+  # network specifics to this device
   wifi_output_power: 15dB
   wifi_power_save_mode: LIGHT
   wifi_boot_delay: 1s
   host16: 239
+  # matrix
   matrix_num_leds: 128
+  matrix_pin: GPIO12
 
 packages:
   - !include board/esp32-cam.yaml
