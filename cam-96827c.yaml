@@ -19,7 +19,7 @@ substitutions:
 
 packages:
   - !include board/esp32-cam.yaml
-  - !include app/mini-cam.yaml
+  - !include app/matrix.yaml
   - !include packages/matrix.yaml
 
 # CAM-1 Coin chargeurs   rmalo
