@@ -7,17 +7,18 @@
 
 substitutions:
   device_sn: "HRZ"
-  device_lc: "1aac90"
-  # If static IP is used, set the following values:
+  device_lc: 1aac90
+  wifi_mac: A0:20:A6:1A:AC:90
+  # network specifics to this device
   wifi_output_power: 14dB
   host16: 242
+
 
 packages:
   - !include board/h801.yaml
   - !include app/rgb-ww-cw.yaml
 
 # Processor: ESP8266EX 302016 pasb30
-# MAC: A0:20:A6:1A:AC:90
 # Features: Wi-Fi, 160MHz
 # Flash: 1MB (belmicro 25q80astig 163)
 # Other: nxp hc245 mk69910 txd638e
