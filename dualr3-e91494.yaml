@@ -9,10 +9,12 @@ substitutions:
   soc_type: "ESP32"
   device_fn: "DUAL R3 V2.0"
   device_lc: e91494
+  wifi_mac: "C8:F0:9E:E9:14:94"
   # network specifics to this device
   wifi_power_save_mode: LIGHT
   wifi_output_power: 18dB
   host16: 217
+  app_version: "2.2026.365.2245" 
 
 packages:
   - !include board/sonoff-dualr3v2.yaml
@@ -49,5 +51,3 @@ binary_sensor:
       - switch.turn_on: relay_2
     on_release:
       - switch.turn_off: relay_2
-
-# MAC: C8:F0:9E:E9:14:94  
