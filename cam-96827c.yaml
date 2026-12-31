@@ -14,6 +14,7 @@ substitutions:
   wifi_power_save_mode: LIGHT
   wifi_boot_delay: 1s
   host16: 239
+  matrix_num_leds: 128
 
 packages:
   - !include board/esp32-cam.yaml
