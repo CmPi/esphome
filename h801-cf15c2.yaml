@@ -9,6 +9,7 @@ substitutions:
   device_sn: "VERT"
   device_lc: cf15c2
   # If static IP is used, set the following values:
+  wifi_output_power: 14dB
   wifi_mac: 98:F4:AB:CF:15:C2
   host16: 243
     
