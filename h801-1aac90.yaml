@@ -13,7 +13,6 @@ substitutions:
   wifi_output_power: 14dB
   host16: 242
 
-
 packages:
   - !include board/h801.yaml
   - !include app/rgb-ww-cw.yaml
