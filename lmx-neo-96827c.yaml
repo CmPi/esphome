@@ -9,6 +9,7 @@ substitutions:
   device_sn: "neo"
   device_lc: "96827c"
   detected_flash_size: 4MB
+  wifi_mac: "c4:d8:d5:96:82:7c"
   # network specifics to this device
   wifi_output_power: 15dB
   wifi_power_save_mode: NONE
@@ -28,9 +29,5 @@ packages:
   - !include packages/logger.error.yaml  
 
 # Processor: ESP32-D0WD-V3 (revision v3.1)
-# Revision: v3.1
-# MAC: c4:d8:d5:96:82:7c
-# Flash size: 4MB
 # Features: Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
-
 # Connecteur camera cassé
