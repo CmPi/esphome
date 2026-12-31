@@ -14,7 +14,7 @@ substitutions:
   cam_horizontal_flip: false  
   # If static IP is used, set the following values:
   # future 239
-  host16: 166
+  host16: 239
   old_host: 166
 
 packages:
