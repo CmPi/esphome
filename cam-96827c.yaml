@@ -8,6 +8,7 @@
 substitutions:
   device_sn: "neo"
   device_lc: "96827c"
+  detected_flash_size: 4MB
   # network specifics to this device
   wifi_output_power: 15dB
   wifi_power_save_mode: LIGHT
