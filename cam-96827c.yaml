@@ -15,7 +15,7 @@ substitutions:
   # If static IP is used, set the following values:
   # future 239
   host16: 239
-  old_host: 166
+  old_host16: 166
 
 packages:
   - !include board/esp32-cam.yaml
