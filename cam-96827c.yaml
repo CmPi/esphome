@@ -17,10 +17,14 @@ substitutions:
   # matrix
   matrix_num_leds: 128
   matrix_pin: GPIO12
+  # psram
+  psram_mode: quad
+  psram_speed: 80MHz  
 
 packages:
   - !include board/esp32-cam.yaml
   - !include app/matrix.yaml
+  - !include packages/psram.yaml
 
 # Processor: ESP32-D0WD-V3 (revision v3.1)
 # Revision: v3.1
