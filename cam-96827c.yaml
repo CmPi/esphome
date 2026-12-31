@@ -19,6 +19,7 @@ substitutions:
 packages:
   - !include board/esp32-cam.yaml
   - !include app/mini-cam.yaml
+  - !include packages/matrix.yaml
 
 # CAM-1 Coin chargeurs   rmalo
 # CAM-2 Cuisine          bboyd
