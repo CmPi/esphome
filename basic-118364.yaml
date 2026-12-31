@@ -8,14 +8,16 @@
 substitutions:
   device_fn: "Out of order"
   device_lc: 118364
+  wifi_mac: 2c:3a:e8:11:83:64
   # network specifics to this device
+  wifi_output_power: 16dB
   host16: 20
-    
+
+
 packages:
   - !include board/sonoff-basic-r1.yaml            
   - !include app/switch.yaml           
 
 # Processor: ESP8266EX
 # Features: Wi-Fi, 160MHz
-# MAC: 2c:3a:e8:11:83:64
 # Detected flash size: 1MB
