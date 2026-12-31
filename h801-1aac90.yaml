@@ -9,6 +9,7 @@ substitutions:
   device_sn: "HRZ"
   device_lc: "1aac90"
   # If static IP is used, set the following values:
+  wifi_output_power: 14dB
   host16: 242
 
 packages:
