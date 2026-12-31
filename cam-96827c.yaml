@@ -25,6 +25,7 @@ packages:
   - !include board/esp32-cam.yaml
   - !include app/matrix.yaml
   - !include packages/psram.yaml
+  - !include packages/logger.error.yaml  
 
 # Processor: ESP32-D0WD-V3 (revision v3.1)
 # Revision: v3.1
