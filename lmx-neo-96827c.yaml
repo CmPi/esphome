@@ -32,6 +32,9 @@ packages:
   - !include packages/psram.yaml
   - !include packages/logger.warn.yaml  
 
-[14:41:14.900][W][app:192]: Set flash_chip: generic under esp32 > framework > advanced to save IRAM
-[14:41:14.900][W][app:201]: Chip rev >= 3.0 detected. Set minimum_chip_revision: "3.1" under esp32 > framework > advanced to save ~10KB IRAM
-[14:41:14.900][W][app:231]: Bootloader supports SRAM1 as IRAM (+40KB). Set sram1_as_iram: true under esp32 > framework > advanced
+esp32:
+  framwork:
+    advanced:
+      flash_chip: generic
+      minimum_chip_revision: "3.1"
+      sram1_as_iram: true
