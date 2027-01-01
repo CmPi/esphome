@@ -1,8 +1,19 @@
 #
 # @file app/matrix.yaml
-# @brief Device configuration for Mini TV
+# @brief Matrix application for a device with a LED matrix
 # @author CmPi <github.com/CmPi>
 # @date creation 2026-12-31
+#
+# @note Network & WLED UDP Sound Sync (port 11989 vs 11988):
+#   - WLED defaults to UDP port 11988 for Sound Sync. This file uses 11989
+#     to avoid conflicts with existing 11988 listeners, stray multicast
+#     traffic, or port-scoped firewall/NAT/relay rules.
+#   - Wi-Fi / AP multicast forwarding, IGMP snooping, VLAN boundaries, or
+#     client isolation can still drop or delay 44-byte V2 packets (up to 7s
+#     in my case !).
+#   - Guidance: use 11988 if your network is clean and direct WLED sync is
+#     reliable; otherwise use 11989 (or any free UDP port) paired with the
+#     m2u multicast-to-unicast relay and HA automation gating.
 #
 
 substitutions:
@@ -67,6 +78,11 @@ globals:
     type: uint32_t
     restore_value: false
     initial_value: '0'
+  # True once the text is fully shown (end of a scroll pass)
+  - id: g_msg_complete
+    type: bool
+    restore_value: false
+    initial_value: 'false'
   # Progress bar value set by the API (-1 = use "Matrix Text")
   - id: g_progress
     type: float
@@ -85,8 +101,8 @@ globals:
 # see https://mm.kno.wled.ge/soundreactive/sync/
 udp:
   - id: wled_sound
-    port: 11988
-    listen_address: 239.0.0.1
+    port: 11989
+ #  listen_address: 239.0.0.1
     on_receive:
       - lambda: |-
           if (data.size() != 44 || memcmp(data.data(), "00002", 6) != 0) {
@@ -96,6 +112,16 @@ udp:
             id(g_bands)[i] = data[18 + i];
           }
           id(g_audio_ms) = millis();
+          static uint32_t t0 = 0;
+          static int n = 0, peak = 0;
+          n++;
+          for (int i = 0; i < 16; i++) peak = std::max(peak, (int) data[18 + i]);
+          if (millis() - t0 >= 200) {
+            ESP_LOGW("snd", "%3d pkt/s, peak %3d", n * 5, peak);
+            t0 = millis();
+            n = 0;
+            peak = 0;
+          }
 
 time:
   - platform: homeassistant
@@ -487,6 +513,9 @@ display:
 
         // Short text is centred, long text scrolls
         bool fits = text_width <= 16;
+        if (fits) {
+          id(g_msg_complete) = true;  // nothing to scroll
+        }
         it.print(
           fits ? (16 - text_width) / 2 : scroll_x, 0,
           id(matrix_font),
@@ -499,6 +528,7 @@ display:
           scroll_x--;
           if (scroll_x < -text_width) {
             scroll_x = 16;
+            id(g_msg_complete) = true;  // a full pass just ended
           }
         }
       }
@@ -508,21 +538,33 @@ display:
       // ------------------------------------
       else if (effect == "Bitmap") {
         const auto bitmap = id(matrix_bitmap).current_option();
+        image::Image *img = nullptr;
 
-        if (bitmap == "CmPi") {
-          it.image(0, 0, id(logo_cmpi));
+        if (bitmap == "CmPi")        img = id(logo_cmpi);
+        else if (bitmap == "Smile")  img = id(emoji_smile);
+        else if (bitmap == "Crying") img = id(emoji_crying);
+        else if (bitmap == "Tongue") img = id(emoji_tongue);
+        else if (bitmap == "R2D2")   img = id(logo_r2d2);
+
+        if (img == nullptr) {
+          return;
         }
-        else if (bitmap == "Smile") {
-          it.image(0, 0, id(emoji_smile));
-        }
-        else if (bitmap == "Crying") {
-          it.image(0, 0, id(emoji_crying));
-        }
-        else if (bitmap == "Tongue") {
-          it.image(0, 0, id(emoji_tongue));
-        }
-        else if (bitmap == "R2D2") {
-          it.image(0, 0, id(logo_r2d2));
+
+        const int w = img->get_width();
+        if (w <= 16) {
+          it.image((16 - w) / 2, 0, img);  // centred
+        } else {
+          // Wider than the matrix: scroll it like a long text
+          static image::Image *previous_img = nullptr;
+          if (img != previous_img) {
+            scroll_x = 16;
+            previous_img = img;
+          }
+          it.image(scroll_x, 0, img);
+          scroll_x--;
+          if (scroll_x < -w) {
+            scroll_x = 16;
+          }
         }
       }
 
@@ -914,7 +956,17 @@ script:
             - select.set:
                 id: matrix_effect
                 option: "Text"
+            # "duration" is a minimum: wait for it, then finish the current pass
             - delay: !lambda 'return duration * 1000;'
+            - globals.set:
+                id: g_msg_complete
+                value: 'false'
+            - wait_until:
+                condition:
+                  lambda: |-
+                    return id(g_msg_complete) ||
+                           !(id(matrix_effect).current_option() == "Text");
+                timeout: 60s  # safety net
             - globals.set:
                 id: g_message_override
                 value: 'false'

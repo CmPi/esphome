@@ -1,0 +1,10 @@
+#
+# @file packages/logger.warn.yaml
+# @brief error level logs
+# @author CmPi <github.com/CmPi>
+# @date creation 2027-01-01
+#
+
+logger:
+  level: WARN
+  baud_rate: 0
