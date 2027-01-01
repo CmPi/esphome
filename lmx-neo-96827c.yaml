@@ -1,8 +1,12 @@
 #
 # @file lmx-neo-96827c.yaml
-# @brief Specific Device Configuration
+# @brief Device-specific ESPHome configuration for a DIY build
 # @author CmPi <github.com/CmPi>
-# @date creation 2026-12-03
+# @date 2026-12-03
+#
+# @note Hardware: ESP32-D0WD-V3 (revision 3.1)
+# @note Features: Wi-Fi, BT, Dual Core + LP Core, 240MHz
+# @note Camera connector broken
 #
 
 substitutions:
@@ -26,8 +30,4 @@ packages:
   - !include board/esp32-cam.yaml
   - !include app/matrix.yaml
   - !include packages/psram.yaml
-  - !include packages/logger.error.yaml  
-
-# Processor: ESP32-D0WD-V3 (revision v3.1)
-# Features: Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
-# Connecteur camera cassé
+  - !include packages/logger.warn.yaml  

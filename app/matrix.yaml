@@ -67,7 +67,7 @@ globals:
     type: uint32_t
     restore_value: false
     initial_value: '0'
-  # Progress value set by the API (-1 = use "Matrix Text")
+  # Progress bar value set by the API (-1 = use "Matrix Text")
   - id: g_progress
     type: float
     restore_value: false
