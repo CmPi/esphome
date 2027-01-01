@@ -33,7 +33,7 @@ packages:
   - !include packages/logger.warn.yaml  
 
 esp32:
-  framwork:
+  framework:
     advanced:
       flash_chip: generic
       minimum_chip_revision: "3.1"
