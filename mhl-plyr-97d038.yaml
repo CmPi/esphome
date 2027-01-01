@@ -13,7 +13,7 @@ substitutions:
   # WiFi
   host16: 241
   wifi_output_power: 15dB
-  wifi_power_save_mode: LIGHT
+  wifi_power_save_mode: NONE
   wifi_boot_delay: 1s
   # SPI bus - specific to this board
   spi_clk_pin: GPIO14
