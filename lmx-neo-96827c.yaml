@@ -39,7 +39,7 @@ packages:
   - !include packages/psram.yaml
   - !include packages/i2c.yaml
   - !include sensors/i2c.bh1750.yaml
-  - !include packages/logger.warn.yaml  
+  - !include packages/logger.debug.yaml  
 
 esp32:
   framework:
