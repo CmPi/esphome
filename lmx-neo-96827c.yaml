@@ -26,7 +26,9 @@ substitutions:
   psram_mode: quad
   psram_speed: 80MHz  
   # i2c
-  i2c_sda: GPIO15
+  i2c_sda:
+    number: GPI15
+    ignore_strapping_warning : true
   i2c_scl: GPIO14
   # version
   app_version: "1.2027.2.1235"  
