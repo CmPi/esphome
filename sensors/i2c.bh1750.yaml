@@ -1,0 +1,13 @@
+
+
+
+
+
+
+
+
+
+sensor:
+  - platform: bh1750
+    name: "Ambient Light"
+    address: 0x23

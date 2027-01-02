@@ -1,0 +1,74 @@
+alias: Neo - Matrix Music Effect Relay Control
+# When the selected matrix effect change
+triggers:
+  - trigger: state
+    entity_id: select.neo_led_matrix_matrix_effect
+    to: Music
+    id: music_on
+  - trigger: state
+    entity_id: select.neo_led_matrix_matrix_effect
+    from: Music
+    id: music_off
+    for:
+      seconds: 30
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: music_on
+        sequence:
+          - if:
+              - condition: state
+                entity_id: switch.m2u_multicast_relay
+                state: 'off'
+            then:
+              - action: switch.turn_on
+                target:
+                  entity_id: switch.m2u_multicast_relay
+          - if:
+              - condition: state
+                entity_id: switch.wled_right_audio_reactive
+                state: 'off'
+            then:
+              - action: switch.turn_on
+                target:
+                  entity_id: switch.wled_right_audio_reactive
+          - if:
+              - condition: state
+                entity_id: switch.wled_right_envoi_de_synchronisation
+                state: 'off'
+            then:
+              - action: switch.turn_on
+                target:
+                  entity_id: switch.wled_right_envoi_de_synchronisation
+      - conditions:
+          - condition: trigger
+            id: music_off
+        sequence:
+          - if:
+              - condition: state
+                entity_id: switch.m2u_multicast_relay
+                state: 'on'
+            then:
+              - action: switch.turn_off
+                target:
+                  entity_id: switch.m2u_multicast_relay
+              - action: esphome.lmx_neo_96827c_set_message
+                data:
+                  message: M2U disabled
+                  duration: 5
+            else:
+              - action: esphome.lmx_neo_96827c_set_message
+                data:
+                  message: M2U already disabled
+                  duration: 5
+          - if:
+              - condition: state
+                entity_id: switch.wled_right_envoi_de_synchronisation
+                state: 'on'
+            then:
+              - action: switch.turn_off
+                target:
+                  entity_id: switch.wled_right_envoi_de_synchronisation
+mode: queued
+max: 10

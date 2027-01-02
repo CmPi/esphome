@@ -21,7 +21,7 @@ substitutions:
   device_type: "lmx"
   host_name: "${device_type}-${device_sn}-${device_lc}"
   # version
-  app_version: "1.2026.365.2315"
+  app_version: "1.2027.1.1935"
 
 packages:
   - !include ../packages/core.off.yaml
@@ -102,7 +102,6 @@ globals:
 udp:
   - id: wled_sound
     port: 11989
- #  listen_address: 239.0.0.1
     on_receive:
       - lambda: |-
           if (data.size() != 44 || memcmp(data.data(), "00002", 6) != 0) {
@@ -112,20 +111,10 @@ udp:
             id(g_bands)[i] = data[18 + i];
           }
           id(g_audio_ms) = millis();
-          static uint32_t t0 = 0;
-          static int n = 0, peak = 0;
-          n++;
-          for (int i = 0; i < 16; i++) peak = std::max(peak, (int) data[18 + i]);
-          if (millis() - t0 >= 200) {
-            ESP_LOGW("snd", "%3d pkt/s, peak %3d", n * 5, peak);
-            t0 = millis();
-            n = 0;
-            peak = 0;
-          }
 
 time:
   - platform: homeassistant
-    id: ha_time
+    id: esp_time
 
 text:
   - platform: template
@@ -139,7 +128,7 @@ text:
     mode: text
   # "" = default colour of each effect, a name (red, cyan...) or #RRGGBB
   - platform: template
-    name: "Matrix Color"
+    name: "Color"
     id: matrix_color
     optimistic: true
     restore_value: true
@@ -168,8 +157,16 @@ image:
         file: "images/emoji-crying-16x8.png"
       - id: emoji_tongue
         file: "images/emoji-tongue-16x8.png"
+      - id: emoji_heart
+        file: "images/emoji-heart-8x8.png"
       - id: logo_r2d2
         file: "images/r2d2-16x8.png"
+      - id: avatar_mario_bross
+        file: "images/avatar-mario-bross-8x8.png"
+      - id: avatar_captain_america
+        file: "images/avatar-captain-america-8x8.png"
+      - id: avatar_iron_man
+        file: "images/avatar-iron-man-8x8.png"
 
 light:
   - platform: esp32_rmt_led_strip
@@ -236,17 +233,21 @@ select:
                           return id(matrix_brightness).state / 100.0f;
                         transition_length: 0s
   - platform: template
-    name: "Matrix Bitmap"
+    name: "Bitmap"
     id: matrix_bitmap
     optimistic: true
     restore_value: false
-    initial_option: "Smile"
+    initial_option: "CmPi"
     options:
       - "CmPi"
       - "Smile"
       - "Crying"
       - "Tongue"
+      - "Heart"
       - "R2D2"
+      - "Mario Bross"
+      - "Captain America"
+      - "Iron Man"
     set_action:
       then:
         - select.set:
@@ -304,10 +305,24 @@ display:
       auto parse_color = [](const std::string &s, Color fallback) -> Color {
         struct Named { const char *name; uint32_t rgb; };
         static const Named named[] = {
+          // Original colors (10)
           {"red", 0xFF0000}, {"green", 0x00FF00}, {"blue", 0x0050FF},
           {"yellow", 0xFFDC00}, {"orange", 0xFF6400}, {"cyan", 0x00FFFF},
           {"magenta", 0xFF00FF}, {"purple", 0x8000FF}, {"pink", 0xFF3C78},
-          {"white", 0xC8C8C8}
+          {"white", 0xC8C8C8},
+
+          // Additional colors (22)
+          {"amber", 0xFFBF00}, {"dark_green", 0x006400},
+          {"lime", 0x80FF00}, {"teal", 0x008080},
+          {"turquoise", 0x40E0D0}, {"deep_blue", 0x002080},
+          {"violet", 0x9400D3}, {"coral", 0xFF7F50},
+          {"ice_blue", 0x80CFFF}, {"warm_white", 0xFFB478},
+          {"gold", 0xFFD700}, {"peach", 0xFFB080},
+          {"crimson", 0xDC143C}, {"burgundy", 0x800020},
+          {"forest_green", 0x228B22}, {"mint", 0x98FF98},
+          {"spring_green", 0x00FF7F}, {"sky_blue", 0x87CEEB},
+          {"navy", 0x000080}, {"lavender", 0xB57EDC},
+          {"rose", 0xFF007F}, {"electric_blue", 0x007FFF}
         };
         uint32_t rgb = 0;
         bool found = false;
@@ -452,7 +467,7 @@ display:
       // Effect 3: Time (static HH:MM + seconds bar)
       // ------------------------------------
       else if (effect == "Time") {
-        auto now = id(ha_time).now();
+        auto now = id(esp_time).now();
         Color c = parse_color(user_color, Color(0, 255, 255));
 
         if (now.is_valid()) {
@@ -540,11 +555,15 @@ display:
         const auto bitmap = id(matrix_bitmap).current_option();
         image::Image *img = nullptr;
 
-        if (bitmap == "CmPi")        img = id(logo_cmpi);
-        else if (bitmap == "Smile")  img = id(emoji_smile);
-        else if (bitmap == "Crying") img = id(emoji_crying);
-        else if (bitmap == "Tongue") img = id(emoji_tongue);
-        else if (bitmap == "R2D2")   img = id(logo_r2d2);
+        if (bitmap == "CmPi")                 img = id(logo_cmpi);
+        else if (bitmap == "Smile")           img = id(emoji_smile);
+        else if (bitmap == "Crying")          img = id(emoji_crying);
+        else if (bitmap == "Tongue")          img = id(emoji_tongue);
+        else if (bitmap == "Heart")           img = id(emoji_heart);
+        else if (bitmap == "R2D2")            img = id(logo_r2d2);
+        else if (bitmap == "Captain America") img = id(avatar_captain_america);
+        else if (bitmap == "Iron Man")        img = id(avatar_iron_man);
+        else if (bitmap == "Mario Bross")     img = id(avatar_mario_bross);
 
         if (img == nullptr) {
           return;
@@ -722,7 +741,7 @@ display:
       // Effect 10: New Year (countdown to midnight, then party)
       // ------------------------------------
       else if (effect == "New Year") {
-        auto now = id(ha_time).now();
+        auto now = id(esp_time).now();
         if (!now.is_valid()) {
           draw_no_time(Color(255, 180, 0));
           return;
@@ -786,7 +805,7 @@ display:
 
 number:
   - platform: template
-    name: "Matrix Brightness"
+    name: "Brightness"
     id: matrix_brightness
     icon: mdi:brightness-6
     unit_of_measurement: "%"
@@ -797,7 +816,6 @@ number:
     optimistic: true
     restore_value: false
     initial_value: 10
-
     set_action:
       - if:
           condition:
@@ -999,6 +1017,14 @@ script:
       - component.update:
           id: d_main
       - lambda: 'id(led_matrix_light).loop();'
+  - id: !extend cmd_on_wifi_connect
+    then:
+      - script.execute:
+          id: matrix_show_message
+          message: 'wifi connected'
+          duration: 10
+          level: 1
+          color: ''    
 
 interval:
   - interval: 100ms
