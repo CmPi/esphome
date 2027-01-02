@@ -28,6 +28,8 @@ substitutions:
   # i2c
   i2c_sda: GPIO15
   i2c_scl: GPIO14
+  # version
+  app_version: "1.2027.2.1235"  
 
 packages:
   - !include board/esp32-cam.yaml
