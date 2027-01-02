@@ -21,7 +21,9 @@ substitutions:
   host16: 239
   # matrix
   matrix_num_leds: 128
-  matrix_pin: GPIO12
+  matrix_pin: 
+    number: GPIO12
+    ignore_strapping_warning : true
   # psram
   psram_mode: quad
   psram_speed: 80MHz  
