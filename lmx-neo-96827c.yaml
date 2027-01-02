@@ -27,7 +27,7 @@ substitutions:
   psram_speed: 80MHz  
   # i2c
   i2c_sda:
-    number: GPI15
+    number: GPIO15
     ignore_strapping_warning : true
   i2c_scl: GPIO14
   # version
