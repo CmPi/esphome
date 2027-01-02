@@ -25,6 +25,9 @@ substitutions:
   # psram
   psram_mode: quad
   psram_speed: 80MHz  
+  # i2c
+  i2c_sda: GPIO15
+  i2c_scl: GPIO14
 
 packages:
   - !include board/esp32-cam.yaml
